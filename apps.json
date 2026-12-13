@@ -9,6 +9,10 @@
   "apps": [
     {
       "id": "typing-village",
+      "analytics": {
+        "version": "1.0.23",
+        "updatedOn": "2026-11-24"
+      },
       "title": "ことば探検タイピング村",
       "category": "ことば・タイピング",
       "status": "published",

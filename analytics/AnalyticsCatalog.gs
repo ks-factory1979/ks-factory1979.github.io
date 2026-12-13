@@ -4,8 +4,8 @@ const KS_FACTORY_ANALYTICS_CATALOG = [
     "id": "typing-village",
     "title": "ことば探検タイピング村",
     "publishedOn": "",
-    "version": "",
-    "updatedOn": "",
+    "version": "1.0.23",
+    "updatedOn": "2026-11-24",
     "remote": true
   },
   {

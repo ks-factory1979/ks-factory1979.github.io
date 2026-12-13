@@ -40,7 +40,7 @@
 
 1. `apps.json` に正式なアプリID・公開URLを登録します。確認できた公開日・バージョン・最終更新日を `analytics.publishedOn`・`analytics.version`・`analytics.updatedOn` に記入します。日付は `YYYY-MM-DD` です。
 2. GitHub Pagesで配信するアプリのHTMLに `<script src="../app-access.js" data-app-id="アプリID" async></script>` を追加します。HTMLからサイトルートの `app-access.js` へ届く相対パスを指定します。
-3. `node build.cjs` を実行します。生成された `analytics/AnalyticsCatalog.gs` をカウンターGASへ反映し、エディタから `ksFactorySetupAnalytics_` を実行します。既存の登録順とデータを保持したまま、追加・更新した情報がダッシュボードへ入ります。
+3. `node build.cjs` を実行します。生成された `analytics/AnalyticsCatalog.gs` をカウンターGASへ反映し、エディタから `ksFactorySetupAnalytics` を実行します。既存の登録順とデータを保持したまま、追加・更新した情報がダッシュボードへ入ります。
 4. GASの既存デプロイに新しい版を割り当てた後に、GitHub Pagesへ反映します。GAS配信の作品は、ゲーム側への組み込みも確認してから、カウンターのスクリプトプロパティ `KSF_ANALYTICS_REMOTE_READY` に対象IDをカンマ区切りで登録します。
 
 ### 初回設定と復旧
@@ -48,7 +48,7 @@
 - カウンターとタイピング村は、`apps.json` の `/exec` とプロジェクト内のデプロイIDを照合します。公開版のコード・現行デプロイのバージョン・トップ累計の保存先と集計開始日をバックアップします。学校用のプロジェクトやシートは対象外です。
 - 運営アカウントの非公開スプレッドシート `K’s Factory Analytics` のIDをカウンターGASのスクリプトプロパティ `KSF_ANALYTICS_SPREADSHEET` に設定します。シートはリンク公開せず、管理用IDはリポジトリへ入れません。
 - カウンターGASに `analytics/` の3つの `.gs` ファイルを追加します。既存 `doPost(e)` の先頭で `if (ksFactoryIsAppVisit_(e)) return ksFactoryHandleAppVisit_(e);` を追加します。既存 `doGet(e)` が累計のペイロードをJSONP化する箇所で `ksFactoryAttachAnalyticsTotals_(e, payload)` を通します。コールバック名 `ksFactoryCounter` と従来の `visit` 処理は保持します。
-- `ksFactorySetupAnalytics_` をエディタで実行し、非公開シートの集計・グラフと5分おきの反映トリガーを作成します。導入後はカウンターの `analytics_totals` 応答に有効なアプリの累計が付くことを少数のアクセスで確認します。既存の `/exec` とアクセス権は維持します。
+- `ksFactorySetupAnalytics` をエディタで実行し、非公開シートの集計・グラフと5分おきの反映トリガーを作成します。導入後はカウンターの `analytics_totals` 応答に有効なアプリの累計が付くことを少数のアクセスで確認します。既存の `/exec` とアクセス権は維持します。
 - タイピング村は、公開・プレイ画面を返す処理にだけ、同じ `app-access.js` をHTTPSの絶対URLで組み込みます。サーバー側で `ScriptApp.getService().getUrl()` が対象の公開 `/exec` と一致する場合だけ、`data-app-id="typing-village" data-gas-production="true" referrerpolicy="no-referrer" async` を付けたscriptタグを出力します。テスト配信・管理・ランキング起動口は従来の処理を使います。
 - 切り戻す場合は、先にGitHub Pagesを更新前の版へ戻して加算コードの配信を止めます。カウンターGASとタイピング村GASを記録済みの旧バージョンに戻します。既存保存先と集計シート、未反映の日次件数を保持します。シート内の「日別アクセス」は行位置が日付に対応するため、閲覧や並べ替えはダッシュボードを使います。
 

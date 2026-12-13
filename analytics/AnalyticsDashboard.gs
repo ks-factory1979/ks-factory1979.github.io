@@ -1,5 +1,5 @@
 /** Run from the existing counter project's editor with a dedicated private sheet. */
-function ksFactorySetupAnalytics_() {
+function ksFactorySetupAnalytics() {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
