@@ -22,7 +22,7 @@ test('published app entry points use one shared script and upcoming apps are exc
   }
   assert.match(portal, /トップページ累計/);
   assert.match(portal, /再読み込みを含み/);
-  assert.equal((portal.match(/src="counter\.js"/g) || []).length, 1);
+  assert.equal((portal.match(/src="counter\.js\?v=[a-f0-9]{12}"/g) || []).length, 1);
 });
 
 function startApp(url, dataset, options = {}) {
@@ -104,7 +104,7 @@ test('prerendering waits for activation and a rejected request is sent only once
   assert.equal(observed.sent.length, 1);
 });
 
-test('portal performs one legacy write, reads app totals once, and distinguishes zero from missing', async () => {
+test('portal writes once, retries a partial read, and distinguishes zero from missing', async () => {
   const fromUrl = new URL(catalog.siteUrl);
   const topCounter = { dataset: { endpoint: catalog.counterUrl, siteOrigin: fromUrl.origin } };
   const total = { textContent: '—' };
@@ -116,6 +116,8 @@ test('portal performs one legacy write, reads app totals once, and distinguishes
   const badges = ['hiragana-town', 'tower-of-ten', 'typing-village'].map(makeBadge);
   const injected = [];
   const posts = [];
+  const timers = new Map();
+  let timerId = 0;
   const window = {};
   const document = {
     getElementById: id => ({
@@ -127,7 +129,11 @@ test('portal performs one legacy write, reads app totals once, and distinguishes
   };
   const context = vm.createContext({
     window, document, location: fromUrl, URL, URLSearchParams,
-    setTimeout: () => 1, clearTimeout: () => {},
+    setTimeout: (callback, delay) => {
+      timers.set(++timerId, { callback, delay });
+      return timerId;
+    },
+    clearTimeout: id => timers.delete(id),
     fetch: (endpoint, request) => { posts.push([endpoint, request]); return Promise.resolve({}); }
   });
   vm.runInContext(read('counter.js'), context);
@@ -137,6 +143,14 @@ test('portal performs one legacy write, reads app totals once, and distinguishes
   assert.deepEqual(Object.fromEntries(posts[0][1].body), { action: 'visit' });
   assert.equal(injected.length, 1);
   assert.equal(new URL(injected[0].src).searchParams.get('action'), 'analytics_totals');
+  window.ksFactoryCounter({ ok: true, total: 5432, startedOn: '2026-09-07' });
+  assert.equal(total.textContent, '5,432');
+  const retry = [...timers.values()].find(timer => timer.delay === 1500);
+  assert.ok(retry);
+  retry.callback();
+  assert.equal(injected.length, 2);
+  assert.equal(new URL(injected[1].src).searchParams.get('action'), 'analytics_totals');
+  assert.equal(posts.length, 1);
   window.ksFactoryCounter({
     ok: true, total: 5432, startedOn: '2026-09-07', apps: { 'hiragana-town': 0, 'tower-of-ten': 1234 }
   });
