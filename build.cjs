@@ -20,14 +20,28 @@ if (counterUrl && !/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/e
 if (counterUrl && !fs.existsSync(path.join(__dirname, 'counter.js'))) throw new Error('Missing counter.js');
 const ids = new Set();
 for (const app of publicApps) {
+  if (typeof app.id !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(app.id) || app.id.length > 64) {
+    throw new Error('Invalid app ID: ' + app.id);
+  }
   if (ids.has(app.id)) throw new Error('Duplicate app ID: ' + app.id);
   ids.add(app.id);
   if (!app.title || !app.description || new URL(app.url).protocol !== 'https:') throw new Error('Invalid published app: ' + app.id);
+  const { publishedOn, updatedOn, version } = app.analytics || {};
+  for (const date of [publishedOn, updatedOn].filter(value => value !== undefined)) {
+    if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+        !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0, 10) !== date) {
+      throw new Error('Invalid analytics date: ' + app.id);
+    }
+  }
+  if (version !== undefined && (typeof version !== 'string' || !/^[a-z0-9][a-z0-9._ +()-]{0,49}$/i.test(version))) {
+    throw new Error('Invalid analytics version: ' + app.id);
+  }
   for (const image of [app.cover, app.logo].filter(Boolean)) {
     if (!/^(?:[a-z0-9-]+\/)*[a-z0-9-]+\.(png|webp|jpg)$/.test(image) || !fs.existsSync(path.join(__dirname, image))) throw new Error('Missing image: ' + image);
   }
 }
 if (!publicApps.length) throw new Error('At least one published app is required.');
+const eye = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg>';
 const cards = publicApps.map(app => `
       <article class="app-card${app.featured ? ' featured' : ''}" id="${escape(app.id)}">
         <div class="app-visual">
@@ -35,7 +49,10 @@ const cards = publicApps.map(app => `
           ${app.logo ? `<div class="app-logo"><img src="${escape(app.logo)}" alt="" width="1100" height="346"></div>` : ''}
         </div>
         <div class="app-content">
-          <p class="category">${escape(app.category)}</p>
+          <div class="app-card-meta">
+            <p class="category">${escape(app.category)}</p>
+            ${counterUrl ? `<span class="app-access-count" data-access-app="${escape(app.id)}" title="累計アクセス数を取得できていません" aria-label="累計アクセス数 未取得">${eye}<span class="app-access-value">—</span></span>` : ''}
+          </div>
           <h3>${phraseText(app.title, app.titleParts)}</h3>
           <p class="app-lead">${phraseText(app.lead, app.leadParts)}</p>
           <p class="app-description">${escape(app.description)}</p>
@@ -91,17 +108,38 @@ const page = `<!DOCTYPE html>
         <div><h3>授業の前にひと遊び</h3><p>学校の端末では、アクセスの制限がある場合があります。使う端末で、画面・入力・音の設定を先に確かめてください。</p></div>
       </div>
     </section>
-    ${counterUrl ? `<aside class="visit-count" id="access-counter" data-endpoint="${escape(counterUrl)}" aria-label="累計アクセス数">
-      <div class="visit-count-heading"><p class="visit-count-label">累計アクセス</p><p class="visit-count-number" aria-live="polite"><strong id="access-count">—</strong><span>回</span></p></div>
+    ${counterUrl ? `<aside class="visit-count" id="access-counter" data-endpoint="${escape(counterUrl)}" data-site-origin="${escape(siteUrl.origin)}" aria-label="トップページの累計アクセス数">
+      <div class="visit-count-heading"><p class="visit-count-label">トップページ累計</p><p class="visit-count-number" aria-live="polite"><strong id="access-count">—</strong><span>回</span></p></div>
       <div class="visit-count-note"><p id="access-count-status" role="status">集計中…</p><p>ページを開いた回数です。再読み込みも含みます。</p><noscript><p>カウンターの表示にはJavaScriptが必要です。</p></noscript></div>
     </aside>` : ''}
   </main>
-  <footer class="site-footer"><p class="footer-brand">${escape(data.siteName)} <span>${escape(data.siteSubtitle)}</span></p><p>${counterUrl ? 'アクセス数は合計だけを集計し、名前や利用者IDは保存しません。' : 'この紹介ページでは、名前の入力や利用記録の収集を行いません。'}</p><a href="#">ページの上へ ↑</a></footer>
+  <footer class="site-footer"><p class="footer-brand">${escape(data.siteName)} <span>${escape(data.siteSubtitle)}</span></p><p>${counterUrl ? 'アクセス数はページを開いた延べ回数です。再読み込みを含み、集計に名前や利用者IDは保存しません。' : 'この紹介ページでは、名前の入力や利用記録の収集を行いません。'}</p><a href="#">ページの上へ ↑</a></footer>
   ${counterUrl ? '<script src="counter.js" defer></script>' : ''}
 </body>
 </html>
 `;
 fs.writeFileSync(path.join(__dirname, 'index.html'), page);
+const analyticsFolder = path.join(__dirname, 'analytics');
+const config = {
+  endpoint: counterUrl,
+  siteOrigin: siteUrl.origin,
+  urls: Object.fromEntries(publicApps.map(app => [app.id, app.url]))
+};
+const catalog = publicApps.map(app => ({
+  id: app.id,
+  title: app.title,
+  publishedOn: app.analytics?.publishedOn || '',
+  version: app.analytics?.version || '',
+  updatedOn: app.analytics?.updatedOn || '',
+  remote: new URL(app.url).origin !== siteUrl.origin
+}));
+const collector = fs.readFileSync(path.join(analyticsFolder, 'app-access.template.js'), 'utf8')
+  .replace('/* ANALYTICS_CONFIG */ null', () => JSON.stringify(config, null, 2));
+fs.writeFileSync(path.join(__dirname, 'app-access.js'), '// Generated by build.cjs from apps.json and analytics/app-access.template.js.\n' + collector);
+fs.writeFileSync(path.join(analyticsFolder, 'AnalyticsCatalog.gs'),
+  '// Generated by build.cjs from published apps in apps.json.\nconst KS_FACTORY_ANALYTICS_CATALOG = ' +
+  JSON.stringify(catalog, null, 2) + ';\n');
+
 fs.writeFileSync(path.join(__dirname, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${new URL('sitemap.xml',data.siteUrl).href}\n`);
 const sitemapUrls = [...new Set([data.siteUrl, ...publicApps.map(app => new URL(app.url)).filter(url => url.origin === siteUrl.origin && !url.search && !url.hash).map(url => url.href)])];
 fs.writeFileSync(path.join(__dirname, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls.map(url => `  <url><loc>${escape(url)}</loc></url>`).join('\n')}\n</urlset>\n`);

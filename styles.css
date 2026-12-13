@@ -16,3 +16,21 @@
 
 /* Keep Japanese headings and short requirement labels together. */
 .text-chunk{display:inline-block;white-space:nowrap}.tags li{white-space:nowrap}
+
+.app-card-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-bottom: 13px;
+}
+.app-card-meta .category { margin-bottom: 0; }
+.app-access-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: .8125rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
