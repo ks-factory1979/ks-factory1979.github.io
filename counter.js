@@ -3,11 +3,15 @@
   const counter = document.getElementById('access-counter');
   if (!counter || counter.dataset.loaded) return;
   const endpoint = counter.dataset.endpoint;
+  if (location.origin !== counter.dataset.siteOrigin || !['/', '/index.html'].includes(location.pathname)) return;
+  const params = new URLSearchParams(location.search);
+  if (['dev', 'test', 'preview'].some(name => params.get(name) === '1')) return;
   if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(endpoint || '')) return;
   const value = document.getElementById('access-count');
   const status = document.getElementById('access-count-status');
   if (!value || !status) return;
   counter.dataset.loaded = 'true';
+  const appCounters = document.querySelectorAll('[data-access-app]');
 
   const READ_TIMEOUT_MS = 15000;
   const READ_RETRY_DELAY_MS = 1500;
@@ -66,6 +70,16 @@
       settled = true;
       clearRead();
       value.textContent = data.total.toLocaleString('ja-JP');
+      for (const badge of appCounters) {
+        const appId = badge.dataset.accessApp;
+        if (!data.apps || !Object.hasOwn(data.apps, appId)) continue;
+        const count = data.apps[appId];
+        if (!Number.isSafeInteger(count) || count < 0) continue;
+        const formatted = count.toLocaleString('ja-JP');
+        badge.querySelector('.app-access-value').textContent = formatted;
+        badge.title = '累計アクセス数 ' + formatted + ' 回';
+        badge.setAttribute('aria-label', badge.title);
+      }
       status.textContent = data.startedOn && /^\d{4}-\d{2}-\d{2}$/.test(data.startedOn)
         ? data.startedOn.replaceAll('-', '/') + ' からの合計'
         : '集計をはじめました';
@@ -81,7 +95,10 @@
     request = script;
     script.async = true;
     script.referrerPolicy = 'no-referrer';
-    script.src = endpoint + '?v=' + Date.now() + '-' + attempts;
+    const query = new URL(endpoint);
+    if (attempts === 1 && appCounters.length) query.searchParams.set('action', 'analytics_totals');
+    query.searchParams.set('v', Date.now() + '-' + attempts);
+    script.src = query.href;
     const failed = () => { if (request === script) readFailed(); };
     script.onerror = failed;
     // HTML等が返り、コールバックが呼ばれなかった場合も再試行します。
@@ -98,14 +115,22 @@
     readTotal();
   };
   // 加算の応答が遅くても、合計の読み取りまで止めないようにします。
-  const writeWaitTimer = setTimeout(startReading, WRITE_WAIT_MS);
+  let writeWaitTimer;
   // 加算はこのページで1回だけ。応答が失われても届いている場合があるため、
   // 自動・手動の再試行は読み取りだけにして、二重加算を防ぎます。
-  Promise.resolve().then(() => fetch(endpoint, {
-    method: 'POST',
-    mode: 'no-cors',
-    credentials: 'omit',
-    referrerPolicy: 'no-referrer',
-    body: new URLSearchParams({ action: 'visit' })
-  })).then(startReading, startReading);
+  function recordVisit() {
+    writeWaitTimer = setTimeout(startReading, WRITE_WAIT_MS);
+    Promise.resolve().then(() => fetch(endpoint, {
+      method: 'POST',
+      mode: 'no-cors',
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      body: new URLSearchParams({ action: 'visit' })
+    })).then(startReading, startReading);
+  }
+  if (document.prerendering) {
+    document.addEventListener('prerenderingchange', recordVisit, { once: true });
+  } else {
+    recordVisit();
+  }
 })();
