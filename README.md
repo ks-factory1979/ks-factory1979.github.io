@@ -48,6 +48,7 @@
 - カウンターとタイピング村は、`apps.json` の `/exec` とプロジェクト内のデプロイIDを照合します。公開版のコード・現行デプロイのバージョン・トップ累計の保存先と集計開始日をバックアップします。学校用のプロジェクトやシートは対象外です。
 - 運営アカウントの非公開スプレッドシート `K’s Factory Analytics` のIDをカウンターGASのスクリプトプロパティ `KSF_ANALYTICS_SPREADSHEET` に設定します。シートはリンク公開せず、管理用IDはリポジトリへ入れません。
 - カウンターGASに `analytics/` の3つの `.gs` ファイルを追加します。既存 `doPost(e)` の先頭で `if (ksFactoryIsAppVisit_(e)) return ksFactoryHandleAppVisit_(e);` を追加します。既存 `doGet(e)` が累計のペイロードをJSONP化する箇所で `ksFactoryAttachAnalyticsTotals_(e, payload)` を通します。コールバック名 `ksFactoryCounter` と従来の `visit` 処理は保持します。
+- カウンターGASの `appsscript.json` でOAuth権限を明示している場合は、既存の権限を保持して `https://www.googleapis.com/auth/spreadsheets` と `https://www.googleapis.com/auth/script.scriptapp` を追加し、運営アカウントで承認します。前者は専用シートの読み書き、後者はこのプロジェクトの定期実行設定に使います。
 - `ksFactorySetupAnalytics` をエディタで実行し、非公開シートの集計・グラフと5分おきの反映トリガーを作成します。導入後はカウンターの `analytics_totals` 応答に有効なアプリの累計が付くことを少数のアクセスで確認します。既存の `/exec` とアクセス権は維持します。
 - タイピング村は、公開・プレイ画面を返す処理にだけ、同じ `app-access.js` をHTTPSの絶対URLで組み込みます。サーバー側で `ScriptApp.getService().getUrl()` が対象の公開 `/exec` と一致する場合だけ、`data-app-id="typing-village" data-gas-production="true" referrerpolicy="no-referrer" async` を付けたscriptタグを出力します。テスト配信・管理・ランキング起動口は従来の処理を使います。
 - 切り戻す場合は、先にGitHub Pagesを更新前の版へ戻して加算コードの配信を止めます。カウンターGASとタイピング村GASを記録済みの旧バージョンに戻します。既存保存先と集計シート、未反映の日次件数を保持します。シート内の「日別アクセス」は行位置が日付に対応するため、閲覧や並べ替えはダッシュボードを使います。
