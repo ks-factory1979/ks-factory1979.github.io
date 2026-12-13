@@ -334,7 +334,7 @@ test('dashboard formulas use disjoint dates and offer one series across 90 days 
   assert.match(formula[8], /TODAY\(\)-29/);
   assert.match(formula[9], /TODAY\(\)-59.*集計期間不足.*TODAY\(\)-59.*TODAY\(\)-30/);
   assert.match(formula[10], /J2=0.*比較なし/);
-  assert.match(recorded.get('dashboard:A10'), /SORT\(FILTER.*FALSE,1,TRUE\)/);
+  assert.match(recorded.get('dashboard:A10'), /SORT\(FILTER.*G2:G3="公開中".*FALSE,1,TRUE\)/);
   assert.equal(recorded.get('summary:2:14:90:2').length, 90);
   assert.equal(recorded.get('summary:2:16:24:2').length, 24);
   assert.equal(charts, 4);

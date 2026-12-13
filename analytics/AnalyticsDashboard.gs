@@ -41,8 +41,8 @@ function ksFactorySetupAnalytics() {
     ksFactoryAnalyticsFit_(registry, rows.length + 1, 8);
     registry.getRange('A:H').setNumberFormat('@');
     registry.getRange(1, 1, rows.length + 1, 8).setValues([[
-      'アプリID', 'アプリ名', '公開日', 'バージョン', '最終更新日', '集計開始日', '公開中', '比較期間の起点'
-    ], ...rows]);
+      'アプリID', 'アプリ名', '公開日', 'バージョン', '最終更新日', '集計開始日', '公開状態', '比較期間の起点'
+    ], ...rows.map(row => [...row.slice(0, 6), row[6] ? '公開中' : '非公開', row[7]])]);
     ksFactoryAnalyticsHeader_(registry.getRange('A1:H1'));
     registry.setFrozenRows(1);
     registry.setColumnWidths(1, 8, 130);
@@ -169,7 +169,7 @@ function ksFactoryBuildAnalyticsDashboard_(tabs, rows) {
     ['直近30日', '=SUM(I10:I)'],
     ['直近7日', '=SUM(H10:H)'],
     ['今日', '=SUM(G10:G)'],
-    ['公開アプリ数', '=COUNTIF(' + registry + '!G2:G,TRUE)']
+    ['公開アプリ数', '=COUNTIF(' + registry + '!G2:G,"公開中")']
   ];
   metrics.forEach(([label, formula], index) => {
     const col = index * 2 + 1;
@@ -190,7 +190,7 @@ function ksFactoryBuildAnalyticsDashboard_(tabs, rows) {
     .setValue('全アプリは集計中の実績を合算しています。空欄は集計開始前です。推移は日別90日、月別24か月です。');
   board.getRange(9, 1, 1, headers.length).setValues([headers]);
   ksFactoryAnalyticsHeader_(board.getRange('A9:K9'));
-  const visible = registry + '!G2:G' + last;
+  const visible = registry + '!G2:G' + last + '="公開中"';
   board.getRange('A10').setFormula('=SORT(FILTER(' + ref + '!A2:K' + last + ',' + visible +
     '),FILTER(' + ref + '!L2:L' + last + ',' + visible + '),FALSE,1,TRUE)');
   board.getRange(10, 6, choices.length, 5).setNumberFormat('#,##0');
