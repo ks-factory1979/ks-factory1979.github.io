@@ -23,6 +23,7 @@
   let firstReadStarted = false;
   let settled = false;
   let attempts = 0;
+  let lastTopCount;
 
   const clearRead = () => {
     clearTimeout(readTimer);
@@ -53,23 +54,38 @@
     status.appendChild(retry);
   };
 
+  const showTopCount = (data) => {
+    value.textContent = data.total.toLocaleString('ja-JP');
+    status.textContent = data.startedOn && /^\d{4}-\d{2}-\d{2}$/.test(data.startedOn)
+      ? data.startedOn.replaceAll('-', '/') + ' からの合計'
+      : '集計をはじめました';
+  };
+
   const readFailed = () => {
     if (settled || !request) return;
     clearRead();
     if (attempts < MAX_READ_ATTEMPTS) {
       status.textContent = 'アクセス数を読み直しています…';
       retryTimer = setTimeout(readTotal, READ_RETRY_DELAY_MS);
+    } else if (lastTopCount) {
+      settled = true;
+      showTopCount(lastTopCount);
     } else {
       showUnavailable();
     }
   };
 
   window.ksFactoryCounter = (data) => {
-    if (settled || !firstReadStarted) return;
+    if (settled || !firstReadStarted || !request) return;
     if (data && data.ok === true && Number.isSafeInteger(data.total) && data.total >= 0) {
+      lastTopCount = data;
+      showTopCount(data);
+      if (appCounters.length && !data.apps && attempts < MAX_READ_ATTEMPTS) {
+        readFailed();
+        return;
+      }
       settled = true;
       clearRead();
-      value.textContent = data.total.toLocaleString('ja-JP');
       for (const badge of appCounters) {
         const appId = badge.dataset.accessApp;
         if (!data.apps || !Object.hasOwn(data.apps, appId)) continue;
@@ -80,9 +96,6 @@
         badge.title = '累計アクセス数 ' + formatted + ' 回';
         badge.setAttribute('aria-label', badge.title);
       }
-      status.textContent = data.startedOn && /^\d{4}-\d{2}-\d{2}$/.test(data.startedOn)
-        ? data.startedOn.replaceAll('-', '/') + ' からの合計'
-        : '集計をはじめました';
     } else {
       readFailed();
     }
@@ -96,7 +109,7 @@
     script.async = true;
     script.referrerPolicy = 'no-referrer';
     const query = new URL(endpoint);
-    if (attempts === 1 && appCounters.length) query.searchParams.set('action', 'analytics_totals');
+    if (appCounters.length) query.searchParams.set('action', 'analytics_totals');
     query.searchParams.set('v', Date.now() + '-' + attempts);
     script.src = query.href;
     const failed = () => { if (request === script) readFailed(); };

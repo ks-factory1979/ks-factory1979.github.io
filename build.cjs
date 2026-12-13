@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { createHash } = require('node:crypto');
 const data = JSON.parse(fs.readFileSync(path.join(__dirname, 'apps.json'), 'utf8'));
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
 const phraseText = (value, parts) => {
@@ -18,6 +19,11 @@ const verificationMeta = data.googleSiteVerification ? `<meta name="google-site-
 const counterUrl = data.counterUrl || '';
 if (counterUrl && !/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(counterUrl)) throw new Error('Invalid counter URL.');
 if (counterUrl && !fs.existsSync(path.join(__dirname, 'counter.js'))) throw new Error('Missing counter.js');
+function versionedAsset(file) {
+  const content = fs.readFileSync(path.join(__dirname, file));
+  const version = createHash('sha256').update(content).digest('hex').slice(0, 12);
+  return file + '?v=' + version;
+}
 const ids = new Set();
 for (const app of publicApps) {
   if (typeof app.id !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(app.id) || app.id.length > 64) {
@@ -78,7 +84,7 @@ const page = `<!DOCTYPE html>
   <meta property="og:title" content="${escape(pageTitle)}">
   <meta property="og:description" content="${escape(description)}">
   <meta property="og:url" content="${escape(data.siteUrl)}">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="${versionedAsset('styles.css')}">
   <script type="application/ld+json">${websiteSchema}</script>
 </head>
 <body>
@@ -114,7 +120,7 @@ const page = `<!DOCTYPE html>
     </aside>` : ''}
   </main>
   <footer class="site-footer"><p class="footer-brand">${escape(data.siteName)} <span>${escape(data.siteSubtitle)}</span></p><p>${counterUrl ? 'アクセス数はページを開いた延べ回数です。再読み込みを含み、集計に名前や利用者IDは保存しません。' : 'この紹介ページでは、名前の入力や利用記録の収集を行いません。'}</p><a href="#">ページの上へ ↑</a></footer>
-  ${counterUrl ? '<script src="counter.js" defer></script>' : ''}
+  ${counterUrl ? `<script src="${versionedAsset('counter.js')}" defer></script>` : ''}
 </body>
 </html>
 `;
