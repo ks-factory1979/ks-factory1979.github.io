@@ -2,7 +2,7 @@
   "use strict";
 
   window.__NINJA_QA = {
-    appVersion: "0.4.9",
+    appVersion: "0.5.0",
     progressState: null,
     lastProgressEvent: null,
     unlockScrollState: { active: false, phase: "idle" },
@@ -140,7 +140,8 @@
   if (typeof reducedMotionQuery.addEventListener === "function") reducedMotionQuery.addEventListener("change", onMotionChange);
 
   MapSymbolNinja.audioPreferences = new NinjaCore.AudioPreferences();
-  window.ninjaAudio = new NinjaCore.AudioManager("chizu-kigou-ninja-muted", {
+  const muteKey = NINJA_CONFIG.DEV_PANEL_ENABLED ? "chizu-kigou-ninja-dev-muted" : "chizu-kigou-ninja-muted";
+  window.ninjaAudio = new NinjaCore.AudioManager(muteKey, {
     slashAudioData: MapSymbolNinja.SlashAudioData,
     maxSlashVoices: 5,
     effectsEnabled: MapSymbolNinja.audioPreferences.get().sfxEnabled

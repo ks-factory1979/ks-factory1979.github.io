@@ -15,14 +15,28 @@
 
     reset() {
       this.remainingMs = this.durationMs;
+      this.playedMs = 0;
+      this.penaltyMs = 0;
       this.ended = false;
       this.warningSent = false;
     }
 
     update(deltaMs) {
+      return this._consume(Math.min(this.maxDeltaMs, Number(deltaMs) || 0), false);
+    }
+
+    applyPenalty(ms) {
+      return this._consume(Number.isFinite(ms) ? ms : 0, true);
+    }
+
+    _consume(ms, penalty) {
       const previousSeconds = this.getSeconds();
-      const consumedMs = this.ended ? 0 : Math.min(this.maxDeltaMs, Math.max(0, Number(deltaMs) || 0));
-      this.remainingMs = Math.max(0, this.remainingMs - consumedMs);
+      const amount = this.ended ? 0 : Math.min(this.remainingMs, Math.max(0, ms));
+      const consumedMs = penalty ? 0 : amount;
+      const penaltyMs = penalty ? amount : 0;
+      this.playedMs += consumedMs;
+      this.penaltyMs += penaltyMs;
+      this.remainingMs -= amount;
       const seconds = this.getSeconds();
       const warningStarted = !this.warningSent && this.remainingMs <= this.warningMs;
       if (warningStarted) this.warningSent = true;
@@ -30,7 +44,7 @@
       if (expired) this.ended = true;
 
       return {
-        consumedMs,
+        consumedMs, penaltyMs,
         remainingMs: this.remainingMs,
         seconds,
         secondChanged: seconds !== previousSeconds,

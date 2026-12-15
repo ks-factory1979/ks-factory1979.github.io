@@ -46,6 +46,12 @@
         window.__NINJA_QA.assetLoadErrors.push({ key: file.key, path });
         console.error("素材読込失敗:", file.key, path);
       });
+      for (const key of ["smoke_puff_01","smoke_puff_02","smoke_puff_03"]) {
+        this.load.image(key, MapSymbolNinja.bombFX[key]);
+      }
+      this.load.image("awakening_scroll", MapSymbolNinja.awakeningScroll);
+      MapSymbolNinja.AwakeningEffects.prepare(this);
+      this.load.image("karakuri_bomb", MapSymbolNinja.bombSprite);
       const uiData = MapSymbolNinja.UIAssetData || {};
       for (const spec of MapSymbolNinja.UIAssetSpecs) {
         if (this.textures.exists(spec.key)) continue;

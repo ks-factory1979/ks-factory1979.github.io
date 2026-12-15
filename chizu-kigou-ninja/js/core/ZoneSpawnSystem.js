@@ -14,7 +14,7 @@
       this.directionDeck = [];
       this.directionKey = "";
     }
-    start() {
+    start(flight,test) {
       this.cancel();
       this.cancelled = false;
       const o = this.options;
@@ -41,6 +41,8 @@
           });
         }
       }
+      this.skips=0;
+      if(flight && (flight.mode!=="O" || test)) NinjaCore.ZoneFlight.plan(this,flight,test);
       this.queue.sort((a, b) => a.atMs - b.atMs);
     }
     update(deltaMs, remainingMs) {
@@ -60,14 +62,14 @@
           companionLaunch: this._bottomLaunch({ laneRatio: .61, y: 660, vx: -35, vy: -465 * o.velocityScale })
         });
       }
-      if (this.elapsedMs >= o.durationMs - 500) { this.queue.length = 0; return; }
+      if (this.elapsedMs >= o.durationMs - 500) { this.skips+=this.queue.filter(e=>e.blocked).length; this.queue.length = 0; return; }
       let burst = 0;
       while (this.queue.length && this.queue[0].atMs <= this.elapsedMs && burst < 3) {
         const entry = this.queue[0];
-        if (this.elapsedMs > entry.latestMs) { this.queue.shift(); continue; }
-        if (o.getActiveCount() >= this._tuning().maxActive) break;
+        if (this.elapsedMs > entry.latestMs) { if(entry.blocked)this.skips++; this.queue.shift(); continue; }
+        if (o.getActiveCount() >= this._tuning().maxActive) { entry.blocked=true; break; }
         // Select at dispatch time so a live setting change also affects queued cards.
-        const launchEntry = this._directionalEntry(entry);
+        const launchEntry = entry.flight ? entry : this._directionalEntry(entry);
         if (o.onSpawn(launchEntry) === false) break;
         this.queue.shift();
         burst += 1;
@@ -94,8 +96,7 @@
       return Object.assign({ threeWay: false, bottom: 50, left: 25, right: 25,
         sideSpeed: 1, angle: 54, height: .90, maxActive: this.options.maxActive }, live);
     }
-    _directionalEntry(entry) {
-      const t = this._tuning();
+    _directionalEntry(entry, t = this._tuning()) {
       if (!t.threeWay) return Object.assign({}, entry, { direction: "bottom" });
       const key = [t.bottom, t.left, t.right].join(":");
       if (key !== this.directionKey) { this.directionKey = key; this.directionDeck.length = 0; }

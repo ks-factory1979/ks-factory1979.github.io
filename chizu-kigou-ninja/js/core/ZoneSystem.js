@@ -18,7 +18,7 @@
       this.cuts = 0;
       this.chain = 0;
       this.maxChain = 0;
-      this.swipeHits = 0;
+      this.beginSwipe();
       this.oneStrokeCount = 0;
       this.pausedMs = 0;
     }
@@ -28,9 +28,10 @@
       this.points = Math.min(this.required, this.points + 1 + (combo >= 3 ? 1 : 0));
     }
 
-    addSwipeBonus(hits) {
+    addSwipeBonus(hits, previousHits = 0) {
       if (this.state !== "normal" || hits < 2) return;
-      this.points = Math.min(this.required, this.points + (hits >= 3 ? 3 : 2));
+      const extra = Math.min(3, hits) - Math.min(3, previousHits);
+      this.points = Math.min(this.required, this.points + Math.max(0, extra));
     }
 
     ready() { return this.state === "normal" && this.points >= this.required; }
@@ -41,11 +42,11 @@
       this.phaseRemainingMs = this.enterMs;
       this.enterCount += 1;
       this.chain = 0;
-      this.swipeHits = 0;
+      this.beginSwipe();
       this.pausedMs = 0;
       return true;
     }
-    beginSwipe() { this.swipeHits = 0; }
+    beginSwipe() { this.swipeHits = 0; this.swipeAwarded = false; }
     recordCut() {
       if (this.state !== "active") return 0;
       this.cuts += 1;
@@ -53,10 +54,16 @@
       this.maxChain = Math.max(this.maxChain, this.chain);
       return ++this.swipeHits;
     }
+    settleSwipe() {
+      if (this.swipeHits < 2 || this.swipeAwarded) return 0;
+      this.swipeAwarded = true;
+      this.oneStrokeCount += 1;
+      return this.swipeHits;
+    }
     finishSwipe() {
       const hits = this.swipeHits;
-      if (hits >= 2) this.oneStrokeCount += 1;
-      this.swipeHits = 0;
+      this.settleSwipe();
+      this.beginSwipe();
       return hits;
     }
     update(delta) {

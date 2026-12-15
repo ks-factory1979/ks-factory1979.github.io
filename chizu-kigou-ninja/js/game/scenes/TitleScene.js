@@ -50,7 +50,7 @@
         window.__NINJA_OPEN_DEV_PANEL = false;
         this.time.delayedCall(80, () => MapSymbolNinja.DevPanel.open(this));
       }
-      this.add.text(1340, 744, "v0.4.9", {
+      this.add.text(1340, 744, "v" + window.__NINJA_QA.appVersion + (NINJA_CONFIG.DEV_PANEL_ENABLED ? " 調整用" : ""), {
         fontFamily: UI.fontFamily, fontSize: "15px", color: "#bdd0df"
       }).setOrigin(1, .5);
       UI.announce("地図記号忍者。はじめる、忍術帖、刀ショップ、あそびかたを選んでね。みんなで使う端末は、記録の保存から案内を読んでね。");

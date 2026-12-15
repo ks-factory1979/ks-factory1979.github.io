@@ -13,14 +13,14 @@
       this.combo = 0;
       this.maxCombo = 0;
       this.lastCorrectAt = -Infinity;
-      this.swipeHits = 0;
-      this.swipeHadWrong = false;
+      this.beginSwipe();
       this.oneStrokeCount = 0;
     }
 
     beginSwipe() {
       this.swipeHits = 0;
       this.swipeHadWrong = false;
+      this.awardedHits = 0;
     }
 
     recordCorrect(now) {
@@ -41,18 +41,28 @@
       this.swipeHadWrong = true;
     }
 
-    finishSwipe() {
+    _bonus(hits) {
+      if (hits < 2) return 0;
+      if (hits === 2) return 150;
+      if (hits === 3) return 350;
+      return 600 + (hits - 4) * 150;
+    }
+
+    // 同じ一閃の3枚目以降は従来の合計額までの差分だけを返す。
+    settleSwipe() {
       const hits = this.swipeHits;
-      const clean = !this.swipeHadWrong;
-      this.swipeHits = 0;
-      this.swipeHadWrong = false;
+      const previousHits = this.awardedHits;
+      if (this.swipeHadWrong || hits < 2 || hits <= previousHits) return { hits, bonus: 0, label: "" };
+      this.awardedHits = hits;
+      if (!previousHits) this.oneStrokeCount += 1;
+      const label = hits === 2 ? "二連斬！" : hits === 3 ? "三連斬！" : "一閃コンボ！";
+      return { hits, previousHits, bonus: this._bonus(hits) - this._bonus(previousHits), label };
+    }
 
-      if (!clean || hits < 2) return { hits, bonus: 0, label: "" };
-      this.oneStrokeCount += 1;
-
-      if (hits === 2) return { hits, bonus: 150, label: "二連斬！" };
-      if (hits === 3) return { hits, bonus: 350, label: "三連斬！" };
-      return { hits, bonus: 600 + (hits - 4) * 150, label: "一閃コンボ！" };
+    finishSwipe() {
+      const result = this.settleSwipe();
+      this.beginSwipe();
+      return result;
     }
 
     update(now) {

@@ -10,8 +10,23 @@
     // 1回の修行時間（秒）。30 / 45 / 60 などへ変更できます。
     GAME_TIME: 60,
 
-    // 公開用。URLのdev指定でも開発画面・調整値を有効にしない。
+    // 秒・個数は階級別。下忍には出現枠を作らない。
+    BOMB: Object.freeze({
+      enabled: true, resetCombo: true, shake: true,
+      chuninSeconds: 3, chuninMin: 12, chuninMax: 18, chuninLimit: 3,
+      joninSeconds: 5, joninMin: 8, joninMax: 14, joninLimit: 5,
+      diameter: 96, height: 470, hitPercent: 90, volume: 100, effect: 100,
+      visual: "C", sound: "C", smokeCount: 10, smokeSize: 100, smokeLife: 760,
+      smokeSpread: 100, smokeAlpha: 82, fireSize: 100, shock: 100
+    }),
+    BOMB_GRACE_MS: 3000,
+    BOMB_LAST_MS: 5000,
+
     DEV_PANEL_ENABLED: false,
+
+    // 一閃は最初の命中から判定。成立後の同方向への振り抜きは1本にまとめる。
+    ISSEN_WINDOW_MS: 450,
+    ISSEN_REARM_MS: 150,
 
     // 会心は正解札の中心付近を一定以上の速度で斬った時の演出のみ。
     CRITICAL_ENABLED: true,
@@ -31,6 +46,15 @@
 
     // ZONEは通常の得点と別管理。開発パネルで安全範囲内を調整できます。
     ZONE_REQUIRED_POINTS: 20,
+    SCROLL: Object.freeze({
+      firstMin: 1, firstMax: 3, retryMin: 2, retryMax: 4,
+      size: 115, speed: 85, height: 530, turn: 12, hit: 90,
+      aura: 100, pulse: true, shine: true, trail: true, particles: 16,
+      edge: 100, edgeMs: 360, appearVolume: 100, cutVolume: 100, chargeVolume: 100, releaseVolume: 100, totalVolume: 100,
+      appearSound:"C", cutSound:"C", chargeSound:"C", releaseSound:"C"
+    }),
+    SCROLL_LAST_MS: 5000,
+    SCROLL_ENTRY_MS: 210,
     ZONE_DURATION_MS: 7000,
     ZONE_MAX_ACTIVE_CARDS: 9,
     ZONE_CARD_SPEED_SCALE: 0.88,

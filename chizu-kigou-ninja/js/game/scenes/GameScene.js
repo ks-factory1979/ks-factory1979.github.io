@@ -11,6 +11,7 @@
     init(data) {
       this.rank = data && data.rank !== undefined ? data.rank : "genin";
       this.devElement = NINJA_CONFIG.DEV_PANEL_ENABLED && data && ["none", "fire", "lightning", "ice", "wind"].includes(data.devElement) ? data.devElement : null;
+      this.flightTest = NINJA_CONFIG.DEV_PANEL_ENABLED && data?.flightTest;
       this.devForceZone = Boolean(NINJA_CONFIG.DEV_PANEL_ENABLED && data && data.devForceZone);
       this.stage = data && data.stage !== undefined ? data.stage : 1;
       this.progressManager = null;
@@ -148,7 +149,7 @@
       this.progressManager = manager;
       this.progressManager.beginSession(this.progressEnabled);
       if (MapSymbolNinja.economy) this.economyRun = MapSymbolNinja.economy.beginRun(
-        this.progressEnabled && this.devElement === null && !this.devForceZone);
+        this.progressEnabled && this.devElement === null && !this.devForceZone, this.rank);
       this.targetDeck = new MapSymbolNinja.TargetDeck(
         selection.entries.map((entry) => entry.id));
       this.cardPalette = new MapSymbolNinja.CardPalette();
@@ -193,6 +194,8 @@
         velocityYMax: NINJA_CONFIG.LAUNCH_VELOCITY_Y_MAX,
         margin: 190
       });
+      this.bombs = new MapSymbolNinja.BombSystem(this);
+      this.scrolls = new MapSymbolNinja.AwakeningScrollSystem(this);
       this.waveSystem = new NinjaCore.WaveSpawnSystem({
         durationMs: this.tuning.activeMs,
         cutoffMs: NINJA_CONFIG.TARGET_SPAWN_CUTOFF_MS,
@@ -200,7 +203,8 @@
         maxActive: NINJA_CONFIG.MAX_ACTIVE_OBJECTS,
         correctRate: NINJA_CONFIG.CORRECT_SPAWN_RATE,
         issenChance: this.tuning.issenChance,
-        getActiveCount: () => this.spawnSystem.getActive().length,
+        // 出現枠は札が優先。満員時は _spawnSymbol で爆弾を退場させる。
+        getActiveCount: () => this.spawnSystem.getActive().length - (this.bombs.current?.active ? 1 : 0),
         onSpawn: (entry) => this._spawnSymbol(entry),
         onWaveChange: (wave) => {
           window.__NINJA_QA.currentWave = wave;
@@ -308,14 +312,20 @@
 
       this.slashSystem = new NinjaCore.SwipeSlashSystem(this, {
         getTargets: () => this.spawnSystem.getActive(),
-        getHitArea: (target) => ({
+        isBoundary: target => target.__bomb || target.__scroll,
+        getHitArea: (target) => target.__bomb ? {
+          x: target.x, y: target.y, radius: target.bodyDiameter * this.tuning.bomb.hitPercent / 200
+        } : ({
           x: target.x,
           y: target.y,
-          width: target.displayWidth * 0.88,
-          height: target.displayHeight * 0.88,
+          width: target.displayWidth * (target.__scroll ? this.tuning.scroll.hit / 100 : .88),
+          height: target.displayHeight * (target.__scroll ? this.tuning.scroll.hit / 110 : .88),
           rotation: target.rotation || 0
         }),
         onHit: (target, slash) => this._handleHit(target, slash),
+        getWindowMs: () => this.tuning.realtimeSlash ? this.tuning.issenWindowMs : 0,
+        getRearmMs: () => this.tuning.issenRearmMs,
+        onHits: (swipe) => this._settleSwipe(swipe),
         onSwipeBegin: () => {
           this.criticalShownForSwipe = false;
           this.lastSwipeColor = null;
@@ -363,7 +373,7 @@
         UI.keepMenuTouchTargets(this, [this.bgmButton]);
       }
       if (NINJA_CONFIG.DEV_PANEL_ENABLED) {
-        this.devAudioButton = new MapSymbolNinja.UIButton(this, 122, 720, 202, "⚙ 音・ZONE",
+        this.devAudioButton = new MapSymbolNinja.UIButton(this, 173, 720, 310, "⚙ 斬撃・音・爆弾・巻物",
           () => MapSymbolNinja.ZoneAudioPanel.open(this), { fontSize: 20, depth: 950 });
         const startDevZone = () => {
           if (this.devForceZone && this.gamePhase === MapSymbolNinja.GamePhase.PLAYING && !this.scoringLocked) {
@@ -399,6 +409,7 @@
 
     _beginCountdown() {
       this._setPhase(MapSymbolNinja.GamePhase.COUNTDOWN);
+      this.bombRule = this.bombs.showRule();
       this.countdownLabel = this.add.text(683, 384, "", {
         fontFamily: MapSymbolNinja.UI.fontFamily, fontSize: "156px", fontStyle: "bold",
         color: "#f5fcff", stroke: "#102c51", strokeThickness: 10,
@@ -431,6 +442,8 @@
         this.countdownLabel.destroy();
         this.countdownLabel = null;
       }
+      this.bombRule?.destroy();
+      this.bombRule = null;
       this.scoringLocked = false;
       if (MapSymbolNinja.economy && this.economyRun) MapSymbolNinja.economy.startRun(this.economyRun);
       this._setPhase(MapSymbolNinja.GamePhase.PLAYING);
@@ -465,6 +478,7 @@
           const step = Math.min(80, Math.max(0, Number(delta) || 0));
           this.spawnSystem.update(hitStopActive ? 0 : step);
           if (!hitStopActive) this.zoneSpawnSystem.update(step, this.zoneSystem.remainingMs);
+          this.flightGuide?.draw();
         }
         this.slashSystem.update(time);
         this._updateZoneHud();
@@ -476,29 +490,11 @@
       const roundState = this.roundSystem.update(worldPaused ? 0 : delta);
       const safeDelta = roundState.consumedMs;
       if (MapSymbolNinja.economy && this.economyRun) MapSymbolNinja.economy.advanceRun(this.economyRun, safeDelta);
-      // 0秒が確定したフレームはPointer補完より先にロックする。
-      if (roundState.expired) {
-        this.naturalRoundEnd = true;
-        this._endGame();
-        return;
-      }
+      if (this._applyRoundState(roundState)) return;
 
       this.spawnSystem.update(worldPaused ? 0 : safeDelta);
       this.slashSystem.update(time);
       if (this.comboSystem.update(time)) this._updateComboHud();
-
-      if (roundState.secondChanged) {
-        this.timerText.setText("のこり  " + roundState.seconds);
-      }
-      window.__NINJA_QA.remainingSeconds = roundState.seconds;
-
-      if (roundState.warningStarted) {
-        this.timerText.setColor("#ffd27a");
-        window.ninjaAudio.play("tenSeconds");
-        if (!window.__NINJA_REDUCED_MOTION) {
-          this.tweens.add({ targets: this.timerText, scale: 1.13, duration: 170, yoyo: true, repeat: 1 });
-        }
-      }
 
       if (this.targetPhase === "notice") {
         this.targetNoticeRemainingMs = Math.max(0, this.targetNoticeRemainingMs - Math.min(100, Math.max(0, Number(delta) || 0)));
@@ -506,6 +502,8 @@
       } else if (this.targetPhase === "active" && !hitStopActive) {
         this.targetActiveElapsedMs += safeDelta;
         this.waveSystem.update(this.targetActiveElapsedMs);
+        this.scrolls.update(safeDelta);
+        this.bombs.update(safeDelta);
         if (!this.finalHold && this.targetActiveElapsedMs >= this.tuning.activeMs) {
           // 残札待機の後、次のお題を遊べる時間が3秒未満なら切り替えない。
           if (this.roundSystem.remainingMs <= 3000 + NINJA_CONFIG.TARGET_DRAIN_MAX_MS) {
@@ -539,6 +537,28 @@
       qa.pendingSpawnCount = this.waveSystem.getPendingCount();
       qa.drainState = this.targetPhase;
       this._updateZoneHud();
+    }
+
+    // 通常経過・爆弾とも警告と終了は同じ経路で即時確定する。
+    _applyRoundState(roundState) {
+      if (roundState.secondChanged) {
+        this.timerText.setText("のこり  " + roundState.seconds);
+      }
+      window.__NINJA_QA.remainingSeconds = roundState.seconds;
+
+      if (roundState.warningStarted) {
+        this.timerText.setColor("#ffd27a");
+        window.ninjaAudio.play("tenSeconds");
+        if (!window.__NINJA_REDUCED_MOTION) {
+          this.tweens.add({ targets: this.timerText, scale: 1.13, duration: 170, yoyo: true, repeat: 1 });
+        }
+      }
+
+      if (roundState.expired) {
+        this.naturalRoundEnd = true;
+        this._endGame();
+      }
+      return roundState.expired;
     }
 
     _createHud() {
@@ -583,7 +603,7 @@
 
       // お題の下に置き、通常の読み取りや札の軌道を塞がない。
       this.zoneGauge = this.add.graphics().setDepth(MapSymbolNinja.Depth.HUD + 8);
-      this.zoneGaugeText = this.add.text(683, 157, "ZONE  0 / " + this.zoneSystem.required, {
+      this.zoneGaugeText = this.add.text(683, 157, "", {
         fontFamily: UI.fontFamily, fontSize: "17px", fontStyle: "bold", color: "#d5f3ff"
       }).setOrigin(.5).setDepth(MapSymbolNinja.Depth.HUD + 10);
       this.zoneStatusText = this.add.text(683, 183, "", {
@@ -643,6 +663,8 @@
     }
 
     _beginTargetDrain() {
+      this.scrolls.miss();
+      this.bombs.clear();
       this.targetPhase = "drain";
       this.targetDrainElapsedMs = 0;
       this.waveSystem.cancel();
@@ -653,6 +675,7 @@
 
     _beginTargetGap() {
       if (this.targetPhase === "gap") return;
+      if (this.tuning.realtimeSlash) this.slashSystem.breakStroke();
       if (this.progressManager) this.progressManager.finalizeEncounter("target_end");
       this.targetPhase = "gap";
       this.targetGapRemainingMs = NINJA_CONFIG.TARGET_TRANSITION_GAP_MS;
@@ -734,6 +757,9 @@
     }
 
     _spawnSymbol(entry) {
+      if (this.bombs.current?.active && this.spawnSystem.getActive().length >= NINJA_CONFIG.MAX_ACTIVE_OBJECTS) {
+        this.bombs.clear();
+      }
       const symbol = this.gameModel.pickSpawnSymbol(
         this.currentQuestion.id,
         entry.correct,
@@ -775,6 +801,11 @@
       card.__zoneFinisher = Boolean(entry.finisher);
       card.__spawnDirection = entry.direction || "bottom";
       this.spawnSystem.launch(card, entry.launch);
+      if(entry.flight){
+        card.__zoneArc=entry.flight;
+        card.__flight.gravity=entry.flight.gravity;
+      }
+      this.flightGuide?.add(card,entry);
       const qa = window.__NINJA_QA;
       qa.zoneSpawnCount = (qa.zoneSpawnCount || 0) + 1;
       qa.zoneLastPattern = entry.pattern;
@@ -829,10 +860,13 @@
       if (this.gamePhase !== MapSymbolNinja.GamePhase.PLAYING || this.scoringLocked ||
           this.ending || !target.active || target.__cut) return;
       if (this.zoneSystem.state === "active") {
-        if (target.__zoneCard) this._handleZoneHit(target, slash);
-        return;
+        if (!target.__zoneCard) return;
+        this._handleZoneHit(target, slash);
+        return true;
       }
       if (this.zoneSystem.isPaused()) return;
+      if (target.__scroll) return this.scrolls.hit(target,slash);
+      if (target.__bomb) return this.bombs.hit(target);
       if (target.__wrongCooldownUntil > this.time.now) return;
 
       const symbol = target.symbolData;
@@ -864,11 +898,12 @@
         if (this.progressManager) this.progressManager.recordCorrectHit(symbol.id);
         this.score += NINJA_CONFIG.SCORE_PER_CORRECT;
         this.zoneSystem.addCorrect(this.comboSystem.combo);
+        this.scrolls.schedule();
         window.ninjaAudio.play("slash", {
           element: this.equippedSword,
           zone: false,
           combo: this.comboSystem.combo,
-          multiHitIndex: this.comboSystem.swipeHits,
+          multiHitIndex: this.comboSystem.swipeHadWrong ? 1 : this.comboSystem.swipeHits,
           x: target.x,
           viewportWidth: NINJA_CONFIG.WIDTH
         });
@@ -915,18 +950,36 @@
         });
         this._updateComboHud();
       }
+      return correct;
     }
 
     _finishSwipe(swipe) {
       window.ninjaAudio.endSwipe();
-      if (this.gamePhase !== MapSymbolNinja.GamePhase.PLAYING || this.scoringLocked || this.ending || !this.comboSystem) return;
-      if (this.zoneSystem.isPaused()) {
-        const hits = this.zoneSystem.finishSwipe();
-        if (this.hitStopSystem) this.hitStopSystem.endSwipe();
-        if (this.slashTraceSystem) this.slashTraceSystem.endSwipe({
-          releaseDelayMs: hits >= 2 ? NINJA_CONFIG.ZONE_ISSEN_RELEASE_MS : 0
-        });
-        if (hits >= 2) {
+      if (this.hitStopSystem) this.hitStopSystem.endSwipe();
+      // リアルタイム方式では離す時も中断時も精算しない。比較用の旧方式だけが離した時に確定。
+      if (!swipe.cancelled && !this.tuning.realtimeSlash) this._settleSwipe(swipe);
+      if (this.slashTraceSystem) this.slashTraceSystem.endSwipe();
+      if (this.comboSystem) this.comboSystem.beginSwipe();
+      if (this.zoneSystem) this.zoneSystem.beginSwipe();
+    }
+
+    _settleSwipe(swipe) {
+      if (this.gamePhase !== MapSymbolNinja.GamePhase.PLAYING || this.scoringLocked || this.ending || !this.comboSystem) return false;
+      const zone = this.zoneSystem.isPaused();
+      const result = zone ? null : this.comboSystem.settleSwipe();
+      const hits = zone ? this.zoneSystem.settleSwipe() : result.hits;
+      const awarded = zone ? hits >= 2 : result.bonus > 0 && !result.previousHits;
+      if (this.slashTraceSystem) this.slashTraceSystem.releaseImpact({
+        releaseDelayMs: zone && awarded ? NINJA_CONFIG.ZONE_ISSEN_RELEASE_MS : 0
+      });
+      if (awarded && this.tuning.realtimeSlash) {
+        // 円や折り返しで両端が重なったら、既存の流線が描ける区間を使う。
+        const last = swipe.points[swipe.points.length - 1];
+        const start = swipe.points.findIndex(p => Math.hypot(p.x - last.x, p.y - last.y) >= 65);
+        if (start > 0) swipe.points = swipe.points.slice(start);
+      }
+      if (zone) {
+        if (awarded) {
           const delay = NINJA_CONFIG.ZONE_ISSEN_RELEASE_MS;
           if (this.cutEffectSystem.playIssenFlow(swipe.points, true, delay)) {
             if (this.slashTraceSystem) this.slashTraceSystem.flow(swipe.points, true, delay,
@@ -939,26 +992,27 @@
           }
           this._showIssen(swipe, hits, true,
             hits >= 3 ? "ZONE 一閃！" : "ZONE 二連斬！", true);
+        } else if (this.zoneSystem.swipeHits >= 3) {
+          this.hitLabels.updateIssenSubtitle("ZONE 一閃！", true);
         }
         this._updateZoneHud();
-        return;
+        return awarded;
       }
-      const result = this.comboSystem.finishSwipe();
-      if (this.hitStopSystem) this.hitStopSystem.endSwipe();
-      if (this.slashTraceSystem) this.slashTraceSystem.endSwipe();
-      if (result.hits >= 2 && this.cutEffectSystem.playIssenFlow(swipe.points, false)) {
+      if (awarded && this.cutEffectSystem.playIssenFlow(swipe.points, false)) {
         if (this.slashTraceSystem) this.slashTraceSystem.flow(swipe.points, false, 0, 0, this.lastSwipeColor);
         window.__NINJA_QA.issenFlowCount += 1;
         window.__NINJA_QA.lastVisualType = "issen";
       }
-      if (result.label) {
-        this.zoneSystem.addSwipeBonus(result.hits);
+      if (result.bonus) {
+        this.zoneSystem.addSwipeBonus(result.hits, result.previousHits);
         this.score += result.bonus;
         this._updateScoreHud();
       }
-      if (result.label) this._showIssen(swipe, result.hits, false, result.label, true);
-      if (this.zoneSystem.ready()) this._enterZone(true);
-      else this._updateZoneHud();
+      if (awarded) this._showIssen(swipe, result.hits, false, result.label, true);
+      else if (result.bonus) this.hitLabels.updateIssenSubtitle(result.label, false);
+      this.scrolls.schedule();
+      this._updateZoneHud();
+      return awarded;
     }
 
     _createCutEffect(target, slash, flight, combo, specialShake, critical, zone) {
@@ -971,7 +1025,7 @@
         critical,
         zone: Boolean(zone),
         multiHit: zone ? Boolean(this.zoneSystem && this.zoneSystem.swipeHits >= 2) :
-          Boolean(this.comboSystem && this.comboSystem.swipeHits >= 2),
+          Boolean(this.comboSystem && !this.comboSystem.swipeHadWrong && this.comboSystem.swipeHits >= 2),
         criticalGlowBonus: NINJA_CONFIG.CRITICAL_GLOW_BONUS,
         criticalSparkBonus: NINJA_CONFIG.CRITICAL_SPARK_BONUS,
         deferMovement: true,
@@ -1089,6 +1143,8 @@
 
     _enterZone(officialTransition) {
       if (!this.zoneSystem.enter()) return;
+      this.scrolls.clear();
+      this.bombs.clear();
       if (window.ninjaBGM) window.ninjaBGM.zone(this.bgmSession, true);
       if (!officialTransition) this._disableProgress("forced_zone");
       if (this.progressManager) this.progressManager.pauseEncounter();
@@ -1105,26 +1161,35 @@
       qa.zoneEndBuildMaxLevel = 0;
       qa.zoneSwipeDeferred = !this.slashSystem.active;
       this.spawnSystem.clear(120);
-      this.slashSystem.setEnabled(false);
+      this.slashSystem.setEnabled(false, true);
       this.missionHeader.setText("ZONE");
       this.missionHeader.setVisible(true);
       this.promptText.setPosition(683,76).setLineSpacing(0).setFontSize(38).setText("ぜんぶ きれ！");
       this.zoneVisualSystem = new NinjaCore.ZoneVisualSystem(this, window.__NINJA_REDUCED_MOTION);
-      this.zoneVisualSystem.enter();
+      // 通常の540msに収め、最初の光の収束・解放をロゴで覆わない。
+      if (officialTransition) this._flowLater(NINJA_CONFIG.SCROLL_ENTRY_MS, () => {
+        if (!this.ending && this.zoneSystem.state === "entering") this.zoneVisualSystem.enter(true);
+      });
+      else this.zoneVisualSystem.enter();
       this._updateZoneHud();
       MapSymbolNinja.UI.announce("ZONE！ ぜんぶ切ろう！");
     }
 
     _startZonePlay() {
-      this.zoneSpawnSystem.start();
+      this.scrolls.fx.clear();
+      const flight=MapSymbolNinja.DevSettings.forGame().zoneFlight;
+      this.zoneSpawnSystem.start(flight,this.flightTest);
+      if(NINJA_CONFIG.DEV_PANEL_ENABLED && flight.debug) this.flightGuide=new NinjaCore.ZoneFlight.Guide(this);
+      this.flightTest=null;
       this.slashSystem.setZoneVisual(true);
       this.slashSystem.setEnabled(true);
       this._updateZoneHud();
     }
 
     _endZonePlay() {
+      this.flightGuide?.destroy(); this.flightGuide=null;
       if (window.ninjaBGM) window.ninjaBGM.zone(this.bgmSession, false);
-      this.slashSystem.setEnabled(false);
+      this.slashSystem.setEnabled(false, this.tuning.realtimeSlash);
       this.slashSystem.setZoneVisual(false);
       this.zoneSpawnSystem.cancel();
       this.spawnSystem.clear(130);
@@ -1145,18 +1210,13 @@
     _updateZoneHud() {
       if (!this.zoneGauge) return;
       const z = this.zoneSystem;
-      const active = z.state !== "normal";
-      this.zoneGauge.clear();
-      this.zoneGauge.fillStyle(0x071b31, .86);
-      this.zoneGauge.fillRoundedRect(453, 124, 460, 20, 10);
-      const filledWidth = (active ? 1 : z.points / z.required) * 452;
-      if (filledWidth > 0) {
-        this.zoneGauge.fillStyle(active ? 0x9feaff : 0x4bc6ff, .95);
-        this.zoneGauge.fillRoundedRect(457, 128, filledWidth, 12, 6);
+      const active = z.state === "active";
+      this.zoneGauge.clear().setVisible(active);
+      this.zoneGaugeText.setVisible(active).setText(active ? "ZONE  " + (z.remainingMs / 1000).toFixed(1) + "秒" : "");
+      if (active) {
+        this.zoneGauge.fillStyle(0x071b31,.86).fillRoundedRect(453,124,460,20,10);
+        this.zoneGauge.fillStyle(0x9feaff,.95).fillRoundedRect(457,128,452*z.remainingMs/z.durationMs,12,Math.min(6,226*z.remainingMs/z.durationMs));
       }
-      this.zoneGaugeText.setText(active
-        ? "ZONE  " + (z.remainingMs / 1000).toFixed(1) + "秒"
-        : "ZONE  " + z.points + " / " + z.required);
       this.zoneStatusText.setText(active ? "ZONE CHAIN " + z.chain + "   ｜   CUTS " + z.cuts : "");
       this.zoneGaugeText.setColor(active ? "#fff0c6" : "#d5f3ff");
       this.zoneStatusText.setColor(active && (z.remainingMs <= 1000 || this.time.now < this.zoneChainHighlightUntil)
@@ -1415,6 +1475,9 @@
       window.__NINJA_QA.pendingSpawnCount = 0;
       window.__NINJA_QA.currentWave = 0;
       window.__NINJA_QA.drainState = "ended";
+      this.bombs.clear();
+      this.scrolls.clear();
+      window.ninjaAudio.stopScrollAudio();
       this.spawnSystem.clear(180);
       this.slashSystem.setEnabled(false);
       window.ninjaAudio.play("finish");
@@ -1438,6 +1501,8 @@
     }
 
     _shutdown() {
+      this.flightGuide?.destroy(); this.flightGuide=null;
+      window.ninjaAudio.stopScrollAudio();
       if (window.ninjaBGM && this.bgmSession) window.ninjaBGM.end(this.bgmSession);
       this.bgmSession = null;
       if (this.bgmUnsubscribe) this.bgmUnsubscribe();
@@ -1469,6 +1534,10 @@
         this.slashSystem.destroy();
         this.slashSystem = null;
       }
+      this.scrolls?.clear();
+      this.scrolls = null;
+      this.bombs?.clear();
+      this.bombs = null;
       if (this.spawnSystem) {
         this.spawnSystem.destroy();
         this.spawnSystem = null;

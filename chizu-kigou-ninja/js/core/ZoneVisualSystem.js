@@ -101,10 +101,12 @@
       this._report();
     }
 
-    enter() {
+    enter(awakening = false) {
       this.activate();
       for (const object of [...this.entryObjects]) this._release(object);
       const scene = this.scene;
+      const hold = awakening ? 158 : (this.reducedMotion ? 160 : 320);
+      const fade = awakening ? 180 : (this.reducedMotion ? 230 : 360);
       const flash = scene.add.rectangle(683, 384, 1366, 768, 0xd8f7ff, .19).setDepth(840);
       this._trackEntry(flash);
       scene.tweens.add({ targets: flash, alpha: 0, duration: 150,
@@ -125,7 +127,7 @@
           scaleX: seal.__baseScaleX, scaleY: seal.__baseScaleY, rotation: .13,
           duration: 190, ease: "Quad.easeOut" });
         scene.tweens.add({ targets: seal, alpha: 0,
-          delay: this.reducedMotion ? 130 : 210, duration: this.reducedMotion ? 230 : 350,
+          delay: awakening ? 90 : (this.reducedMotion ? 130 : 210), duration: awakening ? 225 : (this.reducedMotion ? 230 : 350),
           onComplete: () => this._release(seal) });
       }
       const title = this._image("zone_logo", 850, 650, 217) || scene.add.text(683, 292, "ZONE", {
@@ -147,10 +149,10 @@
         scaleX: title.__baseScaleX || 1, scaleY: title.__baseScaleY || 1,
         duration: 145, ease: "Back.easeOut" });
       scene.tweens.add({ targets: title, alpha: 0,
-        delay: this.reducedMotion ? 160 : 320, duration: this.reducedMotion ? 230 : 360,
+        delay: hold, duration: fade,
         onComplete: () => this._release(title) });
       scene.tweens.add({ targets: sub, y: 417, alpha: 0,
-        delay: this.reducedMotion ? 160 : 320, duration: this.reducedMotion ? 230 : 360,
+        delay: hold, duration: fade,
         onComplete: () => this._release(sub) });
       this._report();
     }

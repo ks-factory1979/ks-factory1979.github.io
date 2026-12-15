@@ -146,11 +146,12 @@
         next.equippedSword = id; return { status: "equipped", changed: true, id };
       });
     }
-    beginRun(eligible) {
+    beginRun(eligible, rank = "genin") {
       const id = window.crypto && typeof window.crypto.randomUUID === "function" ? window.crypto.randomUUID() :
         "run-" + Date.now().toString(36) + "-" + (++serial).toString(36) + "-" + Math.random().toString(36).slice(2);
       const token = Object.freeze({ id });
-      this.runs.set(token, { eligible: Boolean(eligible && !this.development), started: null, activeMs: 0, promise: null });
+      this.runs.set(token, { eligible: Boolean(eligible && !this.development), started: null, activeMs: 0, promise: null,
+        rank, penaltyMs: 0, spawned: 0, lastSpawnMs: 0, liveBomb: null });
       return token;
     }
     startRun(token) { const r = this.runs.get(token); if (r && r.started === null) r.started = this.now(); }
@@ -158,13 +159,34 @@
       const r = this.runs.get(token);
       if (r && r.started !== null && !r.promise && Number.isFinite(consumedMs)) r.activeMs += Math.max(0, Math.min(80, consumedMs));
     }
+    // 通常出現時の実体を1個だけ登録。時間の直接書き換えや同じ実体の再精算は認めない。
+    registerBomb(token, target) {
+      const r = this.runs.get(token);
+      if (!r?.eligible || r.started === null || r.promise || !["chunin", "jonin"].includes(r.rank)) return;
+      const rules = NINJA_CONFIG.BOMB;
+      if (!rules.enabled || !target?.active || !target.__bomb || target.__cut ||
+          r.spawned >= rules[r.rank+"Limit"] || r.activeMs - r.lastSpawnMs < rules[r.rank+"Min"] * 1000 - .01 ||
+          60000 - r.activeMs - r.penaltyMs <= NINJA_CONFIG.BOMB_LAST_MS - .01) return;
+      r.liveBomb = target;
+      r.spawned++;
+      r.lastSpawnMs = r.activeMs;
+    }
+    recordBombHit(token, target, ms) {
+      const r = this.runs.get(token);
+      if (!r?.eligible || r.promise || !target || r.liveBomb !== target || !target.active || !target.__cut) return;
+      r.liveBomb = null;
+      const expected = Math.min(60000 - r.activeMs - r.penaltyMs, NINJA_CONFIG.BOMB[r.rank+"Seconds"] * 1000);
+      if (Number.isFinite(ms) && ms > 0 && Math.abs(ms - expected) < .01) r.penaltyMs += ms;
+      else r.eligible = false;
+    }
     cancelRun(token) { const r = this.runs.get(token); if (r && !r.promise) r.eligible = false; }
     finishRun(token, score, natural) {
       const run = this.runs.get(token);
       if (!run) return Promise.resolve({ status: "ineligible", amount: 0 });
       if (run.promise) return run.promise;
       const eligible = run.eligible && natural === true && run.started !== null &&
-        run.activeMs >= 59999.9 && this.now() - run.started >= 59950;
+        Math.abs(run.activeMs + run.penaltyMs - 60000) <= .1 &&
+        this.now() - run.started >= run.activeMs - 50;
       if (!eligible) { run.eligible = false; run.promise = Promise.resolve({ status: "ineligible", amount: 0, runId: token.id }); return run.promise; }
       const reward = EconomyManager.calculateReward(score);
       if (!integer(reward.amount) || !integer(reward.score)) { run.promise = Promise.resolve({ status: "ineligible", amount: 0 }); return run.promise; }

@@ -1,6 +1,18 @@
 # 第三者コード・利用許諾
 
-許諾本文の確認日：2026-10-26。ゲーム本体・資料v0.4.9。
+## Phase 1-C.1
+
+FreesoundでCC0 1.0として配布された7音を加工。作者、配布ページ、使用先、許諾へのリンクは [音源の出典](AUDIO_CREDITS.md) に記載。
+
+## Phase 1-C
+
+[Phaser Examples](https://github.com/phaserjs/examples#license) のJavaScript設定を [AwakeningEffects.js](js/game/AwakeningEffects.js) 向けに調整。Richard Davey / Phaser Studio Inc. のMIT許諾に従い、著作権表示と許諾文を保持する。[MIT本文](LICENSES/PHASER-4.2.1-MIT.txt) と下記のPhaser Examplesの許諾表示を参照。元ファイルと加工内容は [参照記録](PHASER_REFERENCE.md) に記載。サンプルの画像や音は使わない。新しい巻物と合成音は本作用に制作した。
+
+Phase 1-B.1 の追加音源は [Kenney Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds)（CC0）。[同梱ライセンス](assets/bomb/Kenney-License.txt)と[加工記録](AUDIO_CREDITS.md)を参照。爆弾にはPhaserサンプルの画像を使っていません。
+
+## v0.5.0 で継続使用するコード
+
+旧公開版 v0.4.9 で2026-10-26に確認した許諾本文を保持しています。Phaser 本体と LICENSES 内の4文書は旧公開版と同一です。
 
 | 対象 | 同梱物・条件 | 本文 |
 |---|---|---|

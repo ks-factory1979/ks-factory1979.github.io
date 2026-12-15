@@ -136,6 +136,14 @@
           this.output.connect(this.context.destination);
         }
         this.noiseBuffer = this._makeNoiseBuffer();
+        this._prepareScrollAudio();
+        this.bombBuffers = {};
+        this.bombReady = Promise.all(["B","C"].filter(key => MapSymbolNinja.bombFX?.[key]).map(async key => {
+          try {
+            const bytes = this._base64ToArrayBuffer(MapSymbolNinja.bombFX[key]);
+            this.bombBuffers[key] = await this._decodeAudioData(bytes);
+          } catch (_) { /* 未読込時は従来の合成音 */ }
+        }));
       }
 
       if (this.context.state === "closed") return Promise.resolve(false);
@@ -159,7 +167,7 @@
       if (this.master) this.master.gain.value = this.muted || !this.effectsEnabled ? 0 : 0.48;
       if (this.output) this.output.gain.value = this.muted ? 0 : 1;
       this.muteListeners.forEach(fn => fn(this.muted));
-      if (this.muted) this.stopAttributeSounds();
+      if (this.muted) { this.stopScrollAudio(); this.stopAttributeSounds(); }
       if (!this.muted) this.unlock();
       return this.muted;
     }
@@ -169,7 +177,7 @@
     setEffectsEnabled(enabled) {
       this.effectsEnabled = Boolean(enabled);
       if (this.master) this.master.gain.value = this.muted || !this.effectsEnabled ? 0 : 0.48;
-      if (!this.effectsEnabled) this.stopAttributeSounds();
+      if (!this.effectsEnabled) { this.stopScrollAudio(); this.stopAttributeSounds(); }
     }
 
     beginSwipe() {
@@ -186,10 +194,98 @@
       if (this.elemental) this.elemental.endSwipe();
     }
 
+    _playBombClip(key, volume) {
+      const buffer = this.bombBuffers?.[key];
+      if (!buffer) return false;
+      let source, gain;
+      try {
+        this.bombVoice?.stop();
+        source = this.context.createBufferSource();
+        gain = this.context.createGain();
+        gain.gain.value = volume * .94;
+        source.buffer = buffer;
+        source.connect(gain);
+        gain.connect(this.master);
+        source.onended = () => {
+          source.disconnect(); gain.disconnect();
+          if (this.bombVoice === source) this.bombVoice = null;
+        };
+        source.start();
+        this.bombVoice = source;
+        return true;
+      } catch (_) {
+        source?.disconnect(); gain?.disconnect();
+        return false;
+      }
+    }
+
+    _prepareScrollAudio() {
+      this.scrollBuffers = {};
+      this.scrollVoices = new Set();
+      this.scrollReady = Promise.all(Object.entries(window.MapSymbolNinja?.awakeningAudio || {}).map(async ([key,data])=>{
+        try {
+          this.scrollBuffers[key] = await this._decodeAudioData(this._base64ToArrayBuffer(data));
+        } catch (_) { /* その段階だけ従来音で再生 */ }
+      }));
+    }
+
+    stopScrollAudio() {
+      for (const v of this.scrollVoices || []) {
+        if (v.source) { try { v.source.stop(); } catch (_) {} }
+        v.dispose();
+      }
+    }
+
+    // 同一のオーディオ時計を使い、ゲームの進行とは独立して予約する。
+    playScroll(o, mode, preset) {
+      this.stopScrollAudio();
+      if (!this.context || this.muted || !this.effectsEnabled || this.context.state !== "running") return;
+      const start = this.context.currentTime;
+      const part = (key, delay=0) => {
+        const level = o[key+"Volume"] * o.totalVolume / 10000;
+        if (!(level>0)) return;
+        const buffer = this.scrollBuffers[(preset || o[key+"Sound"])+key];
+        const at = start + delay;
+        const bus = this.context.createGain();
+        bus.gain.value = level;
+        bus.connect(this.master);
+        const v = {bus, dispose:()=>{
+          clearTimeout(v.timer);
+          v.source?.disconnect();
+          bus.disconnect();
+          this.scrollVoices.delete(v);
+        }};
+        this.scrollVoices.add(v);
+        try {
+          if (buffer) {
+            const src = v.source = this.context.createBufferSource();
+            src.buffer = buffer;
+            src.connect(bus);
+            src.onended = v.dispose;
+            src.start(at);
+          } else {
+            // Oも元の発振器・ノイズをそのまま使用。試聴を止められるよう出力先だけ分離。
+            const original = Object.create(this);
+            original.master = bus;
+            const name = {appear:"scrollAppear",cut:"scrollCut",charge:"scrollAwaken",release:"scrollAwaken"}[key];
+            original.play(name,{volume:100, part:key, at});
+            v.timer = setTimeout(v.dispose, 1000+delay*1000);
+          }
+        } catch (_) { v.dispose(); }
+      };
+      if (mode==="all") part("appear");
+      if (mode==="hit" || mode==="all") {
+        const offset = mode==="all" ? .96 : 0;
+        part("cut",offset);
+        part("charge",offset);
+        part("release",offset+(this.scrollBuffers[(preset || o.releaseSound)+"release"] ? .110 : .100));
+      } else part(mode);
+    }
+
     play(name, options) {
       if (this.muted || !this.effectsEnabled || !this.context || !this.master) return;
       const settings = typeof options === "number" ? { combo: options } : (options || {});
-      const now = this.context.currentTime;
+      const now = settings.at ?? this.context.currentTime;
 
       switch (name) {
         case "ui":
@@ -205,6 +301,40 @@
         case "questionChange":
           this._questionChange(now);
           break;
+        case "scrollAppear":
+        case "scrollCut":
+        case "scrollAwaken": {
+          const v = settings.volume / 100;
+          if (!(v > 0)) break;
+          // 既存の効果音バスと起動時生成済みのノイズを共用。
+          if (name === "scrollAppear") {
+            [1175,1760,2349].forEach((hz,i) => {
+              this._tone(hz,hz*1.003,.31,"sine",.145*v,now+i*.066);
+              this._tone(hz*2.01,hz*2,.12,"sine",.035*v,now+i*.066);
+            });
+          } else if (name === "scrollCut") {
+            this._filteredNoise(.17,"bandpass",6300,1250,1.15,.30*v,now);
+            this._tone(2380,1580,.16,"triangle",.12*v,now);
+            this._tone(3160,3150,.24,"sine",.07*v,now+.025);
+          } else {
+            if (settings.part !== "release") this._tone(392,1568,.165,"sine",.17*v,now);
+            if (settings.part === "charge") break;
+            const base = settings.part === "release" ? now-.10 : now;
+            this._filteredNoise(.23,"highpass",1600,5000,.8,.14*v,base+.10);
+            [587,880,1175,1760].forEach((hz,i) =>
+              this._tone(hz,hz,.43,"sine",(.14-i*.018)*v,base+.105+i*.014));
+          }
+          break;
+        }
+        case "bomb": {
+          const gain = settings.volume / 100;
+          if (gain > 0 && !this._playBombClip(settings.sound, gain)) {
+            this._tone(162, 49, .27, "sine", .32 * gain, now);
+            this._filteredNoise(.24, "lowpass", 1500, 120, .8, .38 * gain, now);
+            this._filteredNoise(.09, "bandpass", 2300, 560, .7, .14 * gain, now);
+          }
+          break;
+        }
         case "wrong":
           this._tone(920, 610, 0.12, "square", 0.075, now);
           this._tone(610, 460, 0.10, "triangle", 0.06, now + 0.07);

@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   const app = window.MapSymbolNinja = window.MapSymbolNinja || {};
-  const key = "chizuKigouNinja_effects_v1";
+  const key = window.NINJA_CONFIG?.DEV_PANEL_ENABLED ? "chizuKigouNinja_effects_dev_v1" : "chizuKigouNinja_effects_v1";
   const profiles = Object.freeze([
     { id: "standard", name: "標準", description: "今の迫力で、刀の個性を楽しむ。", opacity: 1, heroes: 3 },
     { id: "clear", name: "見やすく", description: "光と重なりを控えて、札を見やすく。", opacity: .68, heroes: 1 },

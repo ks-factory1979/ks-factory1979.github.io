@@ -6,7 +6,7 @@
     constructor(storage) {
       this.storage = storage || null;
       if (!this.storage) { try { this.storage = window.localStorage; } catch (_error) { /* メモリ内の設定で続行。 */ } }
-      this.key = "chizuKigouNinja_audio_v1";
+      this.key = window.NINJA_CONFIG?.DEV_PANEL_ENABLED ? "chizuKigouNinja_audio_dev_v1" : "chizuKigouNinja_audio_v1";
       this.listeners = new Set();
       this.value = { version: 1, bgmEnabled: true, sfxEnabled: true, bgmVolume: 0.22 };
       try {

@@ -75,9 +75,16 @@
     }
 
     endSwipe(options) {
-      const swipe = this.impactSwipe;
+      const released = this.releaseImpact(options);
       this.impactSwipe = null;
-      if (!this.scene || !swipe || !swipe.best) return false;
+      return released;
+    }
+
+    // 連続入力中も飛沫に合わせて一度だけ放つ。後続の札の飛沫倍率は引き継ぐ。
+    releaseImpact(options) {
+      const swipe = this.impactSwipe;
+      if (!this.scene || !swipe || !swipe.best || swipe.released) return false;
+      swipe.released = true;
       const releaseDelay = Math.max(0, Number(options && options.releaseDelayMs) || 0);
       const due = Math.max(swipe.lastHitAt + (this.reducedMotion ? 0 : NINJA_CONFIG.COLOR_SPLASH_DELAY_MS),
         this.scene.time.now + releaseDelay);

@@ -158,7 +158,7 @@
         String(opts.subtitle), { fontFamily: window.MapSymbolNinja.UI.fontFamily,
           fontSize: "22px", fontStyle: "bold", color: type === "critical" ? "#ffe9a8" : "#c9f3ff",
           stroke: "#071b31", strokeThickness: 6 }).setOrigin(.5).setAlpha(0).setDepth((this.options.depth || 650) + 1) : null;
-      const entry = { id: ++this.sequence, type, priority, label: title.text,
+      const entry = { id: ++this.sequence, type, priority, label: title.text, subtitle,
         objects: [image, title, subtitle].filter(Boolean), rings: new Set(),
         timers: new Set(), tweens: new Set() };
       this.entries.push(entry);
@@ -200,6 +200,10 @@
 
     presentCritical(options) { return this._present("critical", options); }
     presentIssen(options) { return this._present("issen", options); }
+    updateIssenSubtitle(text, zone) {
+      const entry = this.entries.find(e => e.type === "issen" && e.priority === (zone ? 3 : 2));
+      if (entry && entry.subtitle && entry.subtitle.text !== text) entry.subtitle.setText(text);
+    }
     update(_delta) { /* PhaserのScene Timer/Tweenで進む。世界のHitStop更新とは独立。 */ }
     reset() {
       for (const entry of this.entries.slice()) this._remove(entry);

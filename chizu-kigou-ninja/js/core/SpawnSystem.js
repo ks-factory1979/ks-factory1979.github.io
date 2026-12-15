@@ -54,7 +54,8 @@
 
         object.x += object.__flight.vx * dt;
         object.y += object.__flight.vy * dt;
-        object.__flight.vy += this.gravity * dt;
+        if (object.__zoneArc) object.y += .5*object.__flight.gravity*dt*dt;
+        object.__flight.vy += (object.__flight.gravity ?? this.gravity) * dt;
         if (object.__flight.angularVelocity) object.rotation += object.__flight.angularVelocity * dt;
 
         const outsideBottom = object.y > this.height + this.margin && object.__flight.vy > 0;
