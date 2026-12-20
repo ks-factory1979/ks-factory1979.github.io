@@ -20,7 +20,7 @@
       this.settings = this.scene.tuning.bomb = settings;
       const rank = this.rank;
       const wasEnabled = this.limit > 0;
-      this.limit = settings.enabled && ["chunin", "jonin"].includes(rank) ? settings[rank+"Limit"] : 0;
+      this.limit = settings.enabled ? (settings[rank+"Limit"] ?? 0) : 0;
       this.seconds = settings[rank+"Seconds"];
       if (!this.limit) this.clear();
       if (previous && (previous[rank+"Min"] !== settings[rank+"Min"] ||

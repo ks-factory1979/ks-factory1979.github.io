@@ -10,9 +10,10 @@
     // 1回の修行時間（秒）。30 / 45 / 60 などへ変更できます。
     GAME_TIME: 60,
 
-    // 秒・個数は階級別。下忍には出現枠を作らない。
+    // 階級別に減る秒数、出現間隔（秒）、1回の修行の上限を設定。
     BOMB: Object.freeze({
       enabled: true, resetCombo: true, shake: true,
+      geninSeconds: 2, geninMin: 16, geninMax: 22, geninLimit: 2,
       chuninSeconds: 3, chuninMin: 12, chuninMax: 18, chuninLimit: 3,
       joninSeconds: 5, joninMin: 8, joninMax: 14, joninLimit: 5,
       diameter: 96, height: 470, hitPercent: 90, volume: 100, effect: 100,

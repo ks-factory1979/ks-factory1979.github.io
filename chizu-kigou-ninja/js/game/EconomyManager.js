@@ -247,9 +247,9 @@
     // 通常出現時の実体を1個だけ登録。時間の直接書き換えや同じ実体の再精算は認めない。
     registerBomb(token, target) {
       const r = this.runs.get(token);
-      if (!r?.eligible || r.started === null || r.promise || !["chunin", "jonin"].includes(r.rank)) return;
+      if (!r?.eligible || r.started === null || r.promise) return;
       const rules = NINJA_CONFIG.BOMB;
-      if (!rules.enabled || !target?.active || !target.__bomb || target.__cut ||
+      if (!rules.enabled || !rules[r.rank+"Limit"] || !target?.active || !target.__bomb || target.__cut ||
           r.spawned >= rules[r.rank+"Limit"] || r.activeMs - r.lastSpawnMs < rules[r.rank+"Min"] * 1000 - .01 ||
           60000 - r.activeMs - r.penaltyMs <= NINJA_CONFIG.BOMB_LAST_MS - .01) return;
       r.liveBomb = target;
