@@ -67,7 +67,7 @@ body.is-portrait #sword-select{visibility:hidden}
 #sword-select .shop-confirm{z-index:12}
 .shop-confirm .sword-effects-dialog{border:2px solid #dbb66e;box-shadow:inset 0 0 0 4px #071b31,0 8px 28px #0009}
 .shop-confirm p{font-size:21px}
-.shop-confirm .details{font-size:19px;text-align:left}
+.shop-confirm .details{width:fit-content;margin-inline:auto;font-size:19px;text-align:left;white-space:pre-line;line-height:1.65}
 .shop-confirm b{color:#ffda85}
 #sword-select .shop-confirm-actions button{font-size:22px;min-height:56px}
 #sword-select.tools-open #economy-save-notice{position:absolute;left:2%!important;bottom:2%!important;top:auto!important;width:32%!important;z-index:2}
@@ -76,6 +76,8 @@ body.is-portrait #sword-select{visibility:hidden}
 .shop-confirm .sword-effects-dialog{display:grid;grid-template-columns:30% 1fr;align-items:center;gap:4px}
 .shop-confirm h2,.shop-confirm-actions{grid-column:1/-1}
 .shop-confirm-art{grid-row:2/5;height:115px}
+.shop-confirm .sword-effects-dialog:has(.details){width:min(100%,650px);grid-template-columns:26% 1fr}
+.shop-confirm .details{grid-area:2/2/5/3;line-height:1.5}
 .shop-confirm p,.shop-confirm .details{margin:2px 0;font-size:16px}
 #sword-select .shop-confirm-actions button{min-height:44px;font-size:18px}
 }

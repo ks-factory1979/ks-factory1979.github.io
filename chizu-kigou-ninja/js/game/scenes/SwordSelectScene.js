@@ -375,7 +375,7 @@
       backdrop.innerHTML=`<section class="sword-effects-dialog" role="dialog" aria-modal="true" aria-labelledby="purchase-title">
         <h2 id="purchase-title">${item.name}${more?"":"を かう？"}</h2>
         <img class="shop-confirm-art" src="${image}" alt="${item.name}">
-        ${more?`<p class="details">${item.detail}</p><p>次の更新で使えるようになるよ。</p>`:
+        ${more?`<p class="details">${item.detail}</p>`:
           `<p class="shop-confirm-price"><img src="${app.ShopAssetData.ninja_koban_front}" alt="ねだん">${item.price}枚</p>
           <p>小判　${state.wallet}枚 → <b>${state.wallet-item.price}枚</b></p>
           <p>${tools?`所持数　${n}個 → <b>${n+1}個</b>`:"買うと すぐに 装備するよ。"}</p>`}
