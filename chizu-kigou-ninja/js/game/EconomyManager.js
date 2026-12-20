@@ -3,7 +3,7 @@
   const app = MapSymbolNinja;
   const copy = value => JSON.parse(JSON.stringify(value));
   const integer = value => Number.isSafeInteger(value) && value >= 0;
-  const defaults = () => ({ schemaVersion: 1, revision: 0, wallet: 0,
+  const defaults = () => ({ schemaVersion: 2, inventory: app.ItemCatalog.empty(), equippedItem: null, revision: 0, wallet: 0,
     ownedSwords: ["none"], equippedSword: "none", rewardReceipts: [] });
   let serial = 0;
   class EconomyManager {
@@ -29,9 +29,25 @@
       return { completion: 5, scoreBonus: Math.floor(safe / 500), amount: 5 + Math.floor(safe / 500), score: safe };
     }
     _validate(raw) {
-      if (!raw || typeof raw !== "object" || Array.isArray(raw) || raw.schemaVersion !== 1 ||
+      if (!raw || typeof raw !== "object" || Array.isArray(raw) || ![1,2].includes(raw.schemaVersion) ||
         !integer(raw.wallet)) throw new Error("invalid-save");
       const value = defaults();
+      if (!integer(raw.revision) || !Array.isArray(raw.ownedSwords) ||
+          !raw.ownedSwords.every(id=>app.SwordCatalog.has(id)) || !raw.ownedSwords.includes(raw.equippedSword) ||
+          !Array.isArray(raw.rewardReceipts)) throw new Error("invalid-economy");
+      // Accept a complete legacy extension, but never silently discard a partial inventory.
+      if (raw.schemaVersion === 2 || "inventory" in raw || "equippedItem" in raw) {
+        const bag = raw.inventory;
+        if (!bag || typeof bag !== "object" || Array.isArray(bag) ||
+            Object.keys(bag).length !== app.ItemCatalog.items.length) throw new Error("invalid-inventory");
+        for (const {id,limit} of app.ItemCatalog.items) {
+          if (!Object.hasOwn(bag,id) || !integer(bag[id]) || bag[id]>limit) throw new Error("invalid-count");
+          value.inventory[id] = bag[id];
+        }
+        if (raw.equippedItem !== null && (!app.ItemCatalog.get(raw.equippedItem) || !bag[raw.equippedItem]))
+          throw new Error("invalid-equipped-item");
+        value.equippedItem = raw.equippedItem;
+      }
       value.wallet = raw.wallet; value.revision = integer(raw.revision) ? raw.revision : 0;
       if (Array.isArray(raw.ownedSwords)) value.ownedSwords = Array.from(new Set(["none",
         ...raw.ownedSwords.filter(id => app.SwordCatalog.has(id))]));
@@ -48,10 +64,10 @@
     }
     _problem(code) {
       const messages = {
-        "locks-unavailable": "この環境では小判を安全に保存できません。刀の購入・装備変更はできません。先生やおうちの人に知らせてね。",
-        "storage-unavailable": "この環境では小判の保存先を使えません。刀の購入・装備変更はできません。先生やおうちの人に知らせてね。",
+        "locks-unavailable": "この環境では小判を安全に保存できません。刀・忍具の購入・装備変更はできません。先生やおうちの人に知らせてね。",
+        "storage-unavailable": "この環境では小判の保存先を使えません。刀・忍具の購入・装備変更はできません。先生やおうちの人に知らせてね。",
         "saved-data-unavailable": "小判の保存データを確認できません。購入・装備変更を止めています。先生やおうちの人に知らせてね。",
-        "storage-write-failed": "小判を保存できません。保存環境を確認するまで、刀の購入・装備変更を止めています。",
+        "storage-write-failed": "小判を保存できません。保存環境を確認するまで、刀・忍具の購入・装備変更を止めています。",
         "transaction-failed": "小判の保存を確認できませんでした。保存環境と所持数を確認してね。"
       };
       this.problemCode = code; this.problem = code ? messages[code] : null;
@@ -73,6 +89,8 @@
       try {
         if (!this.storage) throw new Error("storage-unavailable");
         const raw = this.storage.getItem(this.key);
+        if (raw === null && this.storage.getItem(this.backupKey) !== null) throw new Error("missing-primary");
+        this.loadedText = raw;
         this.data = raw === null ? defaults() : this._validate(JSON.parse(raw));
       } catch (_) { code = this.storage ? "saved-data-unavailable" : "storage-unavailable"; }
       if (!code && (!this.locks || typeof this.locks.request !== "function")) code = "locks-unavailable";
@@ -102,35 +120,77 @@
     subscribe(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); }
     _emit() { this._qa(); this.listeners.forEach(fn => { try { fn(this.getState()); } catch (_) { console.warn("[Economy] status listener unavailable"); } }); }
     _qa() { if (window.__NINJA_QA) window.__NINJA_QA.economy = this.getState(); }
-    _transaction(change) {
+    _transaction(change, use = null) {
+      // Item commits resolve inside the lock. No queued callback can revive a cancelled event.
+      let written = false;
       const execute = async () => {
+        if (use && !use.live()) return { status: "cancelled" };
         if (!this.locks || typeof this.locks.request !== "function") {
           this._problem("locks-unavailable"); this._emit();
           return { status: "save-failed", persisted: false, state: this.getState() };
         }
         try {
-          return await this.locks.request(this.key, () => {
+          const commit = () => {
+            if (use && !use.live()) return { status: "cancelled" };
             this.load();
             if (this.problem) { this._emit(); return { status: "save-failed", persisted: false, state: this.getState() }; }
             const next = copy(this.data), result = change(next);
             if (!result.changed) return Object.assign(result, { persisted: true, state: this.getState() });
             if (!integer(next.wallet) || !integer(next.revision + 1)) return { status: "limit", persisted: false, state: this.getState() };
             next.revision++;
-            const text = JSON.stringify(next), before = this.storage.getItem(this.key);
+            const text = JSON.stringify(this._validate(next)), before = this.storage.getItem(this.key);
+            if (before !== this.loadedText) throw new Error("write-conflict");
             // Backup is supplementary; balance, ownership, equipment and receipts commit in one primary write.
-            if (before !== null) try { this.storage.setItem(this.backupKey, before); } catch (_) {}
+            if (before !== null) {
+              this.storage.setItem(this.backupKey, before);
+              if (this.storage.getItem(this.backupKey) !== before) throw new Error("backup-failed");
+            }
+            if (this.storage.getItem(this.key) !== before) throw new Error("write-conflict");
+            if (use && !use.live()) return { status: "cancelled" };
             this.storage.setItem(this.key, text);
+            written = true;
             if (this.storage.getItem(this.key) !== text) throw new Error("write-conflict");
-            this.data = next; this._emit();
+            this.data = next;
+            if (use) use.done("consumed");
+            this._emit();
             return Object.assign(result, { persisted: true, state: this.getState() });
-          });
-        } catch (_) { this._problem("transaction-failed"); this._emit(); return { status: "save-failed", persisted: false, state: this.getState() }; }
+          };
+          return await (use?.signal ? this.locks.request(this.key,{signal:use.signal},commit)
+                                     : this.locks.request(this.key,commit));
+        } catch (_) {
+          if (use?.signal?.aborted && !written) return { status:"cancelled" };
+          this.load();
+          if (!this.problem) this._problem("transaction-failed");
+          this._emit();
+          return { status: use && written ? "unknown" : "save-failed", persisted: false, state: this.getState() }; }
       };
       const task = this.queue.then(execute, execute);
       this.queue = task.catch(() => {}); return task;
     }
-    purchase(id) {
+    purchaseItem(id, expectedRevision) {
       return this._transaction(next => {
+        const item = app.ItemCatalog.get(id);
+        if (!item) return { status:"invalid",changed:false };
+        if (expectedRevision !== next.revision) return { status:"stale",changed:false };
+        if (next.inventory[id] >= item.limit) return { status:"full",changed:false };
+        if (next.wallet < item.price) return { status:"insufficient",changed:false };
+        next.wallet -= item.price;
+        next.inventory[id]++;
+        return { status:"purchased",changed:true,id,paid:item.price };
+      });
+    }
+    equipItem(id, expectedRevision) {
+      return this._transaction(next => {
+        if (next.revision !== expectedRevision) return {status:"stale",changed:false};
+        if (id !== null && (!app.ItemCatalog.get(id) || !next.inventory[id])) return {status:"unowned",changed:false};
+        if (next.equippedItem === id) return {status:"unchanged",changed:false};
+        next.equippedItem = id;
+        return {status:"equipped",changed:true,id};
+      });
+    }
+    purchase(id, expectedRevision) {
+      return this._transaction(next => {
+        if (expectedRevision !== undefined && expectedRevision !== next.revision) return {status:"stale",changed:false};
         const item = app.SwordCatalog.get(id);
         if (!app.SwordCatalog.has(id)) return { status: "invalid", changed: false };
         if (next.ownedSwords.includes(id)) return { status: "owned", changed: false };
@@ -150,9 +210,34 @@
       const id = window.crypto && typeof window.crypto.randomUUID === "function" ? window.crypto.randomUUID() :
         "run-" + Date.now().toString(36) + "-" + (++serial).toString(36) + "-" + Math.random().toString(36).slice(2);
       const token = Object.freeze({ id });
-      this.runs.set(token, { eligible: Boolean(eligible && !this.development), started: null, activeMs: 0, promise: null,
+      const state = this.load();
+      const equipped = state.problem ? null : state.equippedItem;
+      this.runs.set(token, { item: equipped, key: this.key, closed: false, used: false, pending: null, eligible: Boolean(eligible && !this.development), started: null, activeMs: 0, promise: null,
         rank, penaltyMs: 0, spawned: 0, lastSpawnMs: 0, liveBomb: null });
       return token;
+    }
+    itemFor(token) { return this.runs.get(token)?.item ?? null; }
+    consumeItem(token, id, event) {
+      const r = this.runs.get(token);
+      if (!r || !id || !app.ItemCatalog.get(id) || r.item !== id || r.closed || r.used || r.pending ||
+          r.started === null || r.promise || !event || event.runId !== token.id) return Promise.resolve("invalid");
+      r.pending = event;
+      const live = () => this.runs.get(token) === r && this.key === r.key && !r.closed && !r.promise &&
+        !r.used && r.pending === event && event.runId === token.id && event.valid();
+      const done = status => {
+        if (r.pending !== event) return;
+        r.pending = null;
+        // An uncertain primary write must never be retried in this run.
+        if (status === "consumed" || status === "unknown") r.used = true;
+        try { event.resolve(status); } catch (e) { console.error("Item event", e); }
+      };
+      return this._transaction(next => {
+        if (!live() || next.equippedItem !== id || !integer(next.inventory[id]) ||
+            !next.inventory[id] || next.inventory[id] > app.ItemCatalog.get(id).limit)
+          return {changed:false,status:"unavailable"};
+        if (--next.inventory[id] === 0) next.equippedItem = null;
+        return {changed:true,status:"consumed"};
+      }, {live,done,signal:event.abort?.signal}).then(result => { done(result.status); return result.status; });
     }
     startRun(token) { const r = this.runs.get(token); if (r && r.started === null) r.started = this.now(); }
     advanceRun(token, consumedMs) {
@@ -171,6 +256,10 @@
       r.spawned++;
       r.lastSpawnMs = r.activeMs;
     }
+    dismissBomb(token,target) {
+      const r=this.runs.get(token);
+      if(r?.liveBomb===target && r.used && r.item==="bomb_seal")r.liveBomb=null;
+    }
     recordBombHit(token, target, ms) {
       const r = this.runs.get(token);
       if (!r?.eligible || r.promise || !target || r.liveBomb !== target || !target.active || !target.__cut) return;
@@ -179,7 +268,7 @@
       if (Number.isFinite(ms) && ms > 0 && Math.abs(ms - expected) < .01) r.penaltyMs += ms;
       else r.eligible = false;
     }
-    cancelRun(token) { const r = this.runs.get(token); if (r && !r.promise) r.eligible = false; }
+    cancelRun(token, close=true) { const r = this.runs.get(token); if (r && !r.promise) { r.eligible = false; if(close)r.closed = true; } }
     finishRun(token, score, natural) {
       const run = this.runs.get(token);
       if (!run) return Promise.resolve({ status: "ineligible", amount: 0 });

@@ -2,7 +2,7 @@
   "use strict";
 
   window.__NINJA_QA = {
-    appVersion: "0.5.0",
+    appVersion: "0.6.0",
     progressState: null,
     lastProgressEvent: null,
     unlockScrollState: { active: false, phase: "idle" },
@@ -116,8 +116,9 @@
   });
 
   // 1起動につき1回load。Scene再プレイではEncounterだけをリセットする。
+  const shopDevelopment = MapSymbolNinja.ProgressManager.isDevelopmentMode();
   const progress = new MapSymbolNinja.ProgressManager({
-    readOnly: MapSymbolNinja.ProgressManager.isDevelopmentMode(),
+    readOnly: shopDevelopment,
     onEvent: (event) => {
       window.__NINJA_QA.lastProgressEvent = event;
       window.__NINJA_QA.progressState = progress.getDebugState();
@@ -128,7 +129,7 @@
   MapSymbolNinja.learningSaveNotice = new MapSymbolNinja.LearningSaveNotice(progress);
   progress.load();
   MapSymbolNinja.economy = new MapSymbolNinja.EconomyManager({
-    development: MapSymbolNinja.ProgressManager.isDevelopmentMode()
+    development: shopDevelopment
   });
   MapSymbolNinja.economySaveNotice = new MapSymbolNinja.EconomySaveNotice(MapSymbolNinja.economy);
   MapSymbolNinja.economy.checkAvailability();
@@ -162,6 +163,9 @@
   document.addEventListener("pointerdown", unlockCurrentMusic, { capture: true, passive: true });
   document.addEventListener("keydown", unlockCurrentMusic, { capture: true });
 
+  document.addEventListener("visibilitychange", () => {
+    if(document.hidden) window.ninjaAudio.itemChannel?.stop();
+  });
   let pausedForPortrait = false;
   const updateOrientation = () => {
     const portrait = window.innerHeight > window.innerWidth;
@@ -171,6 +175,7 @@
     if (!game || !game.loop) return;
 
     if (portrait && !pausedForPortrait) {
+      window.ninjaAudio.itemChannel?.stop();
       game.loop.sleep();
       pausedForPortrait = true;
     } else if (!portrait && pausedForPortrait) {
@@ -190,7 +195,8 @@
   }
 
   const gameConfig = {
-    type: Phaser.AUTO,
+    // Local image files have opaque origins and cannot be uploaded as WebGL textures.
+    type: location.protocol === "file:" ? Phaser.CANVAS : Phaser.AUTO,
     parent: "game-container",
     width: NINJA_CONFIG.WIDTH,
     height: NINJA_CONFIG.HEIGHT,

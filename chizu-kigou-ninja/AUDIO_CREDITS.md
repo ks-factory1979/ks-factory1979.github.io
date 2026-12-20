@@ -61,3 +61,11 @@ BGMはGeminiアプリの「音楽を作成」による次の6曲を、使用区�
 | リザルト | Bamboo Blade Sprint |
 
 ゲーム全体の[素材と出典](CREDITS.md)、[第三者コードの許諾本文](THIRD_PARTY_NOTICES.md)もご覧ください。
+
+## 忍具の効果音（v0.6.0）
+
+Kenney / Kenney Vleugels が [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) で配布する18音を切り出し、速度・帯域・音量を調整して合成しました。覚醒の勾玉では既存の巻物の斬撃・解放音も使います。
+
+- [Impact Sounds](https://kenney.nl/assets/impact-sounds) （[利用条件](LICENSES/kenney-impact-sounds.txt)）　impactBell_heavy_000、impactBell_heavy_002、impactGlass_medium_000、impactGlass_light_000、impactGlass_heavy_002、impactMetal_light_000、impactWood_medium_000、impactWood_light_002、impactPlank_medium_000、impactPunch_heavy_002、impactSoft_heavy_000、footstep_snow_000
+- [Rpg Audio](https://kenney.nl/assets/rpg-audio) （[利用条件](LICENSES/kenney-rpg-audio.txt)）　metalLatch、bookFlip1、cloth2、knifeSlice
+- [Digital Audio](https://kenney.nl/assets/digital-audio) （[利用条件](LICENSES/kenney-digital-audio.txt)）　highUp、phaseJump2

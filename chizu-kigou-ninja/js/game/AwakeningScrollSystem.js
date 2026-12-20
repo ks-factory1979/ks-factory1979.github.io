@@ -101,6 +101,7 @@
       const item=s.add.image(0,0,"awakening_scroll").setDepth(53);
       item.setScale(width/item.width);
       item.__scroll=true;
+      item.__testScroll=!!this.forced;
       // 下端が空いている候補から選ぶ。札と同じ放物線で、高さに合わせて重力だけ個別に設定。
       const cards=s.spawnSystem.getActive();
       const lanes=Phaser.Utils.Array.Shuffle([.1,.27,.44,.61,.765]);
@@ -140,11 +141,23 @@
     hit(item,slash) {
       const s=this.s;
       if(item!==this.current || item.__cut || !s.zoneSystem.ready() || s.roundSystem.ended) return;
-      const {x,y}=item;
-      item.__cut=true;
-      this.count++;
-      s._enterZone(true);
-      this.fx.awaken(x,y,slash.angle);
+      const {x,y}=item,run=s.itemRun;
+      const valid=()=>item===this.current && item.active && !item.__cut && s.spawnSystem.activeObjects.has(item)
+        && s.zoneSystem.ready() && !s.roundSystem.ended && !s.ending;
+      if(!valid())return;
+      const enter=great=>{
+        if(!valid())return;
+        item.__cut=true;
+        this.count++;
+        this.forced=false;
+        s._enterZone(true,great);
+        if(great){
+          run.display("大覚醒　発動中");
+          run.present(x,y);
+        } else this.fx.awaken(x,y,slash.angle);
+      };
+      if(run?.can("awakening") && !item.__testScroll && run.request(item,valid,enter))return;
+      enter(false);
     }
 
     adjust(settings) {
@@ -162,12 +175,14 @@
       const s=this.s;
       if(!cfg.DEV_PANEL_ENABLED || s.ending || s.scoringLocked || s.zoneSystem.isPaused()) return false;
       if(action==="reset") {
+        this.forced=false;
         this.clear();
         this.firstMs=this.retryMs=null;
         s.zoneSystem.points=0;
         return true;
       }
       if(this.current || (action==="spawn" && this.blocked())) return false;
+      this.forced=true;
       s.zoneSystem.points=s.zoneSystem.required;
       this.schedule();
       if(action==="spawn") this.waitMs=0; // パネルを閉じた次の通常更新で1個だけ出す。

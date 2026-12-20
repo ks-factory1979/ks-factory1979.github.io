@@ -395,7 +395,7 @@
       this.cancelEncounter("new_target");
       const entry = this.catalog.get(symbolId);
       if (!this.progressEnabled || !entry || !entry.implemented) return null;
-      this.currentEncounter = { symbolId: entry.id, correctHits: 0, hadWrongAttempt: false,
+      this.currentEncounter = { symbolId: entry.id, correctHits: 0, unassistedHits: 0, hadWrongAttempt: false,
         pausedByZone: false, finalized: false, startedAt: this.now() };
       this._emit({ type: "encounter_started", symbolId: entry.id });
       return copy(this.currentEncounter);
@@ -405,14 +405,15 @@
       return this.progressEnabled && this.currentEncounter && !this.currentEncounter.finalized && !this.currentEncounter.pausedByZone;
     }
 
-    recordCorrectHit(symbolId) {
+    recordCorrectHit(symbolId, assisted = false) {
       if (!this._canRecord() || this.catalog.canonicalId(symbolId) !== this.currentEncounter.symbolId) return false;
       const id = this.currentEncounter.symbolId, before = this.getMasteryState(id);
       this.currentEncounter.correctHits = addOne(this.currentEncounter.correctHits);
-      this._enqueue("cut", { symbolId: id });
+      if(!assisted)this.currentEncounter.unassistedHits = addOne(this.currentEncounter.unassistedHits);
+      this._enqueue("cut", { symbolId: id, assisted: !!assisted });
       this.save();
       this._masteryChanged(id, before);
-      this._emit({ type: "encounter_hit", symbolId: id });
+      this._emit({ type: "encounter_hit", symbolId: id, assisted: !!assisted });
       return true;
     }
 
@@ -443,7 +444,7 @@
       const encounter = this.currentEncounter;
       encounter.finalized = true;
       this.stats.finalizedCount += 1;
-      const success = encounter.correctHits >= 1 && !encounter.hadWrongAttempt;
+      const success = encounter.unassistedHits >= 1 && !encounter.hadWrongAttempt;
       if (success) {
         const previousUnlocks = new Set(this.getPendingUnlocks().map((event) => event.id));
         const before = this.getMasteryState(encounter.symbolId);

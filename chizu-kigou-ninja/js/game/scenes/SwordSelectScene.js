@@ -7,6 +7,8 @@
       this.layoutEditingAllowed = Boolean(NINJA_CONFIG.DEV_PANEL_ENABLED && (app.UI.devVisible() || data && data.openLayoutEditor === true));
       this.autoOpenLayoutEditor = this.layoutEditingAllowed && Boolean(data && data.openLayoutEditor);
       this.editor = null;
+      this.returnTraining = data?.from==="TrainingSelectScene" ? {rank:data.rank,notice:data.notice,focus:data.focus} : null;
+      this.tab = this.autoOpenLayoutEditor ? "sword" : this.returnTraining ? "item" : app.lastShopTab || "item";
       this.returnResult = data && data.from === "ResultScene" ? app.CollectionBookModel.resultSnapshot(data.result) : null;
     }
     create() {
@@ -24,8 +26,8 @@
       this.oldCanvasAria = this.game.canvas.getAttribute("aria-hidden");
       this.game.canvas.setAttribute("aria-hidden", "true");
       this.panel = document.createElement("section");
-      this.panel.id = "sword-select"; this.panel.setAttribute("aria-label", "刀ショップ");
-      this.panel.innerHTML = `<header class="sword-header"><div class="shop-heading"><h1>刀ショップ</h1>
+      this.panel.tabIndex = -1; this.panel.id = "sword-select"; this.panel.setAttribute("aria-label", "忍具屋");
+      this.panel.innerHTML = `<header class="sword-header"><div class="shop-heading"><h1>忍具屋</h1>
         <span class="shop-wallet"><img alt="忍小判" src="${app.ShopAssetData.ninja_koban_front}"><strong data-wallet></strong><span>枚</span></span></div><div>
         <button type="button" data-sword-action="layout" hidden>配置調整</button><button type="button" data-sword-action="effects" aria-haspopup="dialog"></button>
         <button type="button" data-sword-action="sound"></button><button type="button" data-sword-action="back">もどる</button></div></header>
@@ -51,19 +53,44 @@
       });
       if (app.economy.development) {
         const dev = document.createElement("details"); dev.className = "shop-dev";
-        dev.innerHTML = '<summary>開発用・別の小判データ</summary><div>' + [0,59,60,120].map(n =>
+        dev.innerHTML = '<summary>開発用・別の小判データ</summary><div>' + [0,59,60,120,500].map(n =>
           '<button type="button" data-dev-wallet="' + n + '">' + n + '枚</button>').join("") +
           '<button type="button" data-dev-all>全刀を所持</button></div>';
         this.panel.append(dev);
       }
       document.body.append(this.panel);
+      this.items = new app.ItemShop(this,saved);
       let layoutStorage = null; try { if (this.layoutEditingAllowed) layoutStorage = window.localStorage; } catch (_) {}
       this.layoutModel = new app.ShopLayoutModel(layoutStorage);
       if (this.layoutEditingAllowed) this.layoutModel.load();
       this.layoutController = new app.ShopLayoutController(this);
       this.panel.querySelector('[data-sword-action="layout"]').hidden = !this.layoutEditingAllowed;
       const signal = this.abort.signal;
+      // A second tap can otherwise hit the row underneath a dismissed confirmation.
+      this.lastDialogTap=null;
+      const echo=event=>{
+        const t=this.lastDialogTap;
+        return t && performance.now()-t.at<450 && Math.hypot(event.clientX-t.x,event.clientY-t.y)<36;
+      };
+      this.panel.addEventListener("pointerdown", event=>{
+        if(!this.purchaseDialog && echo(event)){event.preventDefault();event.stopImmediatePropagation();}
+      },{capture:true,signal});
       this.panel.addEventListener("click", event => {
+        if(event.detail && !this.purchaseDialog && echo(event))return;
+        if(event.detail && this.purchaseDialog?.contains(event.target) && event.target.closest("button"))
+          this.lastDialogTap={at:performance.now(),x:event.clientX,y:event.clientY};
+        if (this.busy || this.transitionLock || document.body.classList.contains("is-portrait")) return;
+        const dialog = this.purchaseDialog || this.effectsDialog;
+        if (dialog && !dialog.contains(event.target)) return;
+        const target = event.target.closest("button");
+        if (target && (target.disabled || !target.getClientRects().length)) return;
+        if (target?.dataset.tab) { this.switchTab(target.dataset.tab); return; }
+        if (target?.dataset.item) { this.items.select(target.dataset.item); return; }
+        if (target?.dataset.tool) {
+          if (target.dataset.tool === "equip") this.items.equip();
+          else this.openPurchase(target.dataset.tool === "more");
+          return;
+        }
         const profile = event.target.closest("[data-effect-profile]");
         if (profile && !this.transitionLock) { this.chooseEffect(profile.dataset.effectProfile); return; }
         const devWallet = event.target.closest("[data-dev-wallet]");
@@ -89,7 +116,7 @@
       }, { signal });
       const preview = this.panel.querySelector(".sword-preview");
       preview.addEventListener("pointerdown", event => {
-        if (!event.isPrimary || event.button !== 0) return;
+        if (this.tab !== "sword" || !event.isPrimary || event.button !== 0) return;
         this.pointerStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
         preview.setPointerCapture(event.pointerId);
         try { Promise.resolve(window.ninjaAudio.unlock()).catch(() => {}); } catch (_) {}
@@ -104,6 +131,14 @@
       preview.addEventListener("pointercancel", () => { this.pointerStart = null; }, { signal });
       this.panel.addEventListener("keydown", event => {
         event.stopPropagation();
+        if (event.repeat || document.body.classList.contains("is-portrait")) { event.preventDefault(); return; }
+        if (event.key.startsWith("Arrow")) {
+          const buttons=[...this.panel.querySelectorAll("button:not(:disabled)")].filter(b=>!b.closest("[inert]") && b.getClientRects().length);
+          const index=buttons.indexOf(document.activeElement);
+          event.preventDefault();
+          if(buttons.length) buttons[(index+buttons.length+(/Down|Right/.test(event.key)?1:-1))%buttons.length].focus();
+          return;
+        }
         const dialog = this.purchaseDialog || this.effectsDialog;
         if (event.key === "Escape" && !event.repeat) {
           event.preventDefault();
@@ -116,18 +151,17 @@
           }
         }
       }, { signal });
-      this.resize = () => { this.layoutController.apply(); if (!this.vfx) return; this.vfx.reset(); this.auraRemaining = 0; this.cutSystem.destroy(); this.cutSystem = this.createCutSystem(); this.showCard(); };
+      this.resize = () => { this.items.fit(); if(this.tab==="item")return; this.layoutController.apply(); if (!this.vfx) return; this.vfx.reset(); this.auraRemaining = 0; this.cutSystem.destroy(); this.cutSystem = this.createCutSystem(); this.showCard(); };
       window.addEventListener("resize", this.resize, { signal });
-      this.previewSurface = new app.ShopPreviewSurface(this.panel.querySelector(".shop-product"), renderScene => {
-        if (!this.panel.isConnected) return;
-        this.previewScene = renderScene; this.vfx = this.createVFX(); this.cutSystem = this.createCutSystem();
-        this.swing = renderScene.add.graphics().setDepth(179);
-        this.createCardTextures(); this.showCard(); this.refresh();
-        if (this.autoOpenLayoutEditor) this.openLayoutEditor();
-      }, () => { if (this.card && this.card.active) this.sizeCard(); });
+      this.previewSurface=null;
+      this.switchTab(this.tab,true);
       this.refresh();
-      this.unsubscribe = app.economy.subscribe(() => this.refresh());
-      this.panel.querySelector(`[data-sword-id="${this.selected}"]`).focus({ preventScroll: true });
+      this.unsubscribe = app.economy.subscribe(state => {
+        if (!this.busy && this.purchaseDialog && this.confirmId && (this.confirmRevision!==state.revision || state.problem)) {
+          this.closePurchase();
+          this.refresh("所持数が変わったよ。もう一度確認してね");
+        } else this.refresh();
+      });
       this.events.once("shutdown", () => {
         if (this.editor) this.editor.destroy();
         this.unsubscribe(); this.effectsDialog = null; this.purchaseDialog = null;
@@ -137,10 +171,48 @@
         this.abort.abort(); this.panel.remove(); if (this.vfx) this.vfx.destroy(); if (this.cutSystem) this.cutSystem.destroy();
         if (this.card) this.card.destroy();
         if (this.resetTimer) this.resetTimer.remove(false);
-        this.previewSurface.destroy(); this.previewScene = null;
+        this.items.stop();
+        if (this.previewSurface) { this.previewSurface.game.loop.wake(); this.previewSurface.destroy(); }
+        this.previewScene = this.previewSurface = this.items = this.restoreFocus = null;
+        this.vfx = this.cutSystem = this.swing = this.card = this.resetTimer = null;
+        this.presentationNodes.length = this.presentationTweens.length = 0;
+        this.panel.replaceChildren();
         if (this.oldCanvasAria === null) this.game.canvas.removeAttribute("aria-hidden");
         else this.game.canvas.setAttribute("aria-hidden", this.oldCanvasAria);
       });
+    }
+    switchTab(tab,initial=false) {
+      if (this.busy || this.editor || this.purchaseDialog || this.effectsDialog || this.transitionLock) return;
+      if (!initial && this.tab===tab) return;
+      if (this.practicing) this.practice();
+      this.pointerStart=null;
+      this.tab=app.lastShopTab=tab;
+      const tools=tab==="item";
+      this.panel.classList.toggle("tools-open",tools);
+      for(const node of this.panel.querySelectorAll(".sword-header,.shop-body,.sword-footer"))node.hidden=tools;
+      this.items.root.hidden=!tools;
+      this.panel.querySelectorAll("[data-tab]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.tab===tab)));
+      if (tools) {
+        this.items.fit();
+        this.items.say(initial?"welcome":"idle",initial?"いらっしゃいでござる！":"ゆっくり 見ていってね",app.PonkichiConfig.greetMs);
+        if(this.vfx){this.vfx.reset();this.previewSurface.game.loop.sleep();}
+      } else {
+        this.items.stop();
+        if (!this.previewSurface) this.startSurface();
+        else {this.previewSurface.game.loop.wake();this.previewSurface.fit();}
+      }
+      this.refresh();
+      this.panel.querySelector(tools?`[data-item="${this.items.id}"]`:`[data-sword-id="${this.selected}"]`).focus({preventScroll:true});
+    }
+    startSurface() {
+      this.previewSurface = new app.ShopPreviewSurface(this.panel.querySelector(".shop-product"), renderScene => {
+        if (!this.panel.isConnected) return;
+        this.previewScene = renderScene; this.vfx = this.createVFX(); this.cutSystem = this.createCutSystem();
+        this.swing = renderScene.add.graphics().setDepth(179);
+        this.createCardTextures(); this.showCard(); this.refresh();
+        if(this.tab==="item") this.previewSurface.game.loop.sleep();
+        if (this.autoOpenLayoutEditor) this.openLayoutEditor();
+      }, () => { if (this.card && this.card.active) this.sizeCard(); });
     }
     openLayoutEditor() {
       if (!NINJA_CONFIG.DEV_PANEL_ENABLED || !this.layoutEditingAllowed || this.editor || !this.vfx || this.purchaseDialog || this.effectsDialog) return;
@@ -242,6 +314,7 @@
     }
     refresh(message) {
       if (!this.panel || !this.panel.isConnected) return;
+      if(this.tab==="item"){this.items.render(message);return;}
       const sword = app.SwordCatalog.get(this.selected), state = app.economy.getState();
       this.equipped = state.equippedSword;
       const owned = state.ownedSwords.includes(sword.id), active = sword.id === state.equippedSword;
@@ -289,38 +362,60 @@
       this.refresh(result.persisted && result.status === "equipped" ?
         app.SwordCatalog.get(result.id).name + "を装備したよ！" : "装備の保存を確認できませんでした。保存環境を確認してね。");
     }
-    openPurchase() {
-      const state = app.economy.getState(), item = app.SwordCatalog.get(this.selected);
-      if (this.purchaseDialog || this.busy || state.problem || state.ownedSwords.includes(item.id) || state.wallet < item.price) return;
-      this.confirmId = item.id;
-      const backdrop = document.createElement("div"); backdrop.className = "sword-effects-backdrop shop-confirm";
-      backdrop.innerHTML = `<section class="sword-effects-dialog" role="dialog" aria-modal="true" aria-labelledby="purchase-title">
-        <h2 id="purchase-title">${item.name}を かう？</h2><img class="shop-confirm-art" src="${app.ShopAssetData[item.imageKey]}" alt="${item.name}">
-        <p class="shop-confirm-price"><img src="${app.ShopAssetData.ninja_koban_front}" alt="忍小判"> ${item.price}枚</p>
-        <p>買った刀は、いつでも自由に使えるよ。</p><div class="shop-confirm-actions">
-        <button type="button" data-sword-action="purchase-cancel">やめる</button><button type="button" class="sword-equip" data-sword-action="purchase-confirm">かう！</button></div></section>`;
-      [...this.panel.children].forEach(child => { child.inert = true; });
-      this.purchaseDialog = backdrop; this.panel.append(backdrop);
-      backdrop.querySelector('[data-sword-action="purchase-cancel"]').focus();
+    openPurchase(more=false) {
+      const tools=this.tab==="item", state=app.economy.getState();
+      const item=tools?app.ItemCatalog.get(this.items.id):app.SwordCatalog.get(this.selected);
+      const n=state.inventory[item.id], image=tools?item.image:app.ShopAssetData[item.imageKey];
+      if (this.purchaseDialog || this.busy || !item || (!more && (state.problem || state.checking ||
+          (tools?n>=item.limit:state.ownedSwords.includes(item.id)) || state.wallet<item.price))) return;
+      this.confirmId=more?null:item.id;
+      this.confirmRevision=state.revision;
+      this.restoreFocus=document.activeElement;
+      const backdrop=document.createElement("div");backdrop.className="sword-effects-backdrop shop-confirm";
+      backdrop.innerHTML=`<section class="sword-effects-dialog" role="dialog" aria-modal="true" aria-labelledby="purchase-title">
+        <h2 id="purchase-title">${item.name}${more?"":"を かう？"}</h2>
+        <img class="shop-confirm-art" src="${image}" alt="${item.name}">
+        ${more?`<p class="details">${item.detail}</p><p>次の更新で使えるようになるよ。</p>`:
+          `<p class="shop-confirm-price"><img src="${app.ShopAssetData.ninja_koban_front}" alt="ねだん">${item.price}枚</p>
+          <p>小判　${state.wallet}枚 → <b>${state.wallet-item.price}枚</b></p>
+          <p>${tools?`所持数　${n}個 → <b>${n+1}個</b>`:"買うと すぐに 装備するよ。"}</p>`}
+        <div class="shop-confirm-actions">
+          <button data-sword-action="purchase-cancel">${more?"とじる":"やめる"}</button>
+          ${more?"":'<button class="sword-equip" data-sword-action="purchase-confirm">かう！</button>'}
+        </div></section>`;
+      [...this.panel.children].forEach(child=>child.inert=true);
+      this.purchaseDialog=backdrop;this.panel.append(backdrop);
+      backdrop.querySelector("button").focus({preventScroll:true});
     }
     closePurchase() {
-      if (!this.purchaseDialog || this.busy) return;
-      this.purchaseDialog.remove(); this.purchaseDialog = null; this.confirmId = null;
-      [...this.panel.children].forEach(child => { child.inert = false; });
-      this.panel.querySelector('[data-sword-action="equip"]').focus({ preventScroll: true });
+      if(!this.purchaseDialog || this.busy)return;
+      this.purchaseDialog.remove();this.purchaseDialog=null;this.confirmId=null;
+      [...this.panel.children].forEach(child=>child.inert=false);
+      this.restoreFocus?.focus({preventScroll:true});
+      if(!this.panel.contains(document.activeElement))this.panel.focus({preventScroll:true});
     }
     async confirmPurchase() {
-      if (this.busy || !this.purchaseDialog || !this.confirmId) return;
-      const id = this.confirmId;
-      this.busy = true; this.purchaseDialog.querySelectorAll("button").forEach(b => { b.disabled = true; }); this.refresh();
-      const result = await app.economy.purchase(id);
-      this.busy = false;
-      if (!this.panel.isConnected) return;
-      this.closePurchase(); this.refresh();
-      if (result.status === "purchased") {
-        this.refresh(app.SwordCatalog.get(id).name + "を てにいれた！ 装備したよ！");
-        this.presentPurchase(id); app.UI.announce(app.SwordCatalog.get(id).name + "を手に入れました。");
-      } else this.refresh(result.status === "save-failed" ? "購入の保存を確認できませんでした。保存環境と所持数を確認してね。" : "所持数と購入済みの刀を確認してね。");
+      if(this.busy || !this.purchaseDialog || !this.confirmId)return;
+      const tools=this.tab==="item", id=this.confirmId, dialog=this.purchaseDialog;
+      this.busy=true;this.confirmId=null;
+      dialog.querySelectorAll("button").forEach(b=>b.disabled=true);
+      this.panel.focus({preventScroll:true});
+      try { Promise.resolve(window.ninjaAudio.unlock()).catch(()=>{}); } catch (_) {}
+      const result=await app.economy[tools?"purchaseItem":"purchase"](id,this.confirmRevision);
+      if(!dialog.isConnected)return;
+      this.busy=false;this.closePurchase();this.refresh();
+      if(!result.persisted || !result.changed || result.status!=="purchased"){
+        this.refresh(result.status==="stale"?"所持数が変わったよ。もう一度確認してね":"保存と所持数を確認してね");
+        return;
+      }
+      try { window.ninjaAudio.play("shopCoin"); } catch (_) {}
+      if(tools)this.items.purchased();
+      else{
+        this.refresh(app.SwordCatalog.get(id).name+"を てにいれた！ 装備したよ！");
+        if(!window.__NINJA_REDUCED_MOTION && app.EffectPreferences.load().id==="standard")this.presentPurchase(id);
+        this.panel.querySelector(`[data-sword-id="${id}"]`).focus();
+      }
+      app.UI.announce((tools?app.ItemCatalog:app.SwordCatalog).get(id).name+"を手に入れました。");
     }
     presentPurchase(id) {
       this.purchaseAnimating = true;
@@ -343,7 +438,7 @@
       window.__NINJA_QA.shopPurchasePresentation = { id, coins: 3, duration: 710 };
     }
     play(angle) {
-      if (!this.vfx || !this.practicing || this.effectsDialog || this.purchaseDialog || this.transitionLock || performance.now() - this.lastPlay < 160) return;
+      if (this.tab!=="sword" || !this.vfx || !this.practicing || this.effectsDialog || this.purchaseDialog || this.transitionLock || performance.now() - this.lastPlay < 160) return;
       this.lastPlay = performance.now();
       if (this.resetTimer) this.resetTimer.remove(false);
       this.showCard();
@@ -373,11 +468,13 @@
     }
     back() {
       if (this.purchaseDialog) { this.closePurchase(); return; }
-      if (!app.UI.transition(this, this.returnResult ? "ResultScene" : "TitleScene", this.returnResult || undefined)) return;
+      if (this.busy || this.transitionLock) return;
+      if (this.tab==="item")this.items.say("goodbye","修行、がんばってね！",0);
+      if (!app.UI.transition(this, this.returnTraining?"TrainingSelectScene":this.returnResult ? "ResultScene" : "TitleScene", this.returnTraining || this.returnResult || {})) return;
       this.panel.querySelectorAll("button").forEach(button => { button.disabled = true; });
     }
     update(_time, delta) {
-      if (!this.vfx) return;
+      if (this.tab!=="sword" || !this.vfx) return;
       if (!this.practicing && !this.effectsDialog && !this.purchaseDialog && !this.transitionLock && this.selected !== "none") {
         this.auraRemaining -= Math.min(50, delta);
         if (this.auraRemaining <= 0) {

@@ -14,7 +14,7 @@
       this.directionDeck = [];
       this.directionKey = "";
     }
-    start(flight,test) {
+    start(flight,test,greatMs=0) {
       this.cancel();
       this.cancelled = false;
       const o = this.options;
@@ -41,6 +41,30 @@
           });
         }
       }
+      // Use exactly the ordinary four waves drawn above as this activation's reference.
+      // Count the two closing cards once. Preserve the original flight planner and its tier quotas.
+      this.basePlanned=this.queue.length+2;
+      this.great=greatMs>0;
+      this.windowMs=o.durationMs;
+      if(this.great){
+        const base=this.queue.slice(), rate=1.5*this.basePlanned/o.durationMs;
+        this.windowMs=greatMs;
+        const total=Math.round(rate*greatMs), first=Math.min(total-2,Math.round(rate*o.durationMs));
+        this.queue=[];
+        for(let i=0;i<total-2;i++){
+          const before=i<first;
+          const seq=before?i:i-first;
+          const count=before?first:total-first-2;
+          const from=before?0:o.durationMs;
+          const span=before?o.durationMs:greatMs-from-510;
+          const atMs=from+(seq+.45)*span/count;
+          const template=base[i%base.length];
+          if(!template)break;
+          this.queue.push({...template,launch:{...template.launch},atMs,
+            latestMs:greatMs-501,wave:(before?1:3)+Math.floor(2*seq/count)});
+        }
+      }
+      this.planned=this.queue.length+2;
       this.skips=0;
       if(flight && (flight.mode!=="O" || test)) NinjaCore.ZoneFlight.plan(this,flight,test);
       this.queue.sort((a, b) => a.atMs - b.atMs);
@@ -49,11 +73,12 @@
       if (this.cancelled) return;
       this.elapsedMs += Math.min(80, Math.max(0, Number(deltaMs) || 0));
       const o = this.options;
-      const nextWave = Math.min(4, Math.floor(this.elapsedMs / (o.durationMs / 4)) + 1);
+      const duration=this.windowMs;
+      const nextWave = Math.min(4, Math.floor(this.elapsedMs / (duration / 4)) + 1);
       if (nextWave !== this.wave) { this.wave = nextWave; o.onWaveChange(nextWave); }
       // HitStop中もZONE時計は進むため、締めだけは時計の残り時間を優先する。
-      const finisherClock = Number.isFinite(remainingMs) ? o.durationMs - remainingMs : this.elapsedMs;
-      if (!this.finisherHandled && finisherClock >= o.durationMs - (o.finisherLeadMs || 1250)) {
+      const finisherClock = Number.isFinite(remainingMs) ? duration - remainingMs : this.elapsedMs;
+      if (!this.finisherHandled && finisherClock >= duration - (o.finisherLeadMs || 1250)) {
         // 通常Waveとは別の一度だけの締め。札の種類は呼び出し側が決める。
         this.finisherHandled = true;
         if (o.onFinisher) o.onFinisher({
@@ -62,7 +87,7 @@
           companionLaunch: this._bottomLaunch({ laneRatio: .61, y: 660, vx: -35, vy: -465 * o.velocityScale })
         });
       }
-      if (this.elapsedMs >= o.durationMs - 500) { this.skips+=this.queue.filter(e=>e.blocked).length; this.queue.length = 0; return; }
+      if (this.elapsedMs >= duration - 500) { this.skips+=this.queue.filter(e=>e.blocked).length; this.queue.length = 0; return; }
       let burst = 0;
       while (this.queue.length && this.queue[0].atMs <= this.elapsedMs && burst < 3) {
         const entry = this.queue[0];
@@ -93,8 +118,10 @@
 
     _tuning() {
       const live = this.options.getTuning ? this.options.getTuning() : {};
-      return Object.assign({ threeWay: false, bottom: 50, left: 25, right: 25,
+      const current = Object.assign({ threeWay: false, bottom: 50, left: 25, right: 25,
         sideSpeed: 1, angle: 54, height: .90, maxActive: this.options.maxActive }, live);
+      if(this.great)current.maxActive=Math.ceil(current.maxActive*1.5);
+      return current;
     }
     _directionalEntry(entry, t = this._tuning()) {
       if (!t.threeWay) return Object.assign({}, entry, { direction: "bottom" });
@@ -130,7 +157,7 @@
         angularVelocity: (Math.random() - .5) * .85
       } });
     }
-    cancel() { this.queue.length = 0; this.directionDeck.length = 0; this.directionKey = ""; this.elapsedMs = 0; this.wave = 0; this.cancelled = true; this.finisherHandled = false; }
+    cancel() { this.great=false;this.queue.length = 0; this.directionDeck.length = 0; this.directionKey = ""; this.elapsedMs = 0; this.wave = 0; this.cancelled = true; this.finisherHandled = false; }
     destroy() { this.cancel(); this.options = null; }
   }
   window.NinjaCore.ZoneSpawnSystem = ZoneSpawnSystem;

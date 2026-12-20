@@ -36,8 +36,8 @@ const KS_FACTORY_ANALYTICS_CATALOG = [
     "id": "chizu-kigou-ninja",
     "title": "地図記号忍者",
     "publishedOn": "2026-10-28",
-    "version": "0.5.0",
-    "updatedOn": "2026-12-15",
+    "version": "0.6.0",
+    "updatedOn": "2026-12-20",
     "remote": false
   }
 ];

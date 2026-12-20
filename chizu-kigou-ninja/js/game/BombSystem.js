@@ -82,6 +82,7 @@
       const item = s.add.image(0,0,"karakuri_bomb").setOrigin(sprite.x,sprite.y)
         .setDisplaySize(size,size).setDepth(49);
       item.__bomb = true;
+      item.__testBomb = !!manual;
       item.bodyDiameter = this.settings.diameter;
       this.current = s.spawnSystem.launch(item, launch);
       this.count++;
@@ -125,8 +126,25 @@
     hit(target) {
       const s = this.scene;
       if (target !== this.current || !target.active || target.__cut || s.zoneSystem.isPaused()) return;
+      const run=s.itemRun;
+      if(!target.__testBomb && run?.can("bomb_seal") && this.seconds>0 && !s.roundSystem.ended &&
+          run.request(target,()=>this.current===target&&target.active&&!target.__cut&&!s.zoneSystem.isPaused()&&
+            s.spawnSystem.activeObjects.has(target)&&s.roundSystem.remainingMs>0,
+            ok=>this.resolveHit(target,ok)))return;
+      this.resolveHit(target,false);
+    }
+
+    resolveHit(target,protectedHit) {
+      const s=this.scene;
       const { x, y } = target;
       target.__cut = true;
+      if(protectedHit){
+        app.economy.dismissBomb(s.economyRun,target);
+        this.clear();
+        s.itemRun.present(x,y);
+        s.itemRun.display("封印！　時間とコンボを守った");
+        return;
+      }
       const state = s.roundSystem.applyPenalty(this.seconds * 1000);
       if (s.economyRun) app.economy.recordBombHit(s.economyRun, target, state.penaltyMs);
       this.clear();

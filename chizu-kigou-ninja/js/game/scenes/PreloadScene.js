@@ -49,6 +49,13 @@
       for (const key of ["smoke_puff_01","smoke_puff_02","smoke_puff_03"]) {
         this.load.image(key, MapSymbolNinja.bombFX[key]);
       }
+      // Reuse the catalog PNGs. DOM images are supported when opening a local folder.
+      for (const item of [...MapSymbolNinja.ItemCatalog.items,{id:"itemLog",image:"./assets/characters/ponkichi/ponkichi_log.png"}]) {
+        const image=new Image();
+        image.onload=()=>{if(!this.textures.exists(item.id))this.textures.addImage(item.id,image)};
+        image.onerror=()=>window.__NINJA_QA.assetLoadErrors.push(item.id);
+        image.src=item.image;
+      }
       this.load.image("awakening_scroll", MapSymbolNinja.awakeningScroll);
       MapSymbolNinja.AwakeningEffects.prepare(this);
       this.load.image("karakuri_bomb", MapSymbolNinja.bombSprite);

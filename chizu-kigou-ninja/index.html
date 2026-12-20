@@ -7,12 +7,13 @@
   <meta name="description" content="飛んでくる正しい地図記号をスワイプで斬る、小学生向け学習アクションゲームです。">
   <title>地図記号忍者｜記号を見きわめ、斬り進め！</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./css/style.css?v=0.5.0">
-  <link rel="stylesheet" href="./css/swords.css?v=0.5.0">
-  <link rel="stylesheet" href="./css/audio-settings.css?v=0.5.0">
-  <link rel="stylesheet" href="./css/learning-save.css?v=0.5.0">
-  <link rel="stylesheet" href="./css/economy-save.css?v=0.5.0">
-  <link rel="stylesheet" href="./css/save-info.css?v=0.5.0">
+  <link rel="stylesheet" href="./css/style.css?v=0.6.0">
+  <link rel="stylesheet" href="./css/swords.css?v=0.6.0">
+  <link rel="stylesheet" href="./css/audio-settings.css?v=0.6.0">
+  <link rel="stylesheet" href="./css/learning-save.css?v=0.6.0">
+  <link rel="stylesheet" href="./css/economy-save.css?v=0.6.0">
+  <link rel="stylesheet" href="./css/save-info.css?v=0.6.0">
+  <link rel="stylesheet" href="./css/items.css?v=0.6.0">
 </head>
 <body>
   <main id="app" aria-label="地図記号忍者">
@@ -30,106 +31,113 @@
 
   <noscript>このゲームを遊ぶにはJavaScriptを有効にしてください。</noscript>
 
-  <script src="./js/vendor/phaser.min.js?v=0.5.0"></script>
-  <script src="./js/config.js?v=0.5.0"></script>
-  <script src="./js/config/AssetKeys.js?v=0.5.0"></script>
-  <script src="./js/config/UnlockScrollConfig.js?v=0.5.0"></script>
-  <script src="./js/config/NinjutsuBookLayoutConfig.js?v=0.5.0"></script>
-  <script src="./js/game/data/uiAssetData.js?v=0.5.0"></script>
-  <script src="./js/game/data/unlockScrollData.js?v=0.5.0"></script>
-  <script src="./js/game/data/collectionAssetData.js?v=0.5.0"></script>
-  <script src="./js/game/data/slashAudioData.js?v=0.5.0"></script>
-  <script src="./js/game/data/elementalAudioData.js?v=0.5.0"></script>
-  <script src="./js/game/ElementalSoundPreferences.js?v=0.5.0"></script>
-  <script src="./js/core/ElementalAudio.js?v=0.5.0"></script>
-  <script src="./js/core/AudioManager.js?v=0.5.0"></script>
-  <script src="./js/core/AudioPreferences.js?v=0.5.0"></script>
-  <script src="./js/game/data/bgmAudioData.js?v=0.5.0"></script>
-  <script src="./js/core/BGMManager.js?v=0.5.0"></script>
-  <script src="./js/core/ComboSystem.js?v=0.5.0"></script>
-  <script src="./js/core/SpawnSystem.js?v=0.5.0"></script>
-  <script src="./js/core/WaveSpawnSystem.js?v=0.5.0"></script>
-  <script src="./js/core/ZoneSystem.js?v=0.5.0"></script>
-  <script src="./js/core/ZoneWorldData.js?v=0.5.0"></script>
-  <script src="./js/core/HitLabelData.js?v=0.5.0"></script>
-  <script src="./js/core/SpecialHitPresentationSystem.js?v=0.5.0"></script>
-  <script src="./js/core/ZoneVisualSystem.js?v=0.5.0"></script>
-  <script src="./js/core/ZoneFlight.js?v=0.5.0"></script>
-  <script src="./js/core/ZoneSpawnSystem.js?v=0.5.0"></script>
-  <script src="./js/core/RoundSystem.js?v=0.5.0"></script>
-  <script src="./js/core/HitStopSystem.js?v=0.5.0"></script>
-  <script src="./js/core/CutEffectSystem.js?v=0.5.0"></script>
-  <script src="./js/core/InkMaterialData.js?v=0.5.0"></script>
-  <script src="./js/core/SplashMaterialData.js?v=0.5.0"></script>
-  <script src="./js/core/ProceduralFireVFX.js?v=0.5.0"></script>
-  <script src="./js/core/ProceduralLightningVFX.js?v=0.5.0"></script>
-  <script src="./js/core/ProceduralIceVFX.js?v=0.5.0"></script>
-  <script src="./js/core/ProceduralWindVFX.js?v=0.5.0"></script>
-  <script src="./js/core/DynamicSlashVFXSystem.js?v=0.5.0"></script>
-  <script src="./js/core/SlashTraceSystem.js?v=0.5.0"></script>
-  <script src="./js/core/CriticalSlashSystem.js?v=0.5.0"></script>
-  <script src="./js/core/SwipeSlashSystem.js?v=0.5.0"></script>
-  <script src="./js/core/UnlockScrollOverlay.js?v=0.5.0"></script>
-  <script src="./js/game/SwordPreferences.js?v=0.5.0"></script>
-  <script src="./js/game/SwordCatalog.js?v=0.5.0"></script>
-  <script src="./js/game/EconomyManager.js?v=0.5.0"></script>
-  <script src="./js/game/data/shopAssetData.js?v=0.5.0"></script>
-  <script src="./js/ui/KobanPresentation.js?v=0.5.0"></script>
-  <script src="./js/game/EffectPreferences.js?v=0.5.0"></script>
-  <script src="./js/game/DevSettings.js?v=0.5.0"></script>
-  <script src="./js/game/data/symbols.js?v=0.5.0"></script>
-  <script src="./js/game/data/chuninSymbols.js?v=0.5.0"></script>
-  <script src="./js/game/data/joninSymbols.js?v=0.5.0"></script>
-  <script src="./js/game/MapSymbolData.js?v=0.5.0"></script>
-  <script src="./js/game/data/MapSymbolSecrets.js?v=0.5.0"></script>
-  <script src="./js/game/data/chuninMapSymbolSecrets.js?v=0.5.0"></script>
-  <script src="./js/game/data/joninMapSymbolSecrets.js?v=0.5.0"></script>
-  <script src="./js/progression/ProgressConfig.js?v=0.5.0"></script>
-  <script src="./js/progression/StageData.js?v=0.5.0"></script>
-  <script src="./js/progression/TargetDeck.js?v=0.5.0"></script>
-  <script src="./js/progression/ProgressManager.js?v=0.5.0"></script>
-  <script src="./js/game/data/symbolRenderers.js?v=0.5.0"></script>
-  <script src="./js/game/data/chuninSymbolRenderers.js?v=0.5.0"></script>
-  <script src="./js/game/data/joninSymbolRenderers.js?v=0.5.0"></script>
-  <script src="./js/progression/TrainingSelection.js?v=0.5.0"></script>
-  <script src="./js/game/CardPalette.js?v=0.5.0"></script>
-  <script src="./js/game/CardTextureFactory.js?v=0.5.0"></script>
-  <script src="./js/game/MapSymbolGame.js?v=0.5.0"></script>
-  <script src="./js/ui/UIButton.js?v=0.5.0"></script>
-  <script src="./js/ui/SceneUI.js?v=0.5.0"></script>
-  <script src="./js/ui/JapaneseTextLayout.js?v=0.5.0"></script>
-  <script src="./js/ui/SoundSettingsPanel.js?v=0.5.0"></script>
-  <script src="./js/ui/SaveInfoPanel.js?v=0.5.0"></script>
-  <script src="./js/ui/LearningSaveNotice.js?v=0.5.0"></script>
-  <script src="./js/ui/EconomySaveNotice.js?v=0.5.0"></script>
-  <script src="./js/ui/CollectionBookModel.js?v=0.5.0"></script>
-  <script src="./js/ui/BookItemButton.js?v=0.5.0"></script>
-  <script src="./js/ui/BookLayoutModel.js?v=0.5.0"></script>
-  <script src="./js/ui/NinjutsuBookReader.js?v=0.5.0"></script>
-  <script src="./js/ui/UnlockScrollUI.js?v=0.5.0"></script>
-  <script src="./js/ui/ResultUnlockPresenter.js?v=0.5.0"></script>
-  <script src="./js/game/scenes/BootScene.js?v=0.5.0"></script>
-  <script src="./js/game/data/bombSprite.js?v=0.5.0"></script>
-  <script src="./js/game/data/bombFX.js?v=0.5.0"></script>
-  <script src="./js/game/BombEffects.js?v=0.5.0"></script>
-  <script src="./js/game/data/awakeningAudio.js?v=0.5.0"></script>
-  <script src="./js/game/data/awakeningScroll.js?v=0.5.0"></script>
-  <script src="./js/game/AwakeningEffects.js?v=0.5.0"></script>
-  <script src="./js/game/AwakeningScrollSystem.js?v=0.5.0"></script>
-  <script src="./js/game/BombSystem.js?v=0.5.0"></script>
-  <script src="./js/game/scenes/PreloadScene.js?v=0.5.0"></script>
-  <script src="./js/game/scenes/TitleScene.js?v=0.5.0"></script>
-  <script src="./js/config/ShopLayoutConfig.js?v=0.5.0"></script>
-  <script src="./js/ui/ShopLayoutModel.js?v=0.5.0"></script>
-  <script src="./js/ui/ShopLayoutController.js?v=0.5.0"></script>
-  <script src="./js/ui/ShopPreviewSurface.js?v=0.5.0"></script>
-  <script src="./js/game/scenes/SwordSelectScene.js?v=0.5.0"></script>
-  <script src="./js/game/scenes/TrainingSelectScene.js?v=0.5.0"></script>
-  <script src="./js/game/scenes/NinjutsuBookScene.js?v=0.5.0"></script>
-  <script src="./js/game/scenes/HowToScene.js?v=0.5.0"></script>
-  <script src="./js/game/scenes/GameScene.js?v=0.5.0"></script>
-  <script src="./js/game/scenes/ResultScene.js?v=0.5.0"></script>
-  <script src="./js/main.js?v=0.5.0"></script>
+  <script src="./js/vendor/phaser.min.js?v=0.6.0"></script>
+  <script src="./js/config.js?v=0.6.0"></script>
+  <script src="./js/config/AssetKeys.js?v=0.6.0"></script>
+  <script src="./js/config/UnlockScrollConfig.js?v=0.6.0"></script>
+  <script src="./js/config/NinjutsuBookLayoutConfig.js?v=0.6.0"></script>
+  <script src="./js/game/data/uiAssetData.js?v=0.6.0"></script>
+  <script src="./js/game/data/unlockScrollData.js?v=0.6.0"></script>
+  <script src="./js/game/data/collectionAssetData.js?v=0.6.0"></script>
+  <script src="./js/game/data/slashAudioData.js?v=0.6.0"></script>
+  <script src="./js/game/data/elementalAudioData.js?v=0.6.0"></script>
+  <script src="./js/game/ElementalSoundPreferences.js?v=0.6.0"></script>
+  <script src="./js/core/ElementalAudio.js?v=0.6.0"></script>
+  <script src="./js/core/AudioManager.js?v=0.6.0"></script>
+  <script src="./js/core/AudioPreferences.js?v=0.6.0"></script>
+  <script src="./js/game/data/bgmAudioData.js?v=0.6.0"></script>
+  <script src="./js/core/BGMManager.js?v=0.6.0"></script>
+  <script src="./js/core/ComboSystem.js?v=0.6.0"></script>
+  <script src="./js/core/SpawnSystem.js?v=0.6.0"></script>
+  <script src="./js/core/WaveSpawnSystem.js?v=0.6.0"></script>
+  <script src="./js/core/ZoneSystem.js?v=0.6.0"></script>
+  <script src="./js/core/ZoneWorldData.js?v=0.6.0"></script>
+  <script src="./js/core/HitLabelData.js?v=0.6.0"></script>
+  <script src="./js/core/SpecialHitPresentationSystem.js?v=0.6.0"></script>
+  <script src="./js/core/ZoneVisualSystem.js?v=0.6.0"></script>
+  <script src="./js/core/ZoneFlight.js?v=0.6.0"></script>
+  <script src="./js/core/ZoneSpawnSystem.js?v=0.6.0"></script>
+  <script src="./js/core/RoundSystem.js?v=0.6.0"></script>
+  <script src="./js/core/HitStopSystem.js?v=0.6.0"></script>
+  <script src="./js/core/CutEffectSystem.js?v=0.6.0"></script>
+  <script src="./js/core/InkMaterialData.js?v=0.6.0"></script>
+  <script src="./js/core/SplashMaterialData.js?v=0.6.0"></script>
+  <script src="./js/core/ProceduralFireVFX.js?v=0.6.0"></script>
+  <script src="./js/core/ProceduralLightningVFX.js?v=0.6.0"></script>
+  <script src="./js/core/ProceduralIceVFX.js?v=0.6.0"></script>
+  <script src="./js/core/ProceduralWindVFX.js?v=0.6.0"></script>
+  <script src="./js/core/DynamicSlashVFXSystem.js?v=0.6.0"></script>
+  <script src="./js/core/SlashTraceSystem.js?v=0.6.0"></script>
+  <script src="./js/core/CriticalSlashSystem.js?v=0.6.0"></script>
+  <script src="./js/core/SwipeSlashSystem.js?v=0.6.0"></script>
+  <script src="./js/core/UnlockScrollOverlay.js?v=0.6.0"></script>
+  <script src="./js/game/SwordPreferences.js?v=0.6.0"></script>
+  <script src="./js/game/SwordCatalog.js?v=0.6.0"></script>
+  <script src="./js/game/ItemCatalog.js?v=0.6.0"></script>
+  <script src="./js/game/EconomyManager.js?v=0.6.0"></script>
+  <script src="./js/game/data/shopAssetData.js?v=0.6.0"></script>
+  <script src="./js/ui/KobanPresentation.js?v=0.6.0"></script>
+  <script src="./js/game/EffectPreferences.js?v=0.6.0"></script>
+  <script src="./js/game/DevSettings.js?v=0.6.0"></script>
+  <script src="./js/game/data/symbols.js?v=0.6.0"></script>
+  <script src="./js/game/data/chuninSymbols.js?v=0.6.0"></script>
+  <script src="./js/game/data/joninSymbols.js?v=0.6.0"></script>
+  <script src="./js/game/MapSymbolData.js?v=0.6.0"></script>
+  <script src="./js/game/data/MapSymbolSecrets.js?v=0.6.0"></script>
+  <script src="./js/game/data/chuninMapSymbolSecrets.js?v=0.6.0"></script>
+  <script src="./js/game/data/joninMapSymbolSecrets.js?v=0.6.0"></script>
+  <script src="./js/progression/ProgressConfig.js?v=0.6.0"></script>
+  <script src="./js/progression/StageData.js?v=0.6.0"></script>
+  <script src="./js/progression/TargetDeck.js?v=0.6.0"></script>
+  <script src="./js/progression/ProgressManager.js?v=0.6.0"></script>
+  <script src="./js/game/data/symbolRenderers.js?v=0.6.0"></script>
+  <script src="./js/game/data/chuninSymbolRenderers.js?v=0.6.0"></script>
+  <script src="./js/game/data/joninSymbolRenderers.js?v=0.6.0"></script>
+  <script src="./js/progression/TrainingSelection.js?v=0.6.0"></script>
+  <script src="./js/game/CardPalette.js?v=0.6.0"></script>
+  <script src="./js/game/CardTextureFactory.js?v=0.6.0"></script>
+  <script src="./js/game/MapSymbolGame.js?v=0.6.0"></script>
+  <script src="./js/ui/UIButton.js?v=0.6.0"></script>
+  <script src="./js/ui/SceneUI.js?v=0.6.0"></script>
+  <script src="./js/ui/JapaneseTextLayout.js?v=0.6.0"></script>
+  <script src="./js/ui/SoundSettingsPanel.js?v=0.6.0"></script>
+  <script src="./js/ui/SaveInfoPanel.js?v=0.6.0"></script>
+  <script src="./js/ui/LearningSaveNotice.js?v=0.6.0"></script>
+  <script src="./js/ui/EconomySaveNotice.js?v=0.6.0"></script>
+  <script src="./js/ui/CollectionBookModel.js?v=0.6.0"></script>
+  <script src="./js/ui/BookItemButton.js?v=0.6.0"></script>
+  <script src="./js/ui/BookLayoutModel.js?v=0.6.0"></script>
+  <script src="./js/ui/NinjutsuBookReader.js?v=0.6.0"></script>
+  <script src="./js/ui/UnlockScrollUI.js?v=0.6.0"></script>
+  <script src="./js/ui/ResultUnlockPresenter.js?v=0.6.0"></script>
+  <script src="./js/game/scenes/BootScene.js?v=0.6.0"></script>
+  <script src="./js/game/data/bombSprite.js?v=0.6.0"></script>
+  <script src="./js/game/data/bombFX.js?v=0.6.0"></script>
+  <script src="./js/game/BombEffects.js?v=0.6.0"></script>
+  <script src="./js/game/data/awakeningAudio.js?v=0.6.0"></script>
+  <script src="./js/game/data/awakeningScroll.js?v=0.6.0"></script>
+  <script src="./js/game/AwakeningEffects.js?v=0.6.0"></script>
+  <script src="./js/game/AwakeningScrollSystem.js?v=0.6.0"></script>
+  <script src="./js/game/BombSystem.js?v=0.6.0"></script>
+  <script src="./js/game/scenes/PreloadScene.js?v=0.6.0"></script>
+  <script src="./js/game/scenes/TitleScene.js?v=0.6.0"></script>
+  <script src="./js/config/ShopLayoutConfig.js?v=0.6.0"></script>
+  <script src="./js/ui/ShopLayoutModel.js?v=0.6.0"></script>
+  <script src="./js/ui/ShopLayoutController.js?v=0.6.0"></script>
+  <script src="./js/ui/ShopPreviewSurface.js?v=0.6.0"></script>
+  <script src="./js/ui/ItemShop.js?v=0.6.0"></script>
+  <script src="./js/game/scenes/SwordSelectScene.js?v=0.6.0"></script>
+  <script src="./js/game/scenes/TrainingSelectScene.js?v=0.6.0"></script>
+  <script src="./js/game/scenes/NinjutsuBookScene.js?v=0.6.0"></script>
+  <script src="./js/game/scenes/HowToScene.js?v=0.6.0"></script>
+  <script src="./js/game/ItemPresets.js?v=0.6.0"></script>
+  <script src="./js/game/data/ItemClips.js?v=0.6.0"></script>
+  <script src="./js/game/ItemEffects.js?v=0.6.0"></script>
+  <script src="./js/game/ItemAudio.js?v=0.6.0"></script>
+  <script src="./js/game/ItemRun.js?v=0.6.0"></script>
+  <script src="./js/game/scenes/GameScene.js?v=0.6.0"></script>
+  <script src="./js/game/scenes/ResultScene.js?v=0.6.0"></script>
+  <script src="./js/main.js?v=0.6.0"></script>
   <script src="../app-access.js" data-app-id="chizu-kigou-ninja" async></script>
 </body>
 </html>

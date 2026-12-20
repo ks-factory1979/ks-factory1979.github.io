@@ -137,6 +137,7 @@
         }
         this.noiseBuffer = this._makeNoiseBuffer();
         this._prepareScrollAudio();
+        window.MapSymbolNinja?.ItemAudio?.prepare(this);
         this.bombBuffers = {};
         this.bombReady = Promise.all(["B","C"].filter(key => MapSymbolNinja.bombFX?.[key]).map(async key => {
           try {
@@ -167,7 +168,7 @@
       if (this.master) this.master.gain.value = this.muted || !this.effectsEnabled ? 0 : 0.48;
       if (this.output) this.output.gain.value = this.muted ? 0 : 1;
       this.muteListeners.forEach(fn => fn(this.muted));
-      if (this.muted) { this.stopScrollAudio(); this.stopAttributeSounds(); }
+      if (this.muted) { this.stopScrollAudio(); this.stopAttributeSounds(); this.itemChannel?.stop(); }
       if (!this.muted) this.unlock();
       return this.muted;
     }
@@ -177,7 +178,7 @@
     setEffectsEnabled(enabled) {
       this.effectsEnabled = Boolean(enabled);
       if (this.master) this.master.gain.value = this.muted || !this.effectsEnabled ? 0 : 0.48;
-      if (!this.effectsEnabled) { this.stopScrollAudio(); this.stopAttributeSounds(); }
+      if (!this.effectsEnabled) { this.stopScrollAudio(); this.stopAttributeSounds(); this.itemChannel?.stop(); }
     }
 
     beginSwipe() {
@@ -288,6 +289,10 @@
       const now = settings.at ?? this.context.currentTime;
 
       switch (name) {
+        case "shopCoin":
+          this._tone(1540, 1510, .09, "sine", .08, now);
+          this._tone(2120, 2070, .16, "sine", .065, now+.055);
+          break;
         case "ui":
           this._tone(520, 720, 0.075, "sine", 0.12, now);
           break;

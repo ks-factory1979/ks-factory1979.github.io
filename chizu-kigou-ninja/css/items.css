@@ -1,0 +1,103 @@
+/* The item counter has its own fixed artboard, independent of sword tuning. */
+body.is-portrait #sword-select{visibility:hidden}
+#sword-select.tools-open{width:100%;padding:0;overflow:hidden;background:#050c19}
+#sword-select nav{display:flex;gap:5px}
+#sword-select nav button{font-weight:800;min-width:66px}
+#sword-select nav [aria-pressed=true]{color:#ffe19a;border:2px solid #efc16b;background:#193e60}
+#sword-select .item-room{width:1366px;height:768px;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(var(--fit));background:#291b27 url(../assets/shop/shop_background.png) center/cover;color:#311f31;font:700 24px/1.2 "Yu Gothic",Meiryo,"Noto Sans CJK JP",sans-serif}
+.item-room :is(h1,h2,p){margin:0}
+.item-room>*{position:absolute}
+.item-room h1{top:32px;left:50%;transform:translateX(-50%);color:#fff0c3;font:900 60px/1 "Yu Mincho","Noto Serif CJK JP",serif;letter-spacing:.18em;text-shadow:0 4px 3px #19090a,0 0 13px #31161b}
+#sword-select .item-room button{padding:0;font-weight:800}
+#sword-select .item-room button:focus-visible{outline:5px solid #10e5ff;outline-offset:1px}
+#sword-select .item-room :is(.crest,nav button){background:transparent url(../assets/ui/button_normal.png) center/109% 139% no-repeat;color:#fffbeb;border:none;border-radius:32px;font-size:30px;text-shadow:0 2px 4px #031632}
+#sword-select .item-room :is(.crest,nav button):is(:hover,[aria-pressed=true]):not(:disabled){background-image:url(../assets/ui/button_selected.png);color:#ffe59b}
+#sword-select .item-room .crest:disabled{filter:grayscale(.95);opacity:.78}
+.shop-back{left:125px;top:22px;width:205px;height:72px}
+.purse,.pon-name,.item-note{border:2px solid #f2ca7e;border-radius:40px;background:#081d3a;color:#fff4d3;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px #07081577}
+.purse{right:145px;top:27px;height:65px;min-width:218px;padding:0 22px;gap:10px;font-size:30px}
+.purse.long{font-size:20px}
+.purse img{width:47px;height:47px;object-fit:contain}
+.talk{top:114px;left:42px;width:438px;height:130px;background:url(../assets/ui/panel_small.png) center/106% 141% no-repeat;display:grid;place-items:center;font-size:25px}
+#sword-select .pon,#sword-select .pon:hover{left:33px;top:224px;width:478px;height:478px;border:0;background:transparent}
+.pon img,.rig{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;object-fit:contain}
+.pon-name{left:187px;top:685px;width:185px;height:58px;font-size:27px}
+.item-room:not(.quiet) .layer0{animation:tail 3.9s ease-in-out infinite alternate}
+.item-room:not(.quiet) .layer2{animation:leaf 2.35s ease-in-out infinite alternate}
+@keyframes tail{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes leaf{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+.item-room[data-face=log]:not(.quiet) .pose{animation:poof .26s ease-out}
+@keyframes poof{from{filter:brightness(3) blur(10px);opacity:.45}to{filter:none;opacity:1}}
+/* Fit the roll above the paper. Keep the extra tap area invisible. */
+.item-room nav{top:128px;left:915px;transform:translateX(-50%);z-index:1}
+#sword-select .item-room nav button{position:relative;width:174px;height:46px;font-size:25px}
+.item-room nav button::after{content:"";position:absolute;inset:-12px 0}
+#sword-select .item-room nav button:focus-visible{outline-offset:-3px}
+/* Keep the five cards, detail and both messages inside the paper, clear of its painted frame. */
+.stock-board{
+  left:484px;top:168px;width:862px;height:590px;
+  display:grid;grid-template-columns:386px 1fr;grid-template-rows:1fr 34px 42px;
+  gap:2px 12px;padding:64px 52px 48px 51px;
+}
+.stock-board>*{position:relative;min-width:0;min-height:0}
+.stock-board::before{content:"";position:absolute;inset:-58px 0 0;background:url(../assets/ui/panel_large.png) center/106% 110% no-repeat}
+.item-list{display:grid;grid-template-rows:repeat(5,1fr);gap:7px}
+#sword-select .item-list button{display:grid;grid-template-columns:75px 1fr 82px;align-items:center;text-align:left;border:2px solid #c99851;background:linear-gradient(115deg,#fff1cc,#f4dfb8);color:#302033;line-height:1.18}
+#sword-select .item-list button:hover{border-color:#9d6019;box-shadow:inset 0 0 0 2px #dfac50}
+#sword-select .item-list button[aria-pressed=true]{background:linear-gradient(120deg,#183959,#081931);color:white;border-color:#e9ba59}
+.item-list img{width:64px;height:64px;justify-self:center}
+.item-list small{display:flex;white-space:nowrap;gap:12px;font-size:17px;margin-top:5px}
+.item-list em{font-style:normal;color:#066555}
+.item-list strong{color:#83411b;font-size:22px;text-align:right;padding-right:12px;white-space:nowrap}
+.item-list [aria-pressed=true] :is(strong,em){color:#ffd681}
+.item-info{background:#fff9e9;border-radius:15px;border:2px solid #c99851;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;text-align:center}
+.item-info h2{font:900 32px/1.25 "Yu Mincho","Noto Serif CJK JP",serif}
+.item-art{width:152px;height:152px;object-fit:contain}
+.glint{animation:glint .46s ease-out}
+@keyframes glint{45%{filter:brightness(1.7) drop-shadow(0 0 10px #ffd461)}}
+.brief{white-space:pre-line;line-height:1.36;font-size:23px;max-width:320px;min-height:62px;display:grid;align-items:center}
+#sword-select [data-tool=more]{position:absolute;top:110px;right:8px;border:1px solid #b18958;color:#67401f;background:#f9e8c2;font-size:18px;width:84px;min-height:46px}
+.item-info .amount{color:#693f1d;font-size:22px}
+.actions{display:flex;gap:6px;width:100%;justify-content:center}
+#sword-select .actions button{height:68px;width:160px;color:white;font-size:25px}
+#sword-select .actions [data-tool=equip]{background:linear-gradient(#177c6b,#0e5049);border:3px solid #cbad6d;border-radius:22px}
+#sword-select .actions [data-tool=equip]:disabled{background:#686e72;opacity:.75}
+.item-state{grid-column:1/-1;align-self:center;text-align:center;font-size:21px;color:#73370c}
+.item-note{grid-column:1/-1;justify-self:center;width:650px;font-size:21px}
+#sword-select .shop-confirm{z-index:12}
+.shop-confirm .sword-effects-dialog{border:2px solid #dbb66e;box-shadow:inset 0 0 0 4px #071b31,0 8px 28px #0009}
+.shop-confirm p{font-size:21px}
+.shop-confirm .details{font-size:19px;text-align:left}
+.shop-confirm b{color:#ffda85}
+#sword-select .shop-confirm-actions button{font-size:22px;min-height:56px}
+#sword-select.tools-open #economy-save-notice{position:absolute;left:2%!important;bottom:2%!important;top:auto!important;width:32%!important;z-index:2}
+#sword-select .shop-dev{z-index:6}
+@media(max-height:530px){
+.shop-confirm .sword-effects-dialog{display:grid;grid-template-columns:30% 1fr;align-items:center;gap:4px}
+.shop-confirm h2,.shop-confirm-actions{grid-column:1/-1}
+.shop-confirm-art{grid-row:2/5;height:115px}
+.shop-confirm p,.shop-confirm .details{margin:2px 0;font-size:16px}
+#sword-select .shop-confirm-actions button{min-height:44px;font-size:18px}
+}
+@media(max-width:900px){
+#sword-select .sword-header nav button{min-width:48px;padding:3px 5px}
+.sword-header .shop-heading,.sword-header>div{gap:4px}
+.sword-header h1{font-size:18px}
+}
+@media(max-width:760px){.sword-header h1{display:none}}
+#training-item{position:fixed;pointer-events:none;z-index:4}
+body.is-portrait #training-item{visibility:hidden}
+@media(max-height:470px){
+.item-list small{font-size:18px;gap:6px}
+.item-list em{letter-spacing:-1px}
+.item-state,.item-note{font-size:23px}
+#sword-select [data-tool=more]{font-size:20px;width:94px;min-height:66px;top:100px;right:5px}
+}
+#sword-select .item-room button.pon:not(:disabled):hover{background:transparent}
+#sword-select .item-room button[data-tool=more]:not(:disabled):hover{background:#fff0bb;color:#502800}
+#sword-select.tools-open #learning-save-notice{position:absolute;left:2%;bottom:35%;width:32%;max-height:38%;overflow:auto;z-index:2}
+#sword-select.tools-open #economy-save-notice{max-height:32%;overflow:auto}
+#sword-select .shop-dev summary{cursor:pointer;padding:8px;font-weight:bold}
+#sword-select .shop-dev{max-width:90vw}
+#sword-select .shop-dev div{flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){#sword-select .item-room *{animation:none!important}}

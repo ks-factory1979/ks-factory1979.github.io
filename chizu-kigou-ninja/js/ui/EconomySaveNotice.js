@@ -42,7 +42,7 @@
       } else if (this.failed && !state.checking) {
         this.failed = false; this.recovered = true;
         this.text(this.title, "小判の保存環境を確認できました");
-        this.text(this.description, this.manager.claims.size ? "未保存のごほうびは、結果画面で保存してね。" : "刀の購入・装備変更を利用できます。");
+        this.text(this.description, this.manager.claims.size ? "未保存のごほうびは、結果画面で保存してね。" : "刀・忍具の購入・装備変更を利用できます。");
         this.timer = window.setTimeout(() => { this.timer = null; this.recovered = false; this.place(); }, 3500);
       }
       this.root.dataset.status = state.problem ? "failed" : "ready";

@@ -45,6 +45,15 @@
       this.add.text(683, 445, "ZONE " + result.zoneEnterCount + " かい   ／   CUTS " + result.zoneCuts, {
         fontFamily: UI.fontFamily, fontSize: "21px", fontStyle: "bold", color: "#286083"
       }).setOrigin(.5).setDepth(110);
+      if (result.itemUse?.id) {
+        const used = result.itemUse;
+        const name = MapSymbolNinja.ItemCatalog.get(used.id).name;
+        const summary = used.unknown ? "保存を確認してね" : "１こ つかったよ" + (used.hints ? "  " + used.hints + "題" : "");
+        const plate = this.add.rectangle(1104,360,292,132,0x081932,.92).setStrokeStyle(2,0xf3cc80).setDepth(109);
+        if (this.textures.exists(used.id)) this.add.image(1004,339,used.id).setDisplaySize(68,68).setDepth(110);
+        this.add.text(1139,339,name,{fontFamily:UI.fontFamily,fontSize:"24px",fontStyle:"bold",color:"#ffdd89"}).setOrigin(.5).setDepth(110);
+        this.add.text(plate.x,392,summary,{fontFamily:UI.fontFamily,fontSize:"22px",color:"#ffffff"}).setOrigin(.5).setDepth(110);
+      }
       this.kobanPresentation = MapSymbolNinja.economy ? new MapSymbolNinja.KobanPresentation(this, result) : null;
       const training = MapSymbolNinja.StageData.getStage(result.rank, result.stage);
       this.add.text(683, 93, training ? MapSymbolNinja.StageData.getRank(result.rank).name + "・" + training.displayName : "", {
@@ -59,7 +68,7 @@
           result: MapSymbolNinja.CollectionBookModel.resultSnapshot(result) }), { fontSize: 25 });
       const title = new MapSymbolNinja.UIButton(this, 1159, 675, 218, "タイトルへ",
         () => UI.transition(this, "TitleScene"), { fontSize: 23 });
-      const shop = new MapSymbolNinja.UIButton(this, 921, 675, 218, "刀ショップ", () =>
+      const shop = new MapSymbolNinja.UIButton(this, 921, 675, 218, "忍具屋", () =>
         UI.transition(this, "SwordSelectScene", { from: "ResultScene", result: MapSymbolNinja.CollectionBookModel.resultSnapshot(result) }), { fontSize: 24 });
       this.navigation = new MapSymbolNinja.BookButtonNavigation(this, [retry, select, book, shop, title]);
       UI.keepMenuTouchTargets(this, [retry, select, book, shop, title]);

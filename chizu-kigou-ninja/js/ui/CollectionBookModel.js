@@ -36,6 +36,7 @@
     const output = { rank: app.StageData.order.includes(input.rank) ? input.rank : "genin",
       stage: Number.isInteger(input.stage) && input.stage >= 1 && input.stage <= 4 ? input.stage : 1,
       progressEnabled: input.progressEnabled === true, returnedFromBook: true };
+    for (const key of ["itemUse","bestEligible","bestExcludedReason"]) if (input[key] !== undefined) output[key] = input[key];
     if (typeof input.runId === "string") output.runId = input.runId;
     if (input.koban && typeof input.koban === "object") output.koban = Object.freeze(JSON.parse(JSON.stringify(input.koban)));
     resultNumbers.forEach(key => { output[key] = Number.isFinite(input[key]) ? Math.max(0, input[key]) : 0; });

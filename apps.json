@@ -141,25 +141,25 @@
       "id": "chizu-kigou-ninja",
       "analytics": {
         "publishedOn": "2026-10-28",
-        "version": "0.5.0",
-        "updatedOn": "2026-12-15"
+        "version": "0.6.0",
+        "updatedOn": "2026-12-20"
       },
       "title": "地図記号忍者",
       "category": "社会・地図記号",
       "status": "published",
       "lead": "記号を見きわめ、斬り進め！",
-      "description": "60種類の地図記号を見分けて、正しい札をスワイプで斬ろう。下忍から上忍へ修行し、忍術帖で記号の意味やひみつを読み、忍小判で好きな属性刀を選べます。",
+      "description": "60種類の地図記号を見分けて、正しい札をスワイプで斬ろう。下忍から上忍へ修行し、忍術帖で記号の意味やひみつを読み、忍具屋で属性刀や5種類の忍具を買って装備できます。",
       "tags": [
         "地図記号60種類",
         "スワイプアクション",
-        "修行・忍術帖・刀ショップ"
+        "修行・忍術帖・忍具屋"
       ],
       "requirements": "タッチ・マウス対応・横向き推奨・Googleログイン不要",
       "url": "https://ks-factory1979.github.io/chizu-kigou-ninja/",
       "cover": "chizu-kigou-ninja/portal-cover.png",
       "coverAlt": "地図記号忍者の和風の修行道場。夜の庭園と木の舞台。",
       "logo": "chizu-kigou-ninja/portal-logo.png",
-      "note": "学習記録・小判・購入済みの刀は、この端末・ブラウザに保存されます。共有端末では記録も共有されます。氏名入力やログインはありません。",
+      "note": "学習記録・小判・購入済みの刀と忍具は、この端末・ブラウザに保存されます。共有端末では記録も共有されます。氏名入力やログインはありません。",
       "titleParts": [
         "地図記号忍者"
       ],
