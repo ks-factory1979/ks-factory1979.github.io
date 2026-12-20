@@ -108,6 +108,18 @@
       this.body=this.q(".layer1");
       this.blink=new Image();this.blink.src=path.replace(/ponkichi_$/,"parts/")+rig.parts[1].blinkFile;
       this.open=this.body.src;
+      // Keep a complete pose visible until every idle layer is available on a cold load.
+      const layers=Array.from(this.root.querySelectorAll(".rig img"));
+      const ready=()=>{
+        if(!layers.every(img=>img.complete && img.naturalWidth))return;
+        this.layersReady=true;
+        if(this.root.dataset.face==="idle"){
+          this.q(".rig").hidden=false;
+          this.q(".pose").hidden=true;
+        }
+      };
+      layers.forEach(img=>img.addEventListener("load",ready,{once:true,signal:scene.abort.signal}));
+      ready();
       this.images=["welcome","recommend","happy","surprised","troubled","goodbye","log"].map(key=>{
         const img=new Image();img.src=path+key+".png";return img;
       });
@@ -133,13 +145,15 @@
       const idle=face==="idle",quiet=reduced();
       this.root.dataset.face=face;
       this.root.classList.toggle("quiet",!!quiet);
-      this.q(".rig").hidden=!idle;
-      const img=this.q(".pose");img.hidden=idle;
+      const showLayers=idle && this.layersReady===true;
+      this.q(".rig").hidden=!showLayers;
+      const img=this.q(".pose");img.hidden=showLayers;
       if(!idle)img.src=path+face+".png";
+      else if(!showLayers)img.src=path+"welcome.png";
       this.q(".talk").textContent=line;
       if(idle && !quiet){
         const blink=()=>{
-          this.body.src=this.blink.src;
+          if(this.layersReady && this.blink.complete && this.blink.naturalWidth)this.body.src=this.blink.src;
           this.blinkTimer=setTimeout(()=>{this.body.src=this.open;this.blinkTimer=setTimeout(blink,3250);},135);
         };
         this.blinkTimer=setTimeout(blink,2100);
