@@ -8,8 +8,14 @@
   if(!opponents||!own)return;
   let before=[];
   let priorNodes=[];
+  let positions=[];
+  document.addEventListener("scroll",e=>{
+    if(!mq.matches)return;
+    const i=priorNodes.indexOf(e.target);
+    if(i!==-1)positions[i]=e.target.scrollTop;
+  },true);
   function keepLatest(){
-    if(!mq.matches){before=[];priorNodes=[];return;}
+    if(!mq.matches){before=[];priorNodes=[];positions=[];return;}
     const rivers=[...opponents.querySelectorAll(".river"),own];
     const now=rivers.map(r=>Array.from(r.children).map(x=>x.textContent).join(","));
     rivers.forEach((r,i)=>{
@@ -17,9 +23,11 @@
         r.scrollTop=r.scrollHeight;
       }else if(priorNodes[i]!==r&&priorNodes[i]){
         // Online render replaces opponent elements even when their river is unchanged.
-        r.scrollTop=priorNodes[i].scrollTop;
+        r.scrollTop=positions[i]??0;
       }
+      positions[i]=r.scrollTop;
     });
+    positions.length=rivers.length;
     before=now;priorNodes=rivers;
   }
   const watcher=new MutationObserver(keepLatest);
