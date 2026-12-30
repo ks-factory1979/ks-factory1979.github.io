@@ -1,6 +1,6 @@
 import {createReachNotice} from './reach-notice.mjs';
 import {sfx,mountSoundControls} from './sfx.mjs';
-import {Game,DOUBLE,EQUATIONS,equationText,winningForm,waitingTiles,kakeOptions,cpuKake,cpuTurn,bestDiscard,removeTiles} from './game.mjs';
+import {Game,DOUBLE,EQUATIONS,equationText,winningForm,waitingTiles,kakeOptions,cpuKake,cpuTurn,bestDiscard,removeTiles} from './game.mjs?v=093';
 const $=id=>document.getElementById(id);
 const reachNotice=createReachNotice();
 let game=null,selected=-1,help='',reaction=null,timer=null,version=0;
@@ -52,7 +52,7 @@ function render(){
  if(!game)return;
  const p=game.players[0],active=game.phase==='discard'&&game.current===0,draw=game.phase==='draw'&&game.current===0;
  const won=active?(p.drawn!==null&&winningForm(p.hand,p.opens,p.reach,'ツモ',game.dora)):null;
- const canArrange=(active||draw)&&!p.reach&&!reaction;
+ const canArrange=['draw','discard','react'].includes(game.phase)&&!p.reach&&!reaction;
  const autoReach=(active||draw)&&p.reach&&!won;
  if(!canArrange){reorderMode=false;reorderFrom=-1;}
  $('reorder').disabled=!canArrange;$('sortHand').disabled=!canArrange;
@@ -79,7 +79,7 @@ function render(){
   status[1]=draw?'自動でツモしています…':'アガリでなければ自動でツモ切り…';
   status[2]='ロンやツモでアガれるときに止まるよ。';
  }
- if(reorderMode){
+ if(reorderMode&&(active||draw)){
   status[0]='並べ替え中';
   status[1]='式を作りやすい順番にしよう';
   status[2]='移動しても捨て牌にはなりません。';
@@ -117,6 +117,7 @@ function schedule(){
 }
 function step(){
  if(!game||setup.open||ruleDialog.open||resultDialog.open)return;
+ const arranging=reorderMode,oldFrom=reorderFrom,oldHand=game.players[0].hand.slice();
  if(game.phase==='react'){
   const r=game.ronCandidates();
   if(r.length){if(r[0]===0){reaction={type:'ron'};render();return;}game.claimRon(r[0]);}
@@ -134,7 +135,10 @@ function step(){
   if(game.phase==='draw')game.draw();
   else if(game.phase==='discard'&&!(p.drawn!==null&&winningForm(p.hand,p.opens,p.reach,'ツモ',game.dora)))game.discard(p.drawn);
  }
- clearPick();render();schedule();
+ const stillWaiting=game.current!==0||game.phase==='react';
+ const unchanged=oldHand.length===game.players[0].hand.length&&oldHand.every((n,i)=>n===game.players[0].hand[i]);
+ if(arranging&&stillWaiting&&unchanged&&!reaction&&!game.players[0].reach&&['draw','discard','react'].includes(game.phase)){selected=-1;help='';reorderFrom=oldFrom;}else clearPick();
+ render();schedule();
 }
 function newGame(n,difficulty){
  stopTimer();reachNotice.reset();version++;game=new Game(n,Math.random,difficulty);clearPick();render();schedule();

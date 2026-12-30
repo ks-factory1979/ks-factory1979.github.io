@@ -157,7 +157,7 @@ export class Game{
  otherOrder(from){return Array.from({length:this.n-1},(_,i)=>(from+i+1)%this.n);}
  // Reorder only changes presentation, not tile counts or the identity of a drawn tile.
  reorderHand(i,from,to){
-  if(i<0||i>=this.n||['result','matchover','react'].includes(this.phase)||this.current!==i)return false;
+  if(i<0||i>=this.n||!['draw','discard','react'].includes(this.phase)||(i!==0&&(this.current!==i||this.phase==='react')))return false;
   const p=this.players[i];
   if(p.reach||![from,to].every(x=>Number.isInteger(x)&&x>=0&&x<p.hand.length))return false;
   if(from===to)return true;
@@ -168,7 +168,7 @@ export class Game{
   return true;
  }
  sortHand(i){
-  if(i<0||i>=this.n||['result','matchover','react'].includes(this.phase)||this.current!==i)return false;
+  if(i<0||i>=this.n||!['draw','discard','react'].includes(this.phase)||(i!==0&&(this.current!==i||this.phase==='react')))return false;
   const p=this.players[i];if(p.reach)return false;
   if(p.drawn===null){sort(p.hand);}
   else{const drawn=p.hand.splice(p.drawn,1)[0];sort(p.hand);p.hand.push(drawn);p.drawn=p.hand.length-1;}
