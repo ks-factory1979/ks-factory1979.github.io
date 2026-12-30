@@ -1,4 +1,4 @@
-import { TITLE_CONVEYOR } from './titleConfig.js';
+import { TITLE_CONVEYOR } from './titleConfig.js?v=1.2.4';
 
 // Decorative clock only: never reads or changes a gameplay clock or schedule.
 export class TitleConveyor {

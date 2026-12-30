@@ -1,5 +1,6 @@
-import { ROOM_SLOTS, slotOpen, roomSize, furniture as furnitureInfo } from './StaffRoomState.js';
-import { project, tileHalf, ISO, furnitureAnchor } from './IsoRoomGeometry.js';
+import { ROOM_SLOTS, slotOpen, roomSize, furniture as furnitureInfo } from './StaffRoomState.js?v=1.2.4';
+import { project, tileHalf, ISO, furnitureAnchor } from './IsoRoomGeometry.js?v=1.2.4';
+import { wallFixtures, wallMount, wallItemRect } from './WallPlacement.js?v=1.2.4';
 import { CONTACT_HINTS } from './FurnitureContact.js';
 import { orderFurnitureParts } from './FurnitureGeometry.js';
 import { ALL_ROOM_ART, WALL_ART, FLOOR_ART, facing, furnitureBounds, artPath, iconPath } from './StaffRoomAssets.js';
@@ -275,18 +276,17 @@ export class StaffRoomView {
     }
     // Large sunset window, copper pipe from the concept, and hanging brass
     // pendants. Individually textured and mapped into the room's two walls.
-    this.wallImage('left','window',.22,Math.min(n-.70,3.20),.94,.92);
-    this.wallImage('left','pipe',.08,n-.16,1.86,.10);
-    this.wallImage('right','pipe',.15,n-.30,1.73,.18);
-    this.wallImage('right','pendant',.43,.50,1.17,.59);
-    this.wallImage('right','pendant',n-.73,.46,1.12,.60);
+    for(const f of wallFixtures(room.level))this.wallImage(f.side,f.key,f.s,f.w,f.z,f.h);
     // Warm sun spilling onto the left end of the wooden floor.
     this.quad(.13,.20,Math.min(n-.26,2.10),Math.min(n-.35,2.80),.002,'#ffd99216');
     // Each wall decoration is a separate placing/moving item.
     for(const slot of ROOM_SLOTS.filter(s=>s.kind==='wall'&&slotOpen(s,room.level))){
       const id=room.placements[slot.id];if(!id)continue;
-      const a=WALL_ART[id];if(a){
-        if(!this.wallImage(slot.side,id,slot.col+.5-a.width/2,a.width,.47,a.height))this.wallDecor(slot.side,slot.col,id);
+      const a=wallItemRect(slot,room.level,id);if(a){
+        if(!this.wallImage(a.side,id,a.s,a.w,a.z,a.h)){
+          // Fallback remains at the same mount rather than jumping to the lower row.
+          this.wall(a.side,a.s,a.w,a.z,a.h,'#e6d2a5',C.edge);
+        }
       }
     }
     // Rugs and all floor shadows are rendered on (and clipped to) the floor
@@ -309,7 +309,7 @@ export class StaffRoomView {
         if(slot.kind!=='wall'){
           const u=slot.col,v=slot.row;
           if(picked||valid||blocked)this.quad(u+.06,v+.06,.88,.88,.006,picked?'#f4d38d80':valid?'#d0ebad42':'#d98b7760',picked?'#a56f38':valid?'#7f9a87':'#ac654a');
-        }else if(picked||valid||blocked)this.wall(slot.side,slot.col+.08,.84,.40,.79,null,picked?'#b78040':valid?'#759b82':'#ac654a');
+        }else if(picked||valid||blocked){const m=wallMount(slot,room.level);if(m)this.wall(m.side,m.s,m.w,m.z,m.h,null,picked?'#b78040':valid?'#759b82':'#ac654a');}
       }
     }
     // Painter's algorithm: far objects first. Each object has proper visible

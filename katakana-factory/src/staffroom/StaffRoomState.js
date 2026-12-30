@@ -3,7 +3,8 @@
 export const STAFFROOM_STORAGE_KEY = 'katakana-factory-staffroom-public-v1';
 import { MAX_ROOM_LEVEL, roomSize } from './RoomDimensions.js';
 import { seasonalActive, SEASONAL_CATALOG } from './SeasonalCatalog.js';
-import { conflicts, planRepair } from './RoomPlacement.js';
+import { conflicts, planRepair } from './RoomPlacement.js?v=1.2.4';
+import { canHang, wallItemRect, wallOverlap } from './WallPlacement.js?v=1.2.4';
 export { MAX_ROOM_LEVEL, roomSize };
 export const FURNITURE = Object.freeze([
   {id:'sofa', label:'ソファ', kind:'floor', price:1400, category:'lounge'},
@@ -30,6 +31,7 @@ export function furniture(id){return byId.get(id);}
 export const ROOM_SLOTS = Object.freeze([
   ...Array.from({length:6},(_,col)=>({id:'w'+col,kind:'wall',side:'left',col,row:0})),
   ...Array.from({length:6},(_,col)=>({id:'wr'+col,kind:'wall',side:'right',col,row:0})),
+  ...[3,4,5].map(col=>({id:'wu'+col,kind:'wall',side:'left',tier:'upper',col,row:0})),
   ...Array.from({length:6},(_,row)=>Array.from({length:6},(_,col)=>({id:'f'+row+'-'+col,kind:'floor',col,row}))).flat(),
   ...Array.from({length:6},(_,row)=>Array.from({length:6},(_,col)=>({id:'r'+row+'-'+col,kind:'rug',col,row}))).flat()
 ].map(Object.freeze));
@@ -86,6 +88,12 @@ const ok=(room,message)=>({ok:true,room,message});
 const fail=(room,message)=>({ok:false,room,message});
 const overlapMessage='ほかの かぐと ぶつかるよ。べつの ばしょを えらんでね。';
 const openSlots=room=>ROOM_SLOTS.filter(s=>slotOpen(s,room.level));
+const wallBlockedMessage='まどや ランプ、ほかの かぐに かさならない ばしょを えらんでね。';
+function legalWall(room,slot,id){
+ if(!canHang(slot,room.level,id))return false;
+ const rect=wallItemRect(slot,room.level,id);
+ return !Object.entries(room.placements).some(([other,otherId])=>other!==slot.id&&wallOverlap(rect,wallItemRect(slotInfo(other),room.level,otherId)));
+}
 export function roomConflicts(room){return conflicts(room,openSlots(room));}
 function changedConflicts(room,ids){return conflicts(room,openSlots(room),new Set(ids)).length>0;}
 export function repairRoom(room){
@@ -102,6 +110,7 @@ export function addFurniture(room,itemId,slotId){
   if(room.placements[slotId])return fail(room,'ここには かぐが あるよ。べつの マスを えらんでね。');
   const next={...room,placements:{...room.placements,[slotId]:itemId},rotations:item.kind!=='wall'?{...room.rotations,[slotId]:0}:{...room.rotations}};
   if(item.kind==='floor'&&changedConflicts(next,[slotId]))return fail(room,overlapMessage);
+  if(item.kind==='wall'&&!legalWall(next,slot,itemId))return fail(room,wallBlockedMessage);
   return ok(next,item.label+'を おいたよ！');
 }
 export function moveFurniture(room,fromId,toId){
@@ -119,6 +128,7 @@ export function moveFurniture(room,fromId,toId){
   }
   const next={...room,placements,rotations};
   if(item.kind==='floor'&&changedConflicts(next,[fromId,toId]))return fail(room,overlapMessage);
+  if(item.kind==='wall'&&(!legalWall(next,to,item.id)||(other&&!legalWall(next,from,other))))return fail(room,wallBlockedMessage);
   return ok(next,other?'かぐを いれかえたよ！':item.label+'を うごかしたよ！');
 }
 export function removeFurniture(room,slotId){

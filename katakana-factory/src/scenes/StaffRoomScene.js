@@ -1,9 +1,9 @@
 import { $ } from '../UI.js';
 import { transitionOnce } from '../game/Transitions.js';
 import { staffRoomEnabled } from '../game/BuildMode.js';
-import { FURNITURE, ROOM_SLOTS, slotOpen, furniture, addFurniture, purchaseAndPlace, buyExpansion, ownedAvailable, forSale, EXPANSION_PRICE, moveFurniture, removeFurniture, rotateFurniture, rotationAt, expandRoom, exampleRoom, roomConflicts, repairRoom, MAX_ROOM_LEVEL, STAFFROOM_STORAGE_KEY } from '../staffroom/StaffRoomState.js';
-import { StaffRoomView, isoFurnitureIcon } from '../staffroom/StaffRoomView.js';
-import { slotBox, nearestSlot } from '../staffroom/IsoRoomGeometry.js';
+import { FURNITURE, ROOM_SLOTS, slotOpen, furniture, addFurniture, purchaseAndPlace, buyExpansion, ownedAvailable, forSale, EXPANSION_PRICE, moveFurniture, removeFurniture, rotateFurniture, rotationAt, expandRoom, exampleRoom, roomConflicts, repairRoom, MAX_ROOM_LEVEL, STAFFROOM_STORAGE_KEY } from '../staffroom/StaffRoomState.js?v=1.2.4';
+import { StaffRoomView, isoFurnitureIcon } from '../staffroom/StaffRoomView.js?v=1.2.4';
+import { slotBox, nearestSlot } from '../staffroom/IsoRoomGeometry.js?v=1.2.4';
 
 const yen=n=>n.toLocaleString('ja-JP')+' 円';
 export class StaffRoomScene extends Phaser.Scene {
@@ -187,11 +187,11 @@ export class StaffRoomScene extends Phaser.Scene {
       const b=slotBox(slot,state.level,placed?.id??false,Boolean(selection),rotationAt(state,slot.id));
       button.style.left=((b.x-b.w/2)/1280*100)+'%';button.style.top=((b.y-b.h/2)/720*100)+'%';
       button.style.width=(b.w/1280*100)+'%';button.style.height=(b.h/720*100)+'%';
-      button.dataset.shape=b.shape;button.style.zIndex=String(slot.kind==='wall'?1:(!selection&&b.shape==='object'?50+Math.round((b.depth??slot.col+slot.row)*10):(!selection&&b.shape==='rug'?25:5+slot.col+slot.row)));
+      button.dataset.shape=b.shape;button.style.clipPath=b.clip??'';button.style.zIndex=String(slot.kind==='wall'?1:(!selection&&b.shape==='object'?50+Math.round((b.depth??slot.col+slot.row)*10):(!selection&&b.shape==='rug'?25:5+slot.col+slot.row)));
       button.hidden=!open||!layerVisible;button.disabled=!open||!layerVisible||this.exampleMode||this.shopOpen;
       button.classList.toggle('locked',!open);button.classList.toggle('target',Boolean(canTarget&&!picked));button.classList.toggle('blocked',Boolean(candidate&&!canTarget));button.classList.toggle('picked',Boolean(picked));
       button.setAttribute('aria-pressed',String(Boolean(picked)));
-      button.setAttribute('aria-label',(slot.kind==='wall'?(slot.side==='left'?'ひだりの かべ':'みぎの かべ'):slot.kind==='rug'?'ラグの ゆか':'ゆか')+' '+(slot.col+1)+(slot.kind!=='wall'?'、'+(slot.row+1)+' だん':'')+'：'+(!open?'拡張でオープン':placed?placed.label:'あき')+(placed&&placed.kind!=='wall'?'、むき '+(rotationAt(state,slot.id)*90)+'度':'')+(canTarget?'、おける':candidate?'、ぶつかるので おけない':''));
+      button.setAttribute('aria-label',(slot.kind==='wall'?(slot.tier==='upper'?'まどの よこの かべ':slot.side==='left'?'ひだりの かべ':'みぎの かべ'):slot.kind==='rug'?'ラグの ゆか':'ゆか')+' '+(slot.col+1)+(slot.kind!=='wall'?'、'+(slot.row+1)+' だん':'')+'：'+(!open?'拡張でオープン':placed?placed.label:'あき')+(placed&&placed.kind!=='wall'?'、むき '+(rotationAt(state,slot.id)*90)+'度':'')+(canTarget?'、おける':candidate?'、ぶつかるので おけない':''));
     }
     this.view.render(state,selection,{validTargets,blockedTargets,rugMode:this.rugMode});
   }

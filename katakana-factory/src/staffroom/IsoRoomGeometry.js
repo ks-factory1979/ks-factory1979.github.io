@@ -1,6 +1,7 @@
 import { furnitureBounds, facing } from './StaffRoomAssets.js';
 import { CONTACT_HINTS, CONTACT_ASPECTS } from './FurnitureContact.js';
 import { roomSize } from './RoomDimensions.js';
+import { wallMount, wallItemRect } from './WallPlacement.js?v=1.2.4';
 // The original 1280×720 design coordinates. Texture art is rasterized at 2×
 // or 4× pixel resolution; projected cell centers match browser hit areas.
 export const ISO = Object.freeze({ x: 640, rearY: 310, tileX: 76, tileY: 24, z: 109, slope: .32 });
@@ -41,8 +42,16 @@ export function furnitureAnchor(level,col,row,id,turn=0){
 }
 export function slotBox(slot,level,occupied=false,editing=false,turn=0){
   if(slot.kind==='wall'){
-    const p=slot.side==='left'?project(level,0,slot.col+.5,.77):project(level,slot.col+.5,0,.77);
-    return {x:p[0],y:p[1],w:tileHalf(level)-1,h:82,shape:slot.side==='left'?'left-wall':'right-wall'};
+    // Use the actual guide/art polygon and its projected bounding box.
+    // Narrow upper slots remain easy to select without intercepting the window.
+    const m=wallMount(slot,level);
+    if(!m)return {x:0,y:0,w:1,h:1,shape:'left-wall'};
+    const r=(!editing&&typeof occupied==='string'&&wallItemRect(slot,level,occupied))||m;
+    const p=(s,z)=>slot.side==='left'?project(level,0,s,z):project(level,s,0,z);
+    const points=[p(r.s,r.z),p(r.s+r.w,r.z),p(r.s+r.w,r.z+r.h),p(r.s,r.z+r.h)];
+    const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0,h=Math.max(...ys)-y0;
+    const clip='polygon('+points.map(([x,y])=>((x-x0)/w*100).toFixed(3)+'% '+((y-y0)/h*100).toFixed(3)+'%').join(',')+')';
+    return {x:x0+w/2,y:y0+h/2,w,h,clip,shape:slot.side==='left'?'left-wall':'right-wall'};
   }
   const p=project(level,slot.col+.5,slot.row+.5);
   // In viewing mode, occupied furniture is clickable on its body as well
