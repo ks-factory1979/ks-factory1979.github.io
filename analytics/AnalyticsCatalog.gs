@@ -44,7 +44,7 @@ const KS_FACTORY_ANALYTICS_CATALOG = [
     "id": "kakejan",
     "title": "かけジャン！",
     "publishedOn": "2026-12-30",
-    "version": "0.9.0",
+    "version": "0.9.1",
     "updatedOn": "2026-12-30",
     "remote": false
   }
