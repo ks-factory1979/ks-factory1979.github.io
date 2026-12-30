@@ -47,5 +47,13 @@ const KS_FACTORY_ANALYTICS_CATALOG = [
     "version": "0.9.3",
     "updatedOn": "2026-12-30",
     "remote": false
+  },
+  {
+    "id": "katakana-factory",
+    "title": "カタカナ工場",
+    "publishedOn": "2026-12-31",
+    "version": "1.2.2",
+    "updatedOn": "2026-12-31",
+    "remote": false
   }
 ];

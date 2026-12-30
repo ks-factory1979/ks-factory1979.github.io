@@ -1,0 +1,1322 @@
+{
+  "kf001": {
+    "canvasSize": 162.67,
+    "bounds": [
+      121,
+      64,
+      391,
+      448
+    ]
+  },
+  "kf002": {
+    "canvasSize": 162.67,
+    "bounds": [
+      64,
+      69,
+      448,
+      443
+    ]
+  },
+  "kf003": {
+    "canvasSize": 162.67,
+    "bounds": [
+      68,
+      64,
+      444,
+      448
+    ]
+  },
+  "kf004": {
+    "canvasSize": 162.67,
+    "bounds": [
+      64,
+      110,
+      448,
+      401
+    ]
+  },
+  "kf005": {
+    "canvasSize": 162.67,
+    "bounds": [
+      64,
+      93,
+      448,
+      419
+    ]
+  },
+  "kf006": {
+    "canvasSize": 162.67,
+    "bounds": [
+      77,
+      64,
+      435,
+      448
+    ]
+  },
+  "kf007": {
+    "canvasSize": 162.67,
+    "bounds": [
+      64,
+      109,
+      448,
+      402
+    ]
+  },
+  "kf008": {
+    "canvasSize": 162.67,
+    "bounds": [
+      64,
+      150,
+      448,
+      361
+    ]
+  },
+  "kf009": {
+    "canvasSize": 162.67,
+    "bounds": [
+      64,
+      145,
+      448,
+      367
+    ]
+  },
+  "kf010": {
+    "canvasSize": 162.67,
+    "bounds": [
+      110,
+      64,
+      401,
+      448
+    ]
+  },
+  "kf011": {
+    "canvasSize": 162.67,
+    "bounds": [
+      64,
+      70,
+      448,
+      441
+    ]
+  },
+  "kf012": {
+    "canvasSize": 162.67,
+    "bounds": [
+      64,
+      65,
+      448,
+      446
+    ]
+  },
+  "kf013": {
+    "canvasSize": 162.67,
+    "bounds": [
+      67,
+      64,
+      445,
+      448
+    ]
+  },
+  "kf014": {
+    "canvasSize": 162.67,
+    "bounds": [
+      66,
+      64,
+      445,
+      448
+    ]
+  },
+  "kf015": {
+    "canvasSize": 162.67,
+    "bounds": [
+      64,
+      77,
+      448,
+      434
+    ]
+  },
+  "kf016": {
+    "canvasSize": 162.67,
+    "bounds": [
+      118,
+      64,
+      394,
+      448
+    ]
+  },
+  "kf017": {
+    "canvasSize": 162.67,
+    "bounds": [
+      93,
+      64,
+      419,
+      448
+    ]
+  },
+  "kf018": {
+    "canvasSize": 162.67,
+    "bounds": [
+      64,
+      73,
+      448,
+      438
+    ]
+  },
+  "kf019": {
+    "canvasSize": 162.67,
+    "bounds": [
+      64,
+      137,
+      448,
+      375
+    ]
+  },
+  "kf021": {
+    "canvasSize": 162.67,
+    "bounds": [
+      72,
+      64,
+      440,
+      448
+    ]
+  },
+  "kf022": {
+    "canvasSize": 162.67,
+    "bounds": [
+      87,
+      64,
+      425,
+      448
+    ]
+  },
+  "kf023": {
+    "canvasSize": 162.67,
+    "bounds": [
+      66,
+      64,
+      445,
+      448
+    ]
+  },
+  "kf024": {
+    "canvasSize": 162.67,
+    "bounds": [
+      64,
+      89,
+      448,
+      422
+    ]
+  },
+  "kf025": {
+    "canvasSize": 162.67,
+    "bounds": [
+      64,
+      80,
+      448,
+      431
+    ]
+  },
+  "kf026": {
+    "canvasSize": 162.67,
+    "bounds": [
+      81,
+      64,
+      430,
+      448
+    ]
+  },
+  "kf027": {
+    "canvasSize": 162.67,
+    "bounds": [
+      64,
+      93,
+      448,
+      418
+    ]
+  },
+  "kf028": {
+    "canvasSize": 162.67,
+    "bounds": [
+      64,
+      150,
+      448,
+      362
+    ]
+  },
+  "kf029": {
+    "canvasSize": 162.67,
+    "bounds": [
+      64,
+      115,
+      448,
+      396
+    ]
+  },
+  "kf030": {
+    "canvasSize": 162.67,
+    "bounds": [
+      116,
+      64,
+      396,
+      448
+    ]
+  },
+  "kf031": {
+    "canvasSize": 162.67,
+    "bounds": [
+      64,
+      100,
+      448,
+      411
+    ]
+  },
+  "kf020": {
+    "canvasSize": 162.666667,
+    "bounds": [
+      64.0,
+      137.0,
+      448.0,
+      374.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      64,
+      137,
+      448,
+      374
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf032": {
+    "canvasSize": 155.383085,
+    "bounds": [
+      72.0,
+      67.0,
+      458.0,
+      469.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      72,
+      67,
+      458,
+      469
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf033": {
+    "canvasSize": 201.496774,
+    "bounds": [
+      103.0,
+      117.0,
+      413.0,
+      408.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      103,
+      117,
+      413,
+      408
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf034": {
+    "canvasSize": 166.570667,
+    "bounds": [
+      71.0,
+      144.0,
+      446.0,
+      387.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      71,
+      144,
+      446,
+      387
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf035": {
+    "canvasSize": 175.460674,
+    "bounds": [
+      89.0,
+      107.0,
+      445.0,
+      417.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      89,
+      107,
+      445,
+      417
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf036": {
+    "canvasSize": 198.298413,
+    "bounds": [
+      151.0,
+      98.0,
+      404.0,
+      413.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      151,
+      98,
+      404,
+      413
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf037": {
+    "canvasSize": 166.570667,
+    "bounds": [
+      70.0,
+      117.0,
+      445.0,
+      396.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      70,
+      117,
+      445,
+      396
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf038": {
+    "canvasSize": 205.473684,
+    "bounds": [
+      104.0,
+      112.0,
+      408.0,
+      408.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      104,
+      112,
+      408,
+      408
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf039": {
+    "canvasSize": 152.35122,
+    "bounds": [
+      59.0,
+      57.0,
+      464.0,
+      467.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      59,
+      57,
+      464,
+      467
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf040": {
+    "canvasSize": 196.427673,
+    "bounds": [
+      112.0,
+      103.0,
+      416.0,
+      421.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      112,
+      103,
+      416,
+      421
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf041": {
+    "canvasSize": 141.002257,
+    "bounds": [
+      128.0,
+      36.0,
+      404.0,
+      479.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      128,
+      36,
+      404,
+      479
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf042": {
+    "canvasSize": 156.551378,
+    "bounds": [
+      60.0,
+      109.0,
+      459.0,
+      443.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      60,
+      109,
+      459,
+      443
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf043": {
+    "canvasSize": 175.95493,
+    "bounds": [
+      78.0,
+      103.0,
+      433.0,
+      442.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      78,
+      103,
+      433,
+      442
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf044": {
+    "canvasSize": 164.812665,
+    "bounds": [
+      131.0,
+      74.0,
+      396.0,
+      453.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      131,
+      74,
+      396,
+      453
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf045": {
+    "canvasSize": 168.366577,
+    "bounds": [
+      93.0,
+      74.0,
+      432.0,
+      445.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      93,
+      74,
+      432,
+      445
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf046": {
+    "canvasSize": 209.610738,
+    "bounds": [
+      112.0,
+      116.0,
+      410.0,
+      411.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      112,
+      116,
+      410,
+      411
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf047": {
+    "canvasSize": 182.643275,
+    "bounds": [
+      85.0,
+      152.0,
+      427.0,
+      383.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      85,
+      152,
+      427,
+      383
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf048": {
+    "canvasSize": 157.34005,
+    "bounds": [
+      68.0,
+      105.0,
+      465.0,
+      428.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      68,
+      105,
+      465,
+      428
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf049": {
+    "canvasSize": 149.435407,
+    "bounds": [
+      47.0,
+      98.0,
+      465.0,
+      416.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      47,
+      98,
+      465,
+      416
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf050": {
+    "canvasSize": 146.974118,
+    "bounds": [
+      46.0,
+      159.0,
+      471.0,
+      380.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      46,
+      159,
+      471,
+      380
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf051": {
+    "canvasSize": 152.35122,
+    "bounds": [
+      54.0,
+      169.0,
+      464.0,
+      385.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      54,
+      169,
+      464,
+      385
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf052": {
+    "canvasSize": 201.496774,
+    "bounds": [
+      134.0,
+      111.0,
+      421.0,
+      421.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      134,
+      111,
+      421,
+      421
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf053": {
+    "canvasSize": 190.439024,
+    "bounds": [
+      105.0,
+      109.0,
+      433.0,
+      428.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      105,
+      109,
+      433,
+      428
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf054": {
+    "canvasSize": 184.804734,
+    "bounds": [
+      89.0,
+      117.0,
+      427.0,
+      445.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      89,
+      117,
+      427,
+      445
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf055": {
+    "canvasSize": 183.178886,
+    "bounds": [
+      91.0,
+      105.0,
+      432.0,
+      439.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      91,
+      105,
+      432,
+      439
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf056": {
+    "canvasSize": 192.790123,
+    "bounds": [
+      93.0,
+      142.0,
+      417.0,
+      384.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      93,
+      142,
+      417,
+      384
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf057": {
+    "canvasSize": 192.196923,
+    "bounds": [
+      119.0,
+      100.0,
+      393.0,
+      425.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      119,
+      100,
+      393,
+      425
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf058": {
+    "canvasSize": 194.5919,
+    "bounds": [
+      114.0,
+      100.0,
+      421.0,
+      421.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      114,
+      100,
+      421,
+      421
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf059": {
+    "canvasSize": 187.57958,
+    "bounds": [
+      118.0,
+      96.0,
+      404.0,
+      429.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      118,
+      96,
+      404,
+      429
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf060": {
+    "canvasSize": 178.979943,
+    "bounds": [
+      81.0,
+      109.0,
+      430.0,
+      444.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      81,
+      109,
+      430,
+      444
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf061": {
+    "canvasSize": 195.811912,
+    "bounds": [
+      102.0,
+      109.0,
+      421.0,
+      407.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      102,
+      109,
+      421,
+      407
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf062": {
+    "canvasSize": 164.378947,
+    "bounds": [
+      132.0,
+      72.0,
+      384.0,
+      452.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      132,
+      72,
+      384,
+      452
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf063": {
+    "canvasSize": 163.518325,
+    "bounds": [
+      65.0,
+      101.0,
+      447.0,
+      422.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      65,
+      101,
+      447,
+      422
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf064": {
+    "canvasSize": 173.511111,
+    "bounds": [
+      76.0,
+      113.0,
+      436.0,
+      413.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      76,
+      113,
+      436,
+      413
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf065": {
+    "canvasSize": 181.581395,
+    "bounds": [
+      84.0,
+      133.0,
+      428.0,
+      389.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      84,
+      133,
+      428,
+      389
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf066": {
+    "canvasSize": 188.144578,
+    "bounds": [
+      93.0,
+      109.0,
+      425.0,
+      419.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      93,
+      109,
+      425,
+      419
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf067": {
+    "canvasSize": 164.812665,
+    "bounds": [
+      69.0,
+      156.0,
+      448.0,
+      404.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      69,
+      156,
+      448,
+      404
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf068": {
+    "canvasSize": 205.473684,
+    "bounds": [
+      111.0,
+      114.0,
+      415.0,
+      412.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      111,
+      114,
+      415,
+      412
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf069": {
+    "canvasSize": 212.462585,
+    "bounds": [
+      109.0,
+      123.0,
+      403.0,
+      404.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      109,
+      123,
+      403,
+      404
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf070": {
+    "canvasSize": 170.201635,
+    "bounds": [
+      83.0,
+      116.0,
+      450.0,
+      393.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      83,
+      116,
+      450,
+      393
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf071": {
+    "canvasSize": 198.298413,
+    "bounds": [
+      124.0,
+      144.0,
+      439.0,
+      393.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      124,
+      144,
+      439,
+      393
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf072": {
+    "canvasSize": 195.2,
+    "bounds": [
+      111.0,
+      107.0,
+      427.0,
+      427.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      111,
+      107,
+      427,
+      427
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf073": {
+    "canvasSize": 178.468571,
+    "bounds": [
+      151.0,
+      93.0,
+      417.0,
+      443.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      151,
+      93,
+      417,
+      443
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf074": {
+    "canvasSize": 152.35122,
+    "bounds": [
+      51.0,
+      134.0,
+      461.0,
+      392.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      51,
+      134,
+      461,
+      392
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf075": {
+    "canvasSize": 158.538071,
+    "bounds": [
+      59.0,
+      138.0,
+      453.0,
+      405.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      59,
+      138,
+      453,
+      405
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf076": {
+    "canvasSize": 187.57958,
+    "bounds": [
+      126.0,
+      90.0,
+      389.0,
+      423.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      126,
+      90,
+      389,
+      423
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf077": {
+    "canvasSize": 168.366577,
+    "bounds": [
+      86.0,
+      77.0,
+      457.0,
+      448.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      86,
+      77,
+      457,
+      448
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf078": {
+    "canvasSize": 163.091384,
+    "bounds": [
+      99.0,
+      72.0,
+      413.0,
+      455.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      99,
+      72,
+      413,
+      455
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf079": {
+    "canvasSize": 169.279133,
+    "bounds": [
+      150.0,
+      80.0,
+      391.0,
+      449.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      150,
+      80,
+      391,
+      449
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  },
+  "kf080": {
+    "canvasSize": 163.518325,
+    "bounds": [
+      98.0,
+      70.0,
+      419.0,
+      452.0
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "sourceBounds": [
+      98,
+      70,
+      419,
+      452
+    ],
+    "boundsCoordinateSize": 512,
+    "visibleAlphaThreshold": 16
+  }
+}

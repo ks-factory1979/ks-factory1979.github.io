@@ -1,0 +1,21 @@
+
+/* v0.5: settings stay outside the play layout. */
+#sound-settings{width:min(360px,90vw);max-height:90dvh;overflow:auto;border:3px solid #253f39;border-radius:18px;background:#fffbef;color:#253f39;padding:24px;box-sizing:border-box;font:inherit}
+#sound-settings::backdrop{background:#18372acc}
+#sound-settings h2{margin:0 0 16px;font-size:24px}
+#sound-settings label{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-weight:bold;gap:12px}
+#sound-settings input[type=range]{width:100%;height:44px;accent-color:#327c68;margin:0}
+#sound-settings input[type=checkbox]{width:28px;height:28px;accent-color:#327c68}
+#sound-settings p{font-size:12px;line-height:1.6}
+#sound-settings button{width:100%;min-height:44px}
+.sound-settings-link{position:absolute;right:3.7%;bottom:8%;min-height:44px;font-size:max(12px,1.25cqw);padding:.5cqw 1cqw;background:#fffbef;border:1px solid #253f3960;border-radius:6px}
+#audio-inspector{margin:12px 0;border-top:1px solid #8b9e94;padding:8px;font-size:12px}
+#audio-inspector pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto}
+@media(max-height:500px){
+  #sound-settings{padding:12px}
+  #sound-settings h2{font-size:22px;line-height:1.2;margin:0 0 4px}
+  #sound-settings label{font-size:14px}
+  #sound-settings label:not(.sound-switch){min-height:28px}
+  #sound-settings p{font-size:11px;line-height:1.3;margin:4px 0 8px}
+  #sound-settings button{font-size:16px;padding:8px 16px}
+}

@@ -1,0 +1,21 @@
+/* This file has no visual effect without the explicit development class. */
+#workspace{display:contents}
+body.development #workspace{display:flex;align-items:center;justify-content:center;gap:16px;padding:16px;width:100vw;height:100vh}
+body.development #stage{flex:0 0 auto;width:min(calc(100vw - 384px),calc((100vh - 32px)*16/9));height:auto;aspect-ratio:16/9}
+#dev-panel{flex:0 0 336px;width:336px;height:calc(100vh - 32px);overflow:auto;padding:0 0 48px;background:#fffbef;border:1px solid #81928a;border-radius:8px;font:13px/1.6 "Yu Gothic",Meiryo,sans-serif;user-select:text;touch-action:pan-y;color:#253f39;overscroll-behavior:contain}
+#dev-panel header{padding:14px;background:#253f39;color:#fffbef}#dev-panel header strong{display:block;font-size:16px}#dev-panel header small{color:#e8cf8f}
+#dev-panel section{padding:12px;border-bottom:1px solid #d5d5c1}#dev-panel h2{font-size:15px;margin:0 0 8px}#dev-panel h3{font-size:14px;margin:20px 0 5px}#dev-panel p{margin:6px 0;font-size:12px}#dev-panel small{font-size:11px}
+#dev-panel button,#dev-toggle{font:700 12px/1.4 "Yu Gothic",Meiryo,sans-serif;min-height:36px;background:#f4efdf;border:1px solid #81928a;border-radius:4px;padding:6px 9px;color:#253f39;touch-action:manipulation}
+#dev-panel button:hover{background:#e3e6cf}#dev-panel button:disabled{opacity:.45;cursor:not-allowed}#dev-panel .dev-primary{background:#f1bd55;border-color:#253f39}
+.dev-tabs{display:flex;gap:6px;padding:10px 12px;background:#e3e6cf}.dev-tabs button{flex:1}.dev-tabs button[aria-pressed=true]{background:#327c68!important;color:#fffbef!important}
+.dev-field{display:grid;grid-template-columns:1fr 94px;gap:4px 10px;margin-bottom:12px;align-items:center}.dev-field label{font-weight:700;font-size:12px}.dev-field input[type=range]{grid-column:1/-1;width:100%;accent-color:#327c68;margin:0;height:20px}
+#dev-panel input[type=number],#dev-panel input[type=text],#dev-panel select,#dev-panel textarea{font:13px/1.5 monospace;color:#253f39;background:white;border:1px solid #81928a;border-radius:4px;padding:5px;min-width:0;min-height:34px;width:100%;user-select:text}
+.dev-seed-label{font-size:12px;font-weight:700}.dev-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.dev-error,.dev-regenerated{color:#9a452a;font-weight:700}
+.dev-clock{padding:12px}.dev-clock summary{font-weight:700;cursor:pointer}.dev-clock pre{font:11px/1.6 monospace;white-space:pre-wrap;background:#e3e6cf;padding:8px;border-radius:4px}.dev-clock button{font-size:11px!important}
+.dev-metrics{margin:8px 0}.dev-metrics>div{display:flex;justify-content:space-between;gap:6px;border-bottom:1px dotted #c2c9b6;padding:4px 0}.dev-metrics dt{font-size:12px}.dev-metrics dd{font-weight:700;font-variant-numeric:tabular-nums;margin:0;text-align:right}
+#dev-panel table{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums}#dev-panel th,#dev-panel td{padding:5px 3px;border-bottom:1px solid #d5d5c1;text-align:right}#dev-panel th:first-child{text-align:left}#dev-panel thead{background:#e3e6cf}
+.dev-timing-bar{display:flex;gap:2px;height:26px;overflow:hidden;background:#e3e6cf}.dev-timing-bar span{background:#327c68;color:#fff;text-align:center;font-size:10px;line-height:26px;white-space:nowrap}.dev-timing-bar span:nth-child(2){background:#81928a}.dev-timing-bar span:nth-child(3){background:#c66e4b}
+#dev-toggle{position:fixed;left:8px;bottom:8px;z-index:30;background:#f1bd55;box-shadow:0 2px 8px #0002}
+body.dev-collapsed #dev-panel{display:none}body.dev-collapsed #workspace{padding:0;gap:0}body.dev-collapsed #stage{width:min(100vw,177.777778vh);height:min(100vh,56.25vw);aspect-ratio:auto}
+#dev-record-note{font-size:1cqw;color:#9a452a}#dev-analysis-open{margin:0 auto}
+@media(max-width:1100px){body.development #workspace{flex-direction:column;gap:8px;padding:8px}body.development #stage{width:min(calc(100vw - 16px),calc((100vh - 240px)*16/9));height:auto}#dev-panel{flex:0 0 208px;width:calc(100vw - 16px);height:208px}body.dev-collapsed #stage{width:min(100vw,177.777778vh);height:min(100vh,56.25vw)}}

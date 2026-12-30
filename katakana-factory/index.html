@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#253f39">
+  <meta name="description" content="ことばを読んで、ぴったり納品。正式240語で遊ぶ、60秒のカタカナ学習ゲーム。">
+  <title>カタカナ工場 — ことばを読んで、ぴったり納品。</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23253f39'/%3E%3Cpath d='M12 48V28l14-8v8l14-8v28zm33 0V12h8v36' fill='%23f1bd55'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./factory.css">
+  <link rel="stylesheet" href="./dev.css">
+  <link rel="stylesheet" href="./sound.css">
+  <link rel="stylesheet" href="./onboarding.css">
+  <link rel="stylesheet" href="./rank.css">
+  <link rel="stylesheet" href="./usability.css">
+  <link rel="stylesheet" href="./title.css">
+  <link rel="stylesheet" href="./advanced.css">
+  <link rel="stylesheet" href="./staffroom.css">
+  <script src="./assets/vendor/phaser.min.js"></script>
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <div id="workspace">
+  <main id="stage" aria-label="カタカナ工場">
+    <div id="game" role="img" aria-label="左から右へ商品が流れる、2本のベルトコンベア"></div>
+    <section id="loading" class="cover loading"><div class="mini-factory">▥</div><p id="loading-message">工場の じゅんび中…</p><progress id="load-progress" max="1" value="0"></progress></section>
+    <section id="title-screen" class="cover" hidden aria-label="タイトル">
+      <div class="title-scenery" aria-hidden="true"><div class="fallback-factory"></div><img class="title-background" data-title-asset="background" alt="" draggable="false"></div>
+      <header class="title-header">
+        <h1 id="title-heading" class="title-logo" aria-label="カタカナ工場"><span class="title-logo-text">カタカナ工場</span><img data-title-asset="logo" alt="" draggable="false"></h1>
+        <p class="title-subcopy">よんで みつけて のうひん！</p>
+      </header>
+      <nav class="title-main-actions" aria-label="あそぶ">
+        <div class="title-play-choices">
+          <button id="start" class="title-main-button"><span class="title-button-art" aria-hidden="true"><img data-title-asset="start" alt="" draggable="false"></span><span class="title-button-label">はじめる</span></button>
+          <button id="start-advanced" type="button" disabled><span class="leader-emblem" aria-hidden="true"></span><strong id="advanced-title-label">バイトリーダーモード</strong><small id="advanced-title-detail">Aランク（260pt）で解放</small></button>
+        </div>
+        <div class="title-secondary-choices">
+          <button id="skip" class="title-main-button title-practice-button"><span class="title-button-art" aria-hidden="true"><img data-title-asset="practice" alt="" draggable="false"></span><span class="title-button-label">れんしゅう</span></button>
+          <button id="staffroom-open" type="button" hidden><strong>スタッフルーム</strong><small>おへやを かざろう！</small></button>
+        </div>
+      </nav>
+      <p class="title-best" id="title-best">この たんまつの ベスト 0円</p>
+      <button id="title-sound-settings" class="text-button sound-settings-link">♪ BGM・音のせってい</button>
+      <button id="seasonal-news-open" type="button" hidden>🎁 今月の限定家具</button>
+      <div class="title-conveyor" aria-hidden="true"><div class="title-products"></div><div class="title-belt"></div></div>
+      <span id="trial-preview-banner" hidden>オーナー限定・試遊版</span>
+      <span class="title-version" data-title-version></span>
+    </section>
+    <section id="tutorial-intro" class="veil" hidden aria-label="はじめての案内">
+      <div class="intro-card"><p class="eyebrow">WELCOME TO THE FACTORY</p><h2>はじめての<br>おしごと？</h2><p>まずは ひとつ、やってみよう。</p><button id="intro-practice" class="button primary">れんしゅうする <span>→</span></button><button id="intro-play" class="button secondary">すぐに あそぶ <span>→</span></button><button id="intro-title" class="text-button">タイトルへ</button></div>
+    </section>
+    <section id="play-ui" hidden aria-label="ゲーム画面">
+      <header class="topbar"><span class="brand"><span aria-hidden="true">▥</span> カタカナ工場</span><span id="mode-label" class="mode-label">60秒のおしごと</span><div class="tools"><button id="sound" class="tool-button" aria-label="音を消す" aria-pressed="false">♪ 音あり</button><button id="pause" class="tool-button" aria-label="一時停止">Ⅱ とめる</button></div></header>
+      <div class="hud time-box"><span class="hud-label">のこり</span><div><strong id="time-value">60</strong><span class="unit">秒</span></div><div class="time-track"><div id="time-fill"></div></div></div>
+      <div class="order-box"><div id="order-label" class="order-label"><span class="status-dot"></span> ちゅうもん</div><strong id="order-word">バナナ</strong><div id="lane-orders" hidden aria-label="上下べつべつのちゅうもん"><div class="lane-order upper-order"><span class="request-lane">↑ うえ <kbd>A</kbd></span><strong id="order-upper">バナナ</strong></div><div class="lane-order lower-order"><span class="request-lane">↓ した <kbd>L</kbd></span><strong id="order-lower">ロボット</strong></div></div><div class="order-track"><div id="order-fill"></div></div></div>
+      <div class="hud pay-box"><span class="hud-label">ただいまの バイト代</span><div><strong id="money-value">0</strong><span class="unit">円</span></div><span id="combo-value" class="combo">0 コンボ <small>×1.0</small></span></div>
+      <div id="fever-banner" hidden>FEVER! <span>バイト代 ×1.5</span><small id="fever-time"></small></div>
+      <button id="scan-upper" class="scan-button upper" aria-label="上レーンをスキャン Aキー"><span class="scan-button-label"><kbd>A</kbd> タップ！</span></button>
+      <button id="scan-lower" class="scan-button lower" aria-label="下レーンをスキャン Lキー"><span class="scan-button-label"><kbd>L</kbd> タップ！</span></button>
+      <div id="tutorial-hint" hidden role="status"><span class="hint-step" id="tutorial-step">1 / 3</span><strong id="tutorial-message">おだいを よもう！</strong></div>
+      <nav id="practice-actions" aria-label="練習の操作"><button id="tutorial-title" class="text-button">タイトルへ</button><button id="tutorial-skip" class="text-button">すぐに あそぶ →</button></nav>
+      <footer class="play-footer"><span id="play-message">ちがう えは、そのまま ながして OK！</span><span class="keyboard-note">上 <kbd>A</kbd>　下 <kbd>L</kbd>　 /　ゲートを タップ</span></footer>
+    </section>
+    <div id="countdown" class="countdown" hidden aria-live="assertive"><strong id="countdown-value">3</strong><p>ことばを よんで、じゅんび！</p></div>
+    <section id="pause-screen" class="veil" hidden aria-label="一時停止"><div class="small-card"><p class="eyebrow">TAKE A BREAK</p><h2>ひとやすみ</h2><p>じゅんびが できたら、つづけよう。</p><button id="resume" class="button primary">つづける →</button><button id="pause-sound-settings" class="text-button">♪ 音のせってい</button><button id="quit" class="text-button">タイトルへ もどる</button></div></section>
+    <section id="tutorial-done" class="veil" hidden aria-label="練習完了"><div class="intro-card success-card"><div class="success-seal" aria-hidden="true">✓</div><h2>せいこう！</h2><p>おしごと ばっちり！</p><button id="tutorial-next" class="button primary">ほんばんへ <span>→</span></button><button id="tutorial-repeat" class="button secondary">もういちど れんしゅう</button></div></section>
+    <section id="result-screen" class="cover result-cover" hidden aria-label="結果">
+      <header class="result-heading"><span id="result-factory-label" class="eyebrow">▥ カタカナ工場</span><h2>きょうのおしごとけっか！</h2><p id="rank-notice" role="status"></p></header>
+      <div class="printer" aria-hidden="true"><div class="printer-lamp"></div><span>FACTORY / PRINT 01</span><div class="printer-rollers"></div><div class="printer-slot"></div></div>
+      <div class="paper-window"><article class="work-receipt" aria-label="おしごと めいさいひょう"><div class="paper-head"><span>カタカナ工場</span><span id="result-mode">60びょうのおしごと</span></div><h3>おしごと めいさいひょう</h3><div class="delivery-total"><span>のうひん せいこう</span><strong><span id="result-delivered">0</span><small>こ</small></strong></div><dl class="work-stats"><div><dt>PERFECT</dt><dd id="result-perfect">0</dd></div><div><dt>GOOD</dt><dd id="result-good">0</dd></div><div><dt>さいだいコンボ</dt><dd id="result-combo">0</dd></div></dl><div class="rank-row"><div id="result-stamp" class="work-stamp"><small>おしごとランク</small><strong id="result-rank">—</strong><span id="result-rank-name">かくにん中</span><span class="rank-sparks" aria-hidden="true"><i>✦</i><i>✦</i><i>✦</i><i>✦</i><i>✦</i><i>✦</i></span></div><div id="rank-progress"><strong id="rank-next"></strong><div id="rank-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="rank-meter-fill"></span></div><div class="rank-detail"><span id="rank-remaining"></span><span id="rank-percent"></span></div><small id="rank-points"></small></div></div><p id="result-comment"></p><p id="result-wallet-credit" hidden></p></article></div>
+      <nav class="result-actions" aria-label="結果の操作"><button id="again" class="button primary" disabled>もういちど <span aria-hidden="true">↻</span></button><button id="back-title" class="button secondary" disabled>タイトルへ</button></nav>
+      <div class="result-dev"><p id="dev-record-note" hidden>開発プレイ：通常の記録には保存しません</p><button id="dev-analysis-open" class="text-button" hidden>開発分析を見る</button></div>
+      <button id="print-skip" aria-label="印刷演出をスキップ"><span>タップで めいさいを みる</span></button>
+    </section>
+    <section id="staffroom-screen" class="cover" hidden aria-label="スタッフルーム">
+      <header class="staff-head"><div class="staff-heading-copy"><h1>スタッフルーム</h1><small>バイト代で かぐを そろえよう</small></div><div class="staff-money"><small>しょじきん</small><strong id="staff-wallet">0 円</strong></div><button id="staff-sound-settings" type="button" aria-label="音のせってい">♪ 音</button><button id="staffroom-back" type="button">タイトルへ</button></header>
+      <div class="staff-room-details"><strong id="staff-level">おへや Lv.1 / 3</strong><small id="staff-count">0 / 24 かぐ</small><button id="staff-example" type="button" aria-pressed="false">完成例をみる</button><button id="staff-rug-layer" type="button" aria-pressed="false">ラグを編集</button></div>
+      <div class="staff-repair-row"><button id="staff-repair" type="button" hidden>重なりを整える</button><button id="staff-undo-repair" type="button" hidden>整える前に戻す</button></div>
+      <div class="staff-room-expand"><button id="staff-expand" type="button">おへやを ひろげる</button></div>
+      <div id="staff-cell-grid" role="group" aria-label="家具の配置場所"></div>
+      <aside id="staff-shop" class="staff-shop" aria-label="家具ショップ" hidden>
+        <header class="staff-shop-heading"><h2>かぐショップ</h2><span class="free-sign">バイト代で かおう</span></header>
+        <div class="staff-shop-tabs" role="group" aria-label="かぐの しゅるい"><button type="button" id="staff-shop-lounge" aria-pressed="true">くつろぐ</button><button type="button" id="staff-shop-work" aria-pressed="false">しごと・かべ</button></div>
+        <div id="staff-shop-grid" role="group" aria-label="家具を選ぶ"></div>
+
+      </aside>
+      <footer class="staff-footer"><button id="staff-shop-toggle" type="button" aria-expanded="false" aria-controls="staff-shop">かぐショップを ひらく</button><div class="copy"><p id="staff-message" role="status">かぐを えらんで おへやを かざろう！</p><p id="staff-warning" role="alert" hidden></p></div><button id="staff-rotate" type="button" disabled><span aria-hidden="true">↻</span> むきをかえる</button><button id="staff-remove" type="button" disabled>しまう</button><button id="staff-cancel" type="button" disabled>えらびなおす</button></footer>
+    </section>
+    <div id="rotate-hint"><span aria-hidden="true">↻</span><strong>よこむきで あそぼう</strong><p>画面を よこにすると、<br>商品が よく みえるよ。</p></div>
+    <p id="live-message" class="sr-only" aria-live="polite"></p>
+  </main>
+  <aside id="dev-panel" hidden aria-label="開発調整パネル"></aside>
+  </div>
+  <dialog id="seasonal-news" aria-labelledby="seasonal-news-heading">
+    <div class="seasonal-news-badge">今月だけ！</div><h2 id="seasonal-news-heading">限定家具が 登場！</h2>
+    <img id="seasonal-news-image" alt="" />
+    <h3 id="seasonal-news-name"></h3><p id="seasonal-news-period"></p>
+    <div class="seasonal-news-actions"><button id="seasonal-news-room" type="button">スタッフルームへ</button><button id="seasonal-news-dismiss" type="button">あとで</button></div>
+  </dialog>
+  <dialog id="sound-settings" aria-labelledby="sound-settings-title">
+    <h2 id="sound-settings-title">音のせってい</h2>
+    <label class="sound-switch"><input id="sound-enabled" type="checkbox"> 音を 出す</label>
+    <label for="volume-bgm">おんがく <output id="value-bgm" for="volume-bgm">30%</output></label>
+    <input id="volume-bgm" type="range" min="0" max="100" step="1" value="30">
+    <label for="volume-sfx">こうか音 <output id="value-sfx" for="volume-sfx">65%</output></label>
+    <input id="volume-sfx" type="range" min="0" max="100" step="1" value="65">
+    <p>ゲーム中は「とめる」から かえられるよ。</p>
+    <button id="close-sound-settings" class="button primary">とじる</button>
+  </dialog>
+  <button id="dev-toggle" hidden aria-controls="dev-panel" aria-expanded="true">開発モード v0.7.0 ｜ パネルを閉じる</button>
+  <script src="../app-access.js" data-app-id="katakana-factory" async></script>
+</body>
+</html>

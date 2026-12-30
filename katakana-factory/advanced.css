@@ -1,0 +1,51 @@
+/* Additive title/monitor styles. Normal artwork, game coordinates and inputs stay intact. */
+#title-screen .title-play-choices{display:flex;align-items:center;justify-content:center;gap:2cqw;width:100%}
+#title-screen .title-play-choices #start{width:38%;flex:none}
+#title-screen #start-advanced{width:31%;min-height:52px;aspect-ratio:1876/444;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.18cqw;padding:.35cqw .6cqw .55cqw;border:3px solid #39334f;border-radius:10px;background:#77729a;color:#fff0cd;box-shadow:inset 0 3px #aa9cbd,inset 0 -5px #534965;font-weight:900;line-height:1.15;cursor:pointer;touch-action:manipulation}
+#title-screen #start-advanced strong{font-size:clamp(15px,2cqw,36px);white-space:nowrap}
+#title-screen #start-advanced small{font-size:clamp(10px,1.05cqw,20px);white-space:nowrap;font-weight:800}
+#title-screen #start-advanced:disabled{background:#e5dcd0;color:#39334f;box-shadow:inset 0 3px #fbf3e3,inset 0 -5px #b6aeb4;cursor:default;opacity:1}
+#title-screen #start-advanced:not(:disabled):hover{filter:brightness(1.12)}
+#title-screen #start-advanced:focus-visible{outline:4px solid #fff0cd;outline-offset:3px;box-shadow:0 0 0 9px #39334f}
+#play-ui.advanced #order-word,#play-ui.advanced #order-label{display:none}
+#lane-orders{position:absolute;inset:7% 4% 14%;display:grid;grid-template-rows:repeat(2,minmax(0,1fr));gap:3%}
+#lane-orders[hidden]{display:none}
+#lane-orders .lane-order{display:grid;grid-template-columns:24% minmax(0,1fr);align-items:center;gap:2%;min-width:0;min-height:0;padding:0 2%;border-radius:5px;background:#fff7e80d;outline:1px solid #fff7e841;overflow:hidden}
+#lane-orders .request-lane{display:flex;align-items:center;justify-content:center;gap:.25cqw;color:#314038;border-radius:3px;background:#9bdfd4;font-size:clamp(10px,1.15cqw,21px);white-space:nowrap;font-weight:900;padding:.3cqw .1cqw}
+#lane-orders .lower-order .request-lane{background:#f2cd8f}
+#lane-orders .request-lane kbd{font-size:inherit;font-weight:900;padding:0 .15cqw;color:inherit}
+#lane-orders strong{min-width:0;align-self:stretch;display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap;overflow:hidden;line-height:1;letter-spacing:.04em;font-size:2.45cqw;color:var(--factory-paper)}
+#play-ui.advanced .order-track{bottom:4.5%}
+#play-ui.advanced #scan-upper .scan-button-label{background:#9bdfd4;color:#314038}
+#play-ui.advanced #scan-lower .scan-button-label{background:#f2cd8f;color:#314038}
+#play-ui.advanced .scan-button.pressed .scan-button-label{outline:2px solid #fff7e8}
+@media(max-width:750px) and (orientation:landscape){
+ #title-screen .title-play-choices #start{width:37%;min-height:48px}
+ #title-screen #start-advanced{width:36%;min-height:48px;border-width:2px}
+ #title-screen #start-advanced strong{font-size:clamp(14px,2.7cqw,23px)}
+ #title-screen #start-advanced small{font-size:clamp(10px,1.7cqw,15px)}
+ #lane-orders .request-lane{font-size:clamp(9px,1.7cqw,15px);gap:.3cqw}
+}
+
+/* Original pixel stepped frame and brass pixel badge: same visual grammar
+   as the other large title buttons. Text stays live/readable. */
+#title-screen #start-advanced{position:relative;width:38%;flex:none;min-height:52px;aspect-ratio:1876/444;border:0;border-radius:0;box-shadow:none;background:none;color:#192943;padding:1cqw 2.7cqw 1.5cqw;gap:.12cqw;isolation:isolate;font-weight:900;transition:transform 80ms;touch-action:manipulation}
+#title-screen #start-advanced::before{content:"";position:absolute;inset:0;z-index:-1;background:url('./assets/title/btn_leader_pixel.svg') center/100% 100% no-repeat;image-rendering:pixelated;pointer-events:none}
+#title-screen #start-advanced:not(:disabled){background:none;box-shadow:none}
+#title-screen #start-advanced strong{font-size:clamp(14px,2.22cqw,38px);text-shadow:0 1px #eadbff;letter-spacing:.025em}
+#title-screen #start-advanced small{font-size:clamp(11px,1.15cqw,20px);color:#29243f}
+#title-screen .leader-emblem{position:absolute;top:-.6cqw;right:-.6cqw;display:block;width:clamp(22px,3.15cqw,52px);aspect-ratio:1;background:url('./assets/title/leader_badge_pixel.svg') center/contain no-repeat;image-rendering:pixelated;pointer-events:none}
+#title-screen #start-advanced:disabled{background:none;box-shadow:none;cursor:default;color:#39334f;opacity:1}
+#title-screen #start-advanced:disabled::before{filter:grayscale(1) saturate(.2) brightness(1.12)}
+#title-screen #start-advanced:disabled .leader-emblem{background-image:url('./assets/title/leader_lock_pixel.svg')}
+#title-screen #start-advanced:not(:disabled):hover{filter:brightness(1.06)}
+#title-screen #start-advanced:not(:disabled):active{transform:translateY(3px);filter:brightness(.96)}
+#title-screen #start-advanced:focus-visible{outline:4px solid #fff0cd;outline-offset:3px;box-shadow:0 0 0 9px #39334f;border-radius:0}
+@media(prefers-reduced-motion:reduce){#title-screen #start-advanced{transition:none}}
+#title-screen #trial-preview-banner{position:absolute;left:2.2%;bottom:.5%;padding:0 .5cqw;background:#39334fdf;color:#fff0cd;border-radius:3px;font:700 clamp(10px,1.05cqw,18px)/1.2 sans-serif;pointer-events:none}
+#title-screen #trial-preview-banner[hidden]{display:none}
+@media(max-width:750px) and (orientation:landscape){
+ #title-screen #start-advanced{width:37%;min-height:48px;padding:.8cqw 1.25cqw 1.2cqw}
+ #title-screen #start-advanced strong{font-size:clamp(14px,2.55cqw,23px)}
+ #title-screen #start-advanced small{font-size:clamp(10px,1.6cqw,15px)}
+}

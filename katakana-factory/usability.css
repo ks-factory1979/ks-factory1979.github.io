@@ -1,0 +1,21 @@
+/* v0.7.0 audit P2 fixes. Game coordinates and scan areas stay unchanged. */
+.tool-button{min-width:44px;min-height:44px;font-size:clamp(11px,1.05cqw,20px)}
+.title-best{font-size:clamp(12px,1cqw,20px)}
+/* Explicit line boxes prevent fixed font struts overflowing the scaled HUD. */
+.pay-box{display:grid;grid-template-rows:auto minmax(0,1fr) auto;row-gap:clamp(1px,.15cqw,3px);padding-block:clamp(4px,.65cqw,12px)}
+.pay-box .hud-label{font-size:clamp(10px,1.05cqw,20px);line-height:1.15}
+.pay-box>div{align-self:center;font-size:0;line-height:1;white-space:nowrap}
+.pay-box strong{display:inline-block;line-height:1}
+.pay-box .unit{font-size:clamp(11px,1.5cqw,29px);line-height:1}
+.pay-box .combo{font-size:clamp(12px,1.15cqw,22px);line-height:1.1;margin:0;white-space:nowrap}
+.pay-box .combo small{font-size:clamp(11px,1cqw,20px);line-height:1}
+/* Readable next-goal text within the existing printed paper. */
+#rank-progress{line-height:1.15}
+#rank-next{font-size:clamp(13px,1.15cqw,23px)}
+#rank-meter{margin:.28cqw 0}
+.rank-detail{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4cqw;font-size:clamp(12px,1.05cqw,21px);line-height:1.15}
+#rank-points{font-size:clamp(12px,.95cqw,19px);line-height:1.15;margin-top:.15cqw}
+.rank-row .work-stamp small{font-size:clamp(10px,.82cqw,16px)}
+.rank-row .work-stamp>span:not(.rank-sparks){font-size:clamp(12px,1.1cqw,22px)}
+#result-comment{font-size:clamp(12px,1.25cqw,24px);line-height:1.2}
+@media(max-width:750px) and (max-height:500px) and (orientation:landscape){.work-receipt{padding-bottom:0}}

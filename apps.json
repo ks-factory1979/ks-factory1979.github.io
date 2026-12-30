@@ -197,6 +197,37 @@
         "九九をそろえて、",
         "アガリをめざそう！"
       ]
+    },
+    {
+      "id": "katakana-factory",
+      "analytics": {
+        "version": "1.2.2",
+        "publishedOn": "2026-12-31",
+        "updatedOn": "2026-12-31"
+      },
+      "title": "カタカナ工場",
+      "category": "ことば・カタカナ",
+      "status": "published",
+      "lead": "ことばを読んで、ぴったり納品！",
+      "description": "240語のカタカナを読み、流れてくる商品をタイミングよく納品する60秒の学習ゲーム。Aランクになると上下で注文が異なるバイトリーダーモードが解放されます。稼いだゲーム内バイト代で、自分だけのスタッフルームをかざろう。",
+      "tags": [
+        "カタカナ240語",
+        "リズム・タイミング",
+        "スタッフルーム"
+      ],
+      "requirements": "タッチ・マウス・キーボード対応・Googleログイン不要",
+      "url": "https://ks-factory1979.github.io/katakana-factory/",
+      "cover": "katakana-factory/portal-cover.webp",
+      "coverAlt": "夕暮れのレトロ町工場",
+      "logo": "katakana-factory/portal-logo.webp",
+      "note": "学習記録・バイト代・家具は同じ端末・ブラウザーに保存します。ゲーム内のお金のみ。実際のお金や氏名の入力は不要です。",
+      "titleParts": [
+        "カタカナ工場"
+      ],
+      "leadParts": [
+        "ことばを読んで、",
+        "ぴったり納品！"
+      ]
     }
   ]
 }

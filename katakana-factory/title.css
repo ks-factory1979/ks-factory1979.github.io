@@ -1,0 +1,53 @@
+/* Title-only presentation; the 1280x720 play surface and original CSS are intact. */
+#title-screen{--title-ink:#39334f;--title-paper:#fff0cd;overflow:hidden;color:var(--title-ink);isolation:isolate;background:#e88d73}
+#title-screen .title-scenery{position:absolute;inset:0;z-index:-2;overflow:hidden;background:linear-gradient(#c6a4c9 0%,#e88d73 42%,#f5d18a 72%,#b8aca0 72%)}
+#title-screen .title-background{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;image-rendering:pixelated}
+#title-screen .fallback-factory{position:absolute;inset:28% 12% 16%;background:#e6b277;border:6px solid #5f5866;border-top:24px solid #62b5a8;border-radius:16px 16px 0 0;box-shadow:inset 0 10px #fff0cd}
+#title-screen .fallback-factory:before{content:"";position:absolute;left:7%;top:-50%;width:7%;height:50%;background:#62b5a8;border:5px solid #39334f}
+#title-screen .fallback-factory:after{content:"";position:absolute;inset:20% 8% 24%;background:repeating-linear-gradient(90deg,#ffdc8e 0 9%,#715d69 9% 12%,transparent 12% 22%);border-bottom:5px solid #715d69}
+#title-screen .has-art>.fallback-factory{display:none}
+#title-screen .title-header{position:absolute;top:9%;left:17%;width:66%;text-align:center}
+#title-screen .title-logo{position:relative;overflow:hidden;aspect-ratio:2025/430;margin:0;line-height:1;letter-spacing:0;font-size:5.8cqw;color:#fff0cd;text-shadow:3px 3px #39334f,-2px -2px #39334f}
+#title-screen .title-logo img,#title-screen .title-button-art img,#title-screen .title-product img{position:absolute;max-width:none;image-rendering:pixelated;pointer-events:none}
+#title-screen .title-logo-text{display:grid;place-items:center;position:absolute;inset:0}
+#title-screen .title-logo.has-art .title-logo-text{visibility:hidden}
+#title-screen .title-subcopy{display:table;margin:.65cqw auto 0;padding:.25cqw 1.1cqw;background:#fff0cdee;box-shadow:0 2px 0 #39334f55;border-radius:3px;font-size:clamp(14px,1.7cqw,33px);line-height:1.4;letter-spacing:.08em;white-space:nowrap}
+#title-screen .title-main-actions{position:absolute;top:43%;left:0;width:100%;display:flex;flex-direction:column;align-items:center;gap:.8cqw}
+#title-screen .title-main-button{position:relative;display:grid;place-items:center;width:42%;aspect-ratio:1876/444;min-height:52px;padding:0 2cqw .4cqw;border:0;background:transparent;box-shadow:none;font-size:clamp(22px,3.1cqw,60px);font-weight:900;letter-spacing:.14em;line-height:1.2;transition:transform 80ms;touch-action:manipulation}
+#title-screen .title-practice-button{width:36%;min-height:48px;font-size:clamp(19px,2.6cqw,50px)}
+#title-screen .title-button-art{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:#efa921;border:4px solid #122745;border-radius:12px;box-shadow:inset 0 4px #fff0cd,inset 0 -8px #b96326}
+#title-screen .title-practice-button .title-button-art{background:#62b5a8;box-shadow:inset 0 4px #fff0cd,inset 0 -8px #29766f}
+#title-screen .title-button-art.has-art{background:transparent;border:0;border-radius:0;box-shadow:none}
+#title-screen .title-button-label{position:relative;z-index:1;color:#172c3d;text-shadow:0 1px #fff0cd88;pointer-events:none}
+#title-screen .title-main-button:hover{filter:brightness(1.05)}
+#title-screen .title-main-button:focus-visible{outline:4px solid #fff0cd;outline-offset:3px;box-shadow:0 0 0 9px #39334f;border-radius:8px}
+#title-screen .title-main-button:active{transform:translateY(3px);filter:brightness(.96)}
+#title-screen .title-best{position:absolute;top:2.4%;left:2.2%;margin:0;padding:.5cqw .85cqw;border:2px solid #39334f66;border-radius:4px;background:#fff0cde8;opacity:1;font-size:clamp(12px,1.1cqw,21px);line-height:1.5;white-space:nowrap}
+#title-screen .sound-settings-link{top:2.2%;right:2.2%;bottom:auto;min-height:44px;min-width:44px;margin:0;padding:.5cqw 1cqw;background:#fff0cd;border:2px solid #39334f;border-radius:4px;font-size:clamp(12px,1.25cqw,24px);text-decoration:none;box-shadow:0 3px 0 #39334f66}
+#title-screen .sound-settings-link:focus-visible{outline-color:#fff0cd;box-shadow:0 0 0 8px #39334f}
+#title-screen .title-conveyor{position:absolute;bottom:4%;left:0;width:100%;height:16%;overflow:hidden;pointer-events:none;contain:layout paint}
+#title-screen .title-products{position:absolute;inset:0;pointer-events:none}
+#title-screen .title-product{position:absolute;bottom:34%;display:block;overflow:hidden;transform:translateX(-50%);pointer-events:none}
+#title-screen .title-belt{position:absolute;left:-1%;bottom:0;width:102%;height:34%;border:4px solid #39334f;border-radius:10px;background:#62a49b;box-shadow:inset 0 4px #c7ddd0,inset 0 -4px #48746f}
+#title-screen .title-belt:before{content:"";position:absolute;inset:4% 0 50%;border-block:2px solid #39334f;background:repeating-linear-gradient(90deg,#697b78 0 27px,#b9c8bb 27px 31px,#39334f 31px 35px);animation:title-belt-scroll 1.25s linear infinite;animation-play-state:paused}
+#title-screen .title-belt:after{content:"";position:absolute;inset:55% 1% 4%;background:radial-gradient(circle,#39334f 0 22%,#a8c5b7 24% 44%,#39334f 46% 55%,transparent 57%) 0 0/4cqw 100% repeat-x}
+#title-screen.title-moving .title-belt:before{animation-play-state:running}
+#title-screen .title-version{position:absolute;right:2.2%;bottom:.5%;padding:0 .4cqw;font:700 clamp(12px,1cqw,20px)/1 Arial,sans-serif;color:#39334f;background:#fff0cde8}
+@keyframes title-belt-scroll{from{background-position:0 0}to{background-position:35px 0}}
+@media(prefers-reduced-motion:reduce){#title-screen .title-main-button{transition:none}#title-screen .title-belt:before{animation:none}}
+@media(max-width:750px) and (orientation:landscape){#title-screen .title-header{top:14.5%;left:22%;width:56%}#title-screen .title-main-actions{top:44.5%;gap:.8cqw}#title-screen .title-best{padding:3px 5px}#title-screen .title-subcopy{font-size:14px;letter-spacing:.04em}}
+
+/* First title visit per released seasonal item. */
+#title-screen #seasonal-news-open{position:absolute;top:12%;right:2.2%;z-index:3;background:#eac987;color:#463448;border:2px solid #724f3d;border-radius:0;padding:.5cqw .8cqw;box-shadow:inset 0 2px #fff0ce,inset 0 -3px #a27647;font-size:clamp(10px,1.12cqw,17px);font-weight:900;cursor:pointer}
+#seasonal-news-open[hidden]{display:none}
+#seasonal-news{position:fixed;inset:0;margin:auto;max-width:min(440px,84vw);max-height:88dvh;width:100%;padding:18px 20px 20px;box-sizing:border-box;text-align:center;background:#fff0ce;border:4px solid #63494b;box-shadow:0 6px 0 #3d3043,inset 0 0 0 3px #d9b98b;color:#473645;overflow:auto}
+#seasonal-news::backdrop{background:#2b273b99}
+.seasonal-news-badge{display:inline-block;padding:3px 10px;background:#b46b55;color:#fff4d8;font-weight:800;font-size:14px}
+#seasonal-news-heading{margin:8px 0;font-size:clamp(20px,4.5vw,28px)}
+#seasonal-news-image{display:block;margin:auto;width:100%;height:clamp(112px,34vh,192px);object-fit:contain;image-rendering:pixelated}
+#seasonal-news-name{margin:6px 0 3px;font-size:22px}
+#seasonal-news-period{margin:2px 0 12px;color:#815b4e;font-size:14px}
+.seasonal-news-actions{display:flex;justify-content:center;gap:8px}
+.seasonal-news-actions button{min-height:40px;padding:6px 13px;background:#b8e0d1;border:2px solid #604b4b;border-radius:0;color:#493b35;font-size:clamp(13px,3.8vw,16px);font-weight:800;box-shadow:inset 0 -3px #719b8e;cursor:pointer}
+#seasonal-news-dismiss{background:#ecd4a9;box-shadow:inset 0 -3px #bd996c}
+@media(max-height:430px){#seasonal-news{padding:7px 12px}#seasonal-news-image{height:23vh}#seasonal-news-heading,#seasonal-news-name{margin:4px 0;font-size:20px}#seasonal-news-period{margin:0 0 6px}}
