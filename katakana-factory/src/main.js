@@ -8,7 +8,7 @@ import { AudioManager } from './game/AudioManager.js';
 import { UI, $ } from './UI.js';
 import { BootScene } from './scenes/BootScene.js';
 import { FactoryAssetsScene } from './scenes/FactoryAssetsScene.js';
-import { TitleScene } from './scenes/TitleScene.js';
+import { TitleScene } from './scenes/TitleScene.js?v=1.2.3';
 import { GameScene } from './scenes/GameScene.js';
 import { TutorialScene } from './scenes/TutorialScene.js';
 import { ResultScene } from './scenes/ResultScene.js';

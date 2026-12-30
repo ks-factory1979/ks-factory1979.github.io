@@ -1,6 +1,6 @@
 import { getRankRun } from '../game/RankEvaluation.js';
 import { transitionOnce, acknowledgeIntro } from '../game/Transitions.js';
-import { TitleView } from '../title/TitleView.js';
+import { TitleView } from '../title/TitleView.js?v=1.2.3';
 import { installSeasonalNews } from '../title/SeasonalNews.js';
 import { $ } from '../UI.js';
 import { beginPlay } from '../game/DevSettings.js';
