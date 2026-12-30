@@ -9,7 +9,8 @@
     "hiragana-town": "https://ks-factory1979.github.io/hiragana-town/",
     "tower-of-ten": "https://ks-factory1979.github.io/tower-of-ten/",
     "calculation-battle": "https://ks-factory1979.github.io/calculation-battle/",
-    "chizu-kigou-ninja": "https://ks-factory1979.github.io/chizu-kigou-ninja/"
+    "chizu-kigou-ninja": "https://ks-factory1979.github.io/chizu-kigou-ninja/",
+    "kakejan": "https://ks-factory1979.github.io/kakejan/"
   }
 };
   const script = document.currentScript;

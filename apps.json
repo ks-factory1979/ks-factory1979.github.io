@@ -3,7 +3,7 @@
   "siteSubtitle": "教育アプリ",
   "siteUrl": "https://ks-factory1979.github.io/",
   "pageTitle": "K's Factory｜小学生向けの無料教育ゲーム",
-  "description": "小学生が遊びながら学べる無料の教育ゲーム。タイピング、ひらがなの読み、計算、地図記号を、学校でも家庭でも楽しく練習できます。",
+  "description": "小学生が遊びながら学べる無料の教育ゲーム。タイピング、ひらがなの読み、計算、九九、地図記号を、学校でも家庭でも楽しく練習できます。",
   "googleSiteVerification": "lk7gTjAaGcX70h_opGOd6GD_nm6KaXMOuPx9XsMFYYo",
   "counterUrl": "https://script.google.com/macros/s/AKfycbzx1yag8bWOtnXKi4fnHjg3QL83Isjy8URSExovs2kK0XPrLoWGEAy5fxl2WKoREf5k/exec",
   "apps": [
@@ -166,6 +166,36 @@
       "leadParts": [
         "記号を見きわめ、",
         "斬り進め！"
+      ]
+    },
+    {
+      "id": "kakejan",
+      "analytics": {
+        "version": "0.5.0",
+        "updatedOn": "2026-12-30",
+        "publishedOn": "2026-12-30"
+      },
+      "title": "かけジャン！",
+      "category": "算数・九九",
+      "status": "published",
+      "lead": "九九をそろえて、アガリをめざそう！",
+      "description": "かけ算カードで正しい九九の式をそろえるゲーム。3つの式を作るファミリー版と、役やドラ段を使うガチ麻雀版のCPU戦を楽しめます。ファミリー版は6桁PINで友だちとの2〜4人対戦にも挑戦できます。",
+      "tags": [
+        "九九の練習",
+        "CPU3難易度",
+        "2〜4人PIN対戦"
+      ],
+      "requirements": "タッチ・マウス対応・オンライン対戦は通信が必要・個人情報入力なし",
+      "url": "https://ks-factory1979.github.io/kakejan/",
+      "cover": "kakejan/portal-cover.webp",
+      "coverAlt": "かけジャン！のロゴと九九の式をつくる数字カードのタイトル画面イラスト。",
+      "note": "オンラインは友だち同士の試験版です。ホスト端末を開いたまま遊びます。無操作30分・ホスト切断10分・最大2時間で期限切れになります。氏名・メールアドレスの入力は不要です。実際のお金は使いません。",
+      "titleParts": [
+        "かけジャン！"
+      ],
+      "leadParts": [
+        "九九をそろえて、",
+        "アガリをめざそう！"
       ]
     }
   ]
