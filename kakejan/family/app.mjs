@@ -1,10 +1,15 @@
+import {createReachNotice} from './reach-notice.mjs';
+import {sfx,mountSoundControls} from './sfx.mjs';
+import {TableEffects} from './effects.mjs';
 import {CPU_LEVELS,publicTiles,Game,DOUBLE,EQUATIONS,equationText,winningForm,waitingTiles,kakeOptions,cpuKake,cpuTurn,bestDiscard,removeTiles} from './game.mjs';
 const $=id=>document.getElementById(id);
+const reachNotice=createReachNotice();
+const effects=new TableEffects();
 let game=null,selected=-1,help='',reaction=null,timer=null,version=0;
 let hints=true,reorderMode=false,reorderFrom=-1,pointerDrag=null,suppressClickUntil=0;
 const setup=$('setup'),ruleDialog=$('ruleDialog'),resultDialog=$('resultDialog');
 const fmt=n=>n.toLocaleString('ja-JP');
-const badge=p=>p.reach?'<span class="reach-badge">リーチ</span>':'';
+const badge=p=>p.reach?'<span class="reach-badge">リーチ中</span>':'';
 const dealer=i=>game.dealer===i?'<span class="dealer">親</span>':'';
 function mini(n,latest=false){return '<span class="mini-tile'+(DOUBLE.has(n)?' special':'')+(latest?' latest':'')+'">'+n+'</span>'}
 function river(p,i){return p.river.map((n,j)=>mini(n,game.pending?.from===i&&j===p.river.length-1)).join('')}
@@ -31,7 +36,7 @@ function render(){
  $('deck').textContent=game.deck.length;$('num').textContent=game.n+'人';$('cpuLevel').textContent=CPU_LEVELS[game.difficulty];
  $('opponents').innerHTML=game.players.slice(1).map((cpu,j)=>{
   const i=j+1,activeClass=game.current===i&&['draw','discard'].includes(game.phase)?' active':'';
-  return '<article class="opponent'+activeClass+'"><div class="opponent-head"><span><span class="cpu-symbol">'+i+'</span>'+cpu.name+dealer(i)+badge(cpu)+'</span><b>'+fmt(cpu.score)+'点</b></div><div class="backs" aria-label="手牌 '+cpu.hand.length+'枚">'+Array(cpu.hand.length).fill('<i class="back"></i>').join('')+'</div><div class="river-area"><span class="zone-label">捨て牌</span><div class="river">'+river(cpu,i)+'</div></div><div class="opens">'+cpu.opens.map(openHTML).join('')+'</div></article>';
+  return '<article class="opponent'+activeClass+(cpu.reach?' reach-state':'')+'" data-seat="'+i+'"><div class="opponent-head"><span><span class="cpu-symbol">'+i+'</span>'+cpu.name+dealer(i)+badge(cpu)+'</span><b>'+fmt(cpu.score)+'点</b></div><div class="backs" aria-label="手牌 '+cpu.hand.length+'枚">'+Array(cpu.hand.length).fill('<i class="back"></i>').join('')+'</div><div class="river-area"><span class="zone-label">捨て牌</span><div class="river">'+river(cpu,i)+'</div></div><div class="opens">'+cpu.opens.map(openHTML).join('')+'</div></article>';
  }).join('');
  document.querySelector('.player-area').classList.toggle('active',active||draw||!!reaction);
  $('playerBadge').innerHTML=dealer(0)+badge(p);$('myScore').textContent=fmt(p.score)+' 点';
@@ -63,6 +68,12 @@ function render(){
  $('draw').hidden=!draw||p.reach||reorderMode;$('discard').hidden=!active||p.reach||reorderMode;$('discard').disabled=selected<0;
  $('tsumo').hidden=!won||reorderMode;$('reach').hidden=!active||p.reach||reorderMode;$('reach').disabled=!active||p.reach||selected<0||!game.canReach(selected);
  $('hint').hidden=!(active||draw)||p.reach||reorderMode;$('helpLine').textContent=help||(autoReach?'手牌固定・自動ツモ切り中':'');
+ reachNotice.update(String(game.round)+':'+(game.honba||0),game.players.map((x,i)=>({i,name:x.name,reach:x.reach})),0);
+ effects.update({
+  key:String(game.round),seat:0,deckCount:game.deck.length,handCount:p.hand.length,drawn:p.drawn,
+  pending:game.pending?{from:game.pending.from,value:game.pending.value,count:game.players[game.pending.from].river.length}:null,
+  players:game.players.map((x,i)=>({i,name:x.name,reach:x.reach,openCount:x.opens.length,riverCount:x.river.length}))
+ });
 }
 function clearPick(){selected=-1;help='';reaction=null;reorderMode=false;reorderFrom=-1;pointerDrag=null;}
 function stopTimer(){clearTimeout(timer);timer=null;}
@@ -77,7 +88,7 @@ function schedule(){
   if(game.phase==='discard'&&(!p.reach||winningForm(p.hand,p.opens,p.reach))){render();return;}
  }
  const v=version;
- timer=setTimeout(()=>{if(v!==version)return;step()},game.phase==='react'?260:450);
+ timer=setTimeout(()=>{if(v!==version)return;step()},Math.max(game.phase==='react'?260:450,reachNotice.pauseMs()));
 }
 function step(){
  if(!game||setup.open||ruleDialog.open||resultDialog.open)return;
@@ -101,7 +112,7 @@ function step(){
  clearPick();render();schedule();
 }
 function newGame(n,difficulty){
- stopTimer();version++;game=new Game(n,Math.random,difficulty);clearPick();render();schedule();
+ stopTimer();reachNotice.reset();effects.reset();version++;game=new Game(n,Math.random,difficulty);clearPick();render();schedule();
 }
 function playerAction(action){
  if(!game||game.current!==0||reaction||reorderMode)return;
@@ -149,10 +160,13 @@ function showResult(){
   next.textContent=game.round+1===game.n?'最終結果':'次の局';
  }
  if(!resultDialog.open)resultDialog.showModal();
+ const kind=total?(game.players[0].score===Math.max(...game.players.map(p=>p.score))?'self':'other'):
+  game.result.winner===null?'draw':game.result.winner===0?'self':'other';
+ effects.result(resultDialog,game.round+':'+game.phase,kind,!total&&game.result?.winner!==null&&game.result?.winner!==undefined);
 }
 function applyReorder(from,to){
  if(!game||!reorderMode)return;
- if(game.reorderHand(0,from,to)){reorderFrom=-1;selected=-1;help='';render();}
+ if(game.reorderHand(0,from,to)){reorderFrom=-1;selected=-1;help='';render();effects.placeHand(to);}
 }
 $('reorder').addEventListener('click',()=>{
  reorderMode=!reorderMode;reorderFrom=-1;selected=-1;help='';render();
@@ -163,7 +177,7 @@ $('sortHand').addEventListener('click',()=>{
 $('hand').addEventListener('click',ev=>{
  if(Date.now()<suppressClickUntil)return;
  const t=ev.target.closest('.tile');if(!t||t.disabled)return;
- const idx=Number(t.dataset.index);
+ sfx.play('select');const idx=Number(t.dataset.index);
  if(reorderMode){
   if(reorderFrom<0){reorderFrom=idx;help='';render();}
   else if(reorderFrom===idx){reorderFrom=-1;render();}
@@ -218,3 +232,7 @@ $('nextRound').addEventListener('click',()=>{
  resultDialog.close();game.nextRound();clearPick();render();schedule();
 });
 $('cancelSetup').hidden=true;setup.showModal();
+
+for(const id of ['gameSound','setupSound']){const host=document.getElementById(id);if(host)mountSoundControls(host);}
+
+for(const id of ['rules','restart','startGame','cancelSetup','nextRound','create','join','ready','start']){const el=document.getElementById(id);if(el)el.addEventListener('click',()=>{if(!el.disabled)sfx.play('button')});}

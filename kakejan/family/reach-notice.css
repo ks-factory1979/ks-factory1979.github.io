@@ -1,0 +1,14 @@
+/* Separate, always-visible riichi status and a short notice independent of other effects. */
+.reach-notice{margin:9px 0 7px;padding:10px 12px;border-radius:10px;border:2px solid #ffd17a;background:#723022;color:#fff6dc;font-size:clamp(.92rem,2.7vw,1.06rem);font-weight:900;letter-spacing:.015em;line-height:1.35;box-shadow:0 3px 0 #3d2019;text-align:center;overflow-wrap:anywhere}
+.reach-notice[hidden],.reach-burst[hidden]{display:none!important}
+.opponent.reach-state{border-color:#fbbf60!important;box-shadow:inset 0 0 0 2px #f69f42,0 0 12px #f499432d!important;background-image:linear-gradient(130deg,#93362238,transparent 70%)}
+.reach-badge{display:inline-flex!important;align-items:center!important;gap:4px;padding:4px 8px!important;font-weight:1000!important;font-size:.80rem!important;background:#b02620!important;color:#fff9e8!important;border:1px solid #ffd075!important;white-space:nowrap;line-height:1.15}
+.reach-badge::before{content:"";display:inline-block;width:21px;height:6px;border-radius:2px;border:1px solid #d8c49e;box-shadow:0 1px #755944;background:radial-gradient(circle at 50% 50%,#bf2623 0 1.5px,#fff7d9 2px)}
+.reach-burst{position:fixed;z-index:900;pointer-events:none;inset:13dvh 0 auto;margin:auto;width:min(93vw,530px);padding:15px 20px 19px;border:3px solid #f9d777;border-radius:18px;color:#fff;background:linear-gradient(130deg,#6e211b,#ae2e21 50%,#6c2018);box-shadow:0 8px 0 #491511,0 12px 36px #061f19b8;text-align:center;line-height:1.15}
+.reach-burst .reach-who{display:block;font-weight:900;font-size:clamp(1rem,4.4vw,1.55rem);color:#fff6d1;margin:2px 0 4px}
+.reach-burst .reach-word{display:block;font-weight:1000;font-size:clamp(2.65rem,10vw,4.3rem);letter-spacing:.03em;text-shadow:0 3px 0 #43120d,0 0 9px #ffd27b70;color:#fff7d2}
+.reach-burst .reach-stick{display:block;width:clamp(100px,30vw,150px);height:14px;border-radius:5px;border:1px solid #d3c193;background:radial-gradient(circle,#b52d25 0 3px,#fff9df 3.5px 5px),#fff9df;box-shadow:0 3px #997948;margin:10px auto 0}
+.reach-burst-show{animation:riichi-entry .25s cubic-bezier(.2,.8,.2,1) both}
+@keyframes riichi-entry{0%{opacity:.25;transform:scale(.86) translateY(-10px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+@media(max-width:430px){.reach-burst{inset:10dvh 0 auto;padding:13px 12px 15px}.reach-notice{padding:8px 9px}}
+@media(prefers-reduced-motion:reduce){.reach-burst-show{animation:none!important}}

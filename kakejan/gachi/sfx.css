@@ -1,0 +1,8 @@
+.kakejan-sound-controls {display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+.kakejan-sound-controls button {font:inherit;cursor:pointer;border:1px solid currentColor;border-radius:.65rem;padding:.45rem .65rem;background:transparent;color:inherit}
+.kakejan-sound-controls button:focus-visible,.kakejan-sound-controls input:focus-visible {outline:3px solid #e7aa38;outline-offset:3px}
+.kakejan-sound-controls label {font-size:.85rem;display:flex;align-items:center;gap:.3rem}
+.kakejan-sound-controls input {width:5.5rem;accent-color:#b98831}
+.kakejan-sound-controls input:disabled {opacity:.5}
+
+.sound-settings{display:flex;justify-content:flex-end;align-items:center;margin:.45rem 0 .6rem;color:#e7efe3;} .setup-sound{justify-content:center;color:#28443a;margin:.7rem 0;} .kakejan-sound-controls{padding:.3rem .55rem;border-radius:.65rem;background:rgba(0,30,24,.18);} .setup-sound .kakejan-sound-controls{background:#e4efe3;} .kakejan-sound-controls button{min-height:36px;font-weight:700;font-size:.8rem} .kakejan-sound-controls input{min-height:32px} @media(max-width:560px){.sound-settings{margin:.2rem 0 .4rem}.kakejan-sound-controls button{min-height:40px}.kakejan-sound-controls input{width:4.3rem}}
