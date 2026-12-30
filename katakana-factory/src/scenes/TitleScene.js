@@ -1,7 +1,7 @@
 import { getRankRun } from '../game/RankEvaluation.js';
 import { transitionOnce, acknowledgeIntro } from '../game/Transitions.js';
-import { TitleView } from '../title/TitleView.js?v=1.2.4';
-import { installSeasonalNews } from '../title/SeasonalNews.js?v=1.2.4';
+import { TitleView } from '../title/TitleView.js?v=1.2.5';
+import { installSeasonalNews } from '../title/SeasonalNews.js?v=1.2.5';
 import { $ } from '../UI.js';
 import { beginPlay } from '../game/DevSettings.js';
 import { ADVANCED_UNLOCK_POINTS } from '../game/Storage.js';

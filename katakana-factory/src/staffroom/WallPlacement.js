@@ -17,6 +17,13 @@ export function wallFixtures(level){
 export function wallMount(slot,level){
  if(!slot||slot.kind!=='wall'||slot.col>=roomSize(level))return null;
  const upper=slot.tier==='upper',n=roomSize(level);
+ // Upper right sites occupy the space between pendant lamps. Their IDs
+ // and horizontal centers remain stable as the outer lamp moves on expansion.
+ if(upper&&slot.side==='right'){
+  if(slot.col<1||slot.col>=n-1)return null;
+  const center=slot.col+.5;
+  return {side:slot.side,center,s:center-.44,w:.88,z:1.075,h:.61,itemZ:1.11,n};
+ }
  const center=upper&&slot.col===3?3.70:slot.col+.5;
  const width=upper&&slot.col===3?.56:.88;
  return {side:slot.side,center,s:center-width/2,w:width,z:upper?1.10:slot.side==='left'?.34:.39,h:upper?.65:.64,itemZ:upper?1.17:slot.side==='left'?.37:.47,n};

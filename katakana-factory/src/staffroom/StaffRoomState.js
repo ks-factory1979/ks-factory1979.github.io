@@ -3,8 +3,8 @@
 export const STAFFROOM_STORAGE_KEY = 'katakana-factory-staffroom-public-v1';
 import { MAX_ROOM_LEVEL, roomSize } from './RoomDimensions.js';
 import { seasonalActive, SEASONAL_CATALOG } from './SeasonalCatalog.js';
-import { conflicts, planRepair } from './RoomPlacement.js?v=1.2.4';
-import { canHang, wallItemRect, wallOverlap } from './WallPlacement.js?v=1.2.4';
+import { conflicts, planRepair } from './RoomPlacement.js?v=1.2.5';
+import { canHang, wallItemRect, wallOverlap } from './WallPlacement.js?v=1.2.5';
 export { MAX_ROOM_LEVEL, roomSize };
 export const FURNITURE = Object.freeze([
   {id:'sofa', label:'ソファ', kind:'floor', price:1400, category:'lounge'},
@@ -32,12 +32,13 @@ export const ROOM_SLOTS = Object.freeze([
   ...Array.from({length:6},(_,col)=>({id:'w'+col,kind:'wall',side:'left',col,row:0})),
   ...Array.from({length:6},(_,col)=>({id:'wr'+col,kind:'wall',side:'right',col,row:0})),
   ...[3,4,5].map(col=>({id:'wu'+col,kind:'wall',side:'left',tier:'upper',col,row:0})),
+  ...[1,2,3,4].map(col=>({id:'wru'+col,kind:'wall',side:'right',tier:'upper',col,row:0})),
   ...Array.from({length:6},(_,row)=>Array.from({length:6},(_,col)=>({id:'f'+row+'-'+col,kind:'floor',col,row}))).flat(),
   ...Array.from({length:6},(_,row)=>Array.from({length:6},(_,col)=>({id:'r'+row+'-'+col,kind:'rug',col,row}))).flat()
 ].map(Object.freeze));
 const bySlot = new Map(ROOM_SLOTS.map(slot=>[slot.id,slot]));
 export function slotInfo(id){return bySlot.get(id);}
-export function slotOpen(slot,level){return Boolean(slot&&slot.col<roomSize(level)&&slot.row<roomSize(level));}
+export function slotOpen(slot,level){return Boolean(slot&&slot.col<roomSize(level)&&slot.row<roomSize(level)&&!(slot.kind==='wall'&&slot.side==='right'&&slot.tier==='upper'&&slot.col>=roomSize(level)-1));}
 export function defaultRoom(){return {schemaVersion:1,level:1,placements:{},rotations:{},wallet:0,inventory:{},receipts:{}};}
 export const EXPANSION_PRICE={1:1600,2:3000};
 export function ownedAvailable(room,id){return (room.inventory?.[id]??0)-Object.values(room.placements).filter(i=>i===id).length;}

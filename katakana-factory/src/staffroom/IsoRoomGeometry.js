@@ -1,7 +1,7 @@
 import { furnitureBounds, facing } from './StaffRoomAssets.js';
 import { CONTACT_HINTS, CONTACT_ASPECTS } from './FurnitureContact.js';
 import { roomSize } from './RoomDimensions.js';
-import { wallMount, wallItemRect } from './WallPlacement.js?v=1.2.4';
+import { wallMount, wallItemRect } from './WallPlacement.js?v=1.2.5';
 // The original 1280×720 design coordinates. Texture art is rasterized at 2×
 // or 4× pixel resolution; projected cell centers match browser hit areas.
 export const ISO = Object.freeze({ x: 640, rearY: 310, tileX: 76, tileY: 24, z: 109, slope: .32 });

@@ -1,6 +1,6 @@
-import { ROOM_SLOTS, slotOpen, roomSize, furniture as furnitureInfo } from './StaffRoomState.js?v=1.2.4';
-import { project, tileHalf, ISO, furnitureAnchor } from './IsoRoomGeometry.js?v=1.2.4';
-import { wallFixtures, wallMount, wallItemRect } from './WallPlacement.js?v=1.2.4';
+import { ROOM_SLOTS, slotOpen, roomSize, furniture as furnitureInfo } from './StaffRoomState.js?v=1.2.5';
+import { project, tileHalf, ISO, furnitureAnchor } from './IsoRoomGeometry.js?v=1.2.5';
+import { wallFixtures, wallMount, wallItemRect } from './WallPlacement.js?v=1.2.5';
 import { CONTACT_HINTS } from './FurnitureContact.js';
 import { orderFurnitureParts } from './FurnitureGeometry.js';
 import { ALL_ROOM_ART, WALL_ART, FLOOR_ART, facing, furnitureBounds, artPath, iconPath } from './StaffRoomAssets.js';

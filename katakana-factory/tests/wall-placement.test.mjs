@@ -7,7 +7,7 @@ function room(level=1,wallet=1000){return {...defaultRoom(),level,wallet}}
 test('window-side upper clock available at all 3 room levels and fixtures excluded',()=>{
  for(let level=1;level<=3;level++){
   const slots=ROOM_SLOTS.filter(s=>s.kind==='wall'&&slotOpen(s,level));
-  assert.equal(slots.filter(s=>s.tier==='upper').length,level);
+  assert.equal(slots.filter(s=>s.tier==='upper'&&s.side==='left').length,level);
   assert.equal(canHang(slotInfo('wu3'),level,'clock'),true);
   assert.equal(canHang(slotInfo('wu3'),level,'poster'),false);
   assert.equal(canHang(slotInfo('wu3'),level,'notice'),false);
@@ -50,4 +50,27 @@ test('all legacy wall positions and new clock survive normalization and expansio
   assert(b.w>0&&b.h>0&&b.clip.startsWith('polygon('));
   assert.equal(nearestSlot(ROOM_SLOTS.filter(q=>slotOpen(q,level)),level,b.x,b.y,'wall'),s.id);
  }
+});
+
+test('upper lamp-side slots are entirely clear of both pendants & the pipe for all 3 decorations',()=>{
+ for(let level=1;level<=3;level++){
+  const mounts=ROOM_SLOTS.filter(s=>s.side==='right'&&s.tier==='upper'&&slotOpen(s,level));
+  assert.equal(mounts.length,level+1);
+  for(const slot of mounts)for(const id of ['clock','poster','notice']){
+   assert(canHang(slot,level,id),slot.id+':'+id);
+   assert(!wallFixtures(level).some(f=>wallOverlap(wallItemRect(slot,level,id),f)),slot.id+':'+id);
+   assert(!wallFixtures(level).some(f=>wallOverlap(wallMount(slot,level),f)),slot.id+':guide');
+  }
+  if(level<3)assert(!slotOpen(slotInfo('wru'+(level+2)),level));
+ }
+});
+test('existing clock moves to either lamp-side slot without purchase, persists and remains when expanding',()=>{
+ const r={...room(1,700),placements:{wu3:'clock'},inventory:{clock:1}};
+ const a=moveFurniture(r,'wu3','wru1');assert(a.ok);
+ const b=moveFurniture(a.room,'wru1','wru2');assert(b.ok);
+ assert.equal(b.room.wallet,700);assert.equal(b.room.inventory.clock,1);
+ assert.deepEqual(normalizeRoom(b.room),b.room);
+ const c=expandRoom(b.room);assert(c.ok);assert.deepEqual(normalizeRoom(c.room).placements,b.room.placements);
+ assert(canHang(slotInfo('wru2'),2,'clock'));
+ assert(!purchaseAndPlace(b.room,'clock','wru3').ok);
 });
