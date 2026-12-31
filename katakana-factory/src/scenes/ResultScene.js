@@ -2,7 +2,7 @@ import { THEMES } from '../staffroom/ThemeRoomCatalog.js?v=1.3.0';
 import { creditRun } from '../staffroom/StaffRoomState.js?v=1.3.0';
 import { getRankRun } from '../game/RankEvaluation.js';
 import { $ } from '../UI.js';
-import { beginPlay } from '../game/DevSettings.js';
+import { beginPlay } from '../game/DevSettings.js?v=1.3.1';
 import { ADVANCED_MODE_NAME } from '../game/BuildMode.js';
 import { transitionOnce } from '../game/Transitions.js';
 import { ResultPrint, receiptData } from '../game/ResultPrint.js';

@@ -1,7 +1,7 @@
 import { transitionOnce } from './Transitions.js';
 import { ADVANCED_MODE_NAME } from './BuildMode.js';
 import { CONFIG, snapshotConfig } from '../config.js';
-import { GameSession } from './GameSession.js';
+import { GameSession, createPublicSession } from './GameSession.js?v=1.3.1';
 import { seededRandom } from './SeededRandom.js';
 import { validateSchedule } from './ScheduleValidator.js';
 
@@ -89,7 +89,7 @@ export function beginPlay(app, scene, { replay = false, gameMode = (replay ? app
   if (gameMode === 'advanced' && !app.storage?.canAccessAdvanced()) { app.devUI?.showError('通常モードでAランクをとると' + ADVANCED_MODE_NAME + 'を解放できます。'); return false; }
   return transitionOnce(scene, () => {
   try {
-    const session = app.debug ? app.dev.createSession({ replay, gameMode }) : new GameSession(app.products, CONFIG, Math.random, { gameMode });
+    const session = app.debug ? app.dev.createSession({ replay, gameMode }) : createPublicSession(app, gameMode);
     app.audio.unlock(); scene.scene.start('Game', { session });
     return true;
   } catch (error) { app.devUI?.showError(error.message); return false; }

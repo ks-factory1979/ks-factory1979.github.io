@@ -1,4 +1,4 @@
-import { GameSession } from './GameSession.js';
+import { GameSession } from './GameSession.js?v=1.3.1';
 import { CONFIG, snapshotConfig } from '../config.js';
 import { RHYTHM } from './Rhythm.js';
 

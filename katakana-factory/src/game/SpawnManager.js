@@ -1,8 +1,8 @@
-import { shuffle } from './OrderManager.js';
+import { shuffle } from './OrderManager.js?v=1.3.1';
 import { arrivalOffsets } from './ScheduleValidator.js';
 
 export class SpawnManager {
-  constructor(products, orders, config, random = Math.random) {
+  constructor(products, orders, config, random = Math.random, rotation = null) {
     this.items = [];
     const travel = (config.belt.gateX - config.belt.startX) / config.belt.speed * 1000;
     let serial = 0;
@@ -15,7 +15,7 @@ export class SpawnManager {
       const others = products.filter(p => p.id !== order.productId);
       offsets.forEach((offset, index) => {
         const isTarget = targets.has(index);
-        const productId = isTarget ? order.productId : others[Math.floor(random() * others.length)].id;
+        const productId = isTarget ? order.productId : rotation ? rotation.pickDistractor([order.productId]) : others[Math.floor(random() * others.length)].id;
         const gateTime = order.start + offset;
         this.items.push({ id: serial++, productId, lane: (index + parity) % 2,
           spawnTime: gateTime - travel, gateTime, orderIndex: order.index, isTarget, judged: false });

@@ -1,5 +1,5 @@
 import { GameClock } from './GameClock.js';
-import { SETTINGS_FIELDS, settingsValues, beginPlay } from './DevSettings.js';
+import { SETTINGS_FIELDS, settingsValues, beginPlay } from './DevSettings.js?v=1.3.1';
 import { $ } from '../UI.js';
 import { arrivalSignature } from './SeededRandom.js';
 

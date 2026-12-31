@@ -1,11 +1,12 @@
-import { OrderManager } from './OrderManager.js';
-import { AdvancedOrderManager, AdvancedSpawnManager } from './AdvancedMode.js';
-import { SpawnManager } from './SpawnManager.js';
+import { OrderManager } from './OrderManager.js?v=1.3.1';
+import { AdvancedOrderManager, AdvancedSpawnManager } from './AdvancedMode.js?v=1.3.1';
+import { SpawnManager } from './SpawnManager.js?v=1.3.1';
 import { ScanJudge } from './ScanJudge.js';
 import { ScoreManager } from './ScoreManager.js';
 import { CONFIG, snapshotConfig } from '../config.js';
 import { assertSchedule } from './ScheduleValidator.js';
 import { PlayAnalytics } from './PlayAnalytics.js';
+import { ProductRotation } from './ProductRotation.js?v=1.3.1';
 import { layoutId } from './SeededRandom.js';
 
 export class GameSession {
@@ -17,8 +18,8 @@ export class GameSession {
     if (options.schedule && options.schedule.orders.some(order => Boolean(order.laneOrders) !== advanced)) throw new Error('注文のモードが一致しません。');
     const Orders = advanced ? AdvancedOrderManager : OrderManager;
     const Spawn = advanced ? AdvancedSpawnManager : SpawnManager;
-    this.orders = new Orders(products, this.config, random, options.schedule?.orders);
-    this.items = options.schedule ? options.schedule.items.map(item => ({ ...item, judged: false })) : new Spawn(products, this.orders.orders, this.config, random).items;
+    this.orders = new Orders(products, this.config, random, options.schedule?.orders, options.productRotation);
+    this.items = options.schedule ? options.schedule.items.map(item => ({ ...item, judged: false })) : new Spawn(products, this.orders.orders, this.config, random, options.productRotation).items;
     assertSchedule(this.config, products, { orders: this.orders.orders, items: this.items });
     this.mode = options.mode ?? (options.seed != null || options.schedule ? 'development' : 'normal');
     this.seed = options.seed ?? null; this.clockManipulated = false;
@@ -72,4 +73,14 @@ export class GameSession {
     return { orders: this.orders.orders.map(order => ({ ...order, ...(order.laneOrders ? { laneOrders: order.laneOrders.map(target => ({ ...target })) } : {}) })),
       items: this.items.map(({ id, productId, lane, spawnTime, gateTime, orderIndex, isTarget }) => ({ id, productId, lane, spawnTime, gateTime, orderIndex, isTarget })) };
   }
+}
+
+// Only public shifts draw from the browser's rotation; tutorial, seeded tests
+// and explicit development replays retain their original independent schedule.
+export function createPublicSession(app, gameMode = 'normal', random = Math.random) {
+  app.productRotation ??= new ProductRotation(app.products);
+  const productRotation = app.productRotation.prepare(random);
+  const session = new GameSession(app.products, CONFIG, random, { gameMode, productRotation });
+  productRotation.commit(); // Save only after the complete schedule passes validation.
+  return session;
 }

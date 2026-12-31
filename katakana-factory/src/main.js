@@ -8,12 +8,12 @@ import { AudioManager } from './game/AudioManager.js?v=1.2.8';
 import { UI, $ } from './UI.js';
 import { BootScene } from './scenes/BootScene.js';
 import { FactoryAssetsScene } from './scenes/FactoryAssetsScene.js';
-import { TitleScene } from './scenes/TitleScene.js?v=1.3.0';
-import { GameScene } from './scenes/GameScene.js';
-import { TutorialScene } from './scenes/TutorialScene.js';
-import { ResultScene } from './scenes/ResultScene.js?v=1.3.0';
-import { installDebug } from './game/DebugTools.js';
-import { DevSettings } from './game/DevSettings.js';
+import { TitleScene } from './scenes/TitleScene.js?v=1.3.1';
+import { GameScene } from './scenes/GameScene.js?v=1.3.1';
+import { TutorialScene } from './scenes/TutorialScene.js?v=1.3.1';
+import { ResultScene } from './scenes/ResultScene.js?v=1.3.1';
+import { installDebug } from './game/DebugTools.js?v=1.3.1';
+import { DevSettings } from './game/DevSettings.js?v=1.3.1';
 
 import { applyVisualTheme, PALETTE } from './visuals/visualConfig.js';
 import { installLayoutGuide } from './visuals/LayoutGuide.js';

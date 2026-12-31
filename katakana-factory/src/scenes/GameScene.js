@@ -1,11 +1,11 @@
-import { TutorialSession } from '../game/TutorialSession.js';
+import { TutorialSession } from '../game/TutorialSession.js?v=1.3.1';
 import { transitionOnce, acknowledgeIntro } from '../game/Transitions.js';
 import { CONFIG } from '../config.js';
 import { GameClock } from '../game/GameClock.js';
-import { GameSession } from '../game/GameSession.js';
+import { createPublicSession } from '../game/GameSession.js?v=1.3.1';
 import { BeltManager } from '../game/BeltManager.js';
 import { $ } from '../UI.js';
-import { beginPlay } from '../game/DevSettings.js';
+import { beginPlay } from '../game/DevSettings.js?v=1.3.1';
 import { ADVANCED_MODE_NAME } from '../game/BuildMode.js';
 import { RhythmMonitor } from '../game/RhythmMonitor.js';
 
@@ -14,7 +14,7 @@ export class GameScene extends Phaser.Scene {
   create({ session } = {}) {
     this.app = this.registry.get('app'); this.app.ui.use(this, 'play-ui');
     this.clock = new GameClock(); this.completed = false; this.lastFeedback = [-Infinity, -Infinity];
-    this.session = this.tutorial ? new TutorialSession(this.app.products) : session ?? (this.app.debug ? this.app.dev.createSession() : new GameSession(this.app.products, CONFIG));
+    this.session = this.tutorial ? new TutorialSession(this.app.products) : session ?? (this.app.debug ? this.app.dev.createSession() : createPublicSession(this.app));
     const advanced = this.session.gameMode === 'advanced' && !this.tutorial;
     this.app.ui.setAdvanced(advanced);
     this.app.audio.prepareSession(this.session, this.tutorial);

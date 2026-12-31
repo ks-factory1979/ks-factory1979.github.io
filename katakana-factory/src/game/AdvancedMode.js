@@ -1,18 +1,19 @@
-import { OrderManager, shuffle } from './OrderManager.js';
+import { OrderManager, shuffle } from './OrderManager.js?v=1.3.1';
 import { arrivalOffsets } from './ScheduleValidator.js';
 import { ADVANCED_MODE_NAME } from './BuildMode.js';
 
 // Orders remain a shared six-second window; laneOrders adds separate requests.
-// Normal mode retains its original OrderManager, SpawnManager and RNG sequence.
+// The optional public rotation also applies to both advanced lanes.
 export class AdvancedOrderManager extends OrderManager {
-  constructor(products, config, random = Math.random, retainedOrders = null) {
+  constructor(products, config, random = Math.random, retainedOrders = null, rotation = null) {
     super(products, config, random, []);
     if (retainedOrders) {
       this.orders = retainedOrders.map(order => ({ ...order, laneOrders: order.laneOrders?.map(target => ({ ...target })) }));
       return;
     }
     if (new Set(products.map(p => p.id)).size < 2) throw new Error(ADVANCED_MODE_NAME + 'には商品が2種類以上必要です。');
-    const deck = shuffle(products, random), count = Math.ceil(config.durationMs / config.orderMs);
+    const count = Math.ceil(config.durationMs / config.orderMs);
+    const deck = rotation ? rotation.drawOrders(count * 2) : shuffle(products, random);
     this.orders = Array.from({ length: count }, (_, index) => {
       const upper = deck[(index * 2) % deck.length], lower = deck[(index * 2 + 1) % deck.length];
       const laneOrders = [upper, lower].map(({ id, label }) => ({ productId: id, label }));
@@ -23,7 +24,7 @@ export class AdvancedOrderManager extends OrderManager {
 }
 
 export class AdvancedSpawnManager {
-  constructor(products, orders, config, random = Math.random) {
+  constructor(products, orders, config, random = Math.random, rotation = null) {
     this.items = [];
     const travel = (config.belt.gateX - config.belt.startX) / config.belt.speed * 1000;
     const extraLane = Math.floor(random() * 2);
@@ -49,7 +50,7 @@ export class AdvancedSpawnManager {
         const requested = order.laneOrders[lane], opposite = order.laneOrders[1 - lane];
         const others = products.filter(p => p.id !== requested.productId);
         const productId = isTarget ? requested.productId : index === crossLaneTrap ? opposite.productId :
-          others[Math.floor(random() * others.length)].id;
+          rotation ? rotation.pickDistractor([requested.productId, opposite.productId]) : others[Math.floor(random() * others.length)].id;
         const gateTime = order.start + offset;
         this.items.push({ id: serial++, productId, lane, spawnTime: gateTime - travel, gateTime,
           orderIndex: order.index, isTarget, judged: false });
