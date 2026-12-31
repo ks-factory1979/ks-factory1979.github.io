@@ -1,7 +1,8 @@
-import { furnitureBounds, facing } from './StaffRoomAssets.js?v=1.2.6';
-import { CONTACT_HINTS, CONTACT_ASPECTS, LEGACY_CONTACT_HINTS, LEGACY_CONTACT_ASPECTS } from './FurnitureContact.js?v=1.2.6';
+import { furnitureBounds, facing } from './StaffRoomAssets.js?v=1.2.8';
+import { CONTACT_HINTS, CONTACT_ASPECTS, LEGACY_CONTACT_HINTS, LEGACY_CONTACT_ASPECTS } from './FurnitureContact.js?v=1.2.8';
+import { FURNITURE_EDGES, RUG_AXES } from './FurnitureAlignment.js?v=1.2.8';
 import { roomSize } from './RoomDimensions.js';
-import { wallMount, wallItemRect } from './WallPlacement.js?v=1.2.6';
+import { wallMount, wallItemRect } from './WallPlacement.js?v=1.2.8';
 // The original 1280×720 design coordinates. Texture art is rasterized at 2×
 // or 4× pixel resolution; projected cell centers match browser hit areas.
 export const ISO = Object.freeze({ x: 640, rearY: 310, tileX: 76, tileY: 24, z: 109, slope: .32 });
@@ -67,6 +68,58 @@ export function furniturePoseLayout(id,turn=0,half=1){
   }
   return {...layout,w:layout.w*half,h:layout.h*half};
 }
+// Alignment uses measured ground edges without changing a single physical
+// collision bound. Two continuous vertical shears meet at the front corner;
+// each visible face gets the exact room slope. Source X and vertical heights
+// are unchanged (no horizontal mirroring or global height compression).
+const alignedCache=new Map();
+export function alignedFurnitureLayout(id,turn=0,half=1){
+  const t=cardinal(turn),key=id+':'+t;
+  let f=alignedCache.get(key);
+  if(!f){
+    const old=furniturePoseLayout(id,t),b=furnitureBounds(id,1);if(!old||!b)return null;
+    const edges=FURNITURE_EDGES[old.key],hints=CONTACT_HINTS[old.key]??[],a=CONTACT_ASPECTS[old.key]??b.w/b.h;
+    const px=edges?edges[2]-.5:0,sl=edges?ISO.slope-edges[0]:0,sr=edges?-ISO.slope-edges[1]:0;
+    const dyWarp=x=>(x<px?sl:sr)*(x-px);
+    const coords=(scale)=>hints.map(([x,y])=>{
+      const X=b.w*scale*(x-.5),Y=.10+b.w*scale*((y-1)/a+dyWarp(x-.5));
+      return [X,Y];
+    });
+    const uv=points=>{
+      if(!points.length)return null;
+      const us=points.map(([x,y])=>(x+y/ISO.slope)/2),vs=points.map(([x,y])=>(-x+y/ISO.slope)/2);
+      return {uMin:Math.min(...us),uMax:Math.max(...us),vMin:Math.min(...vs),vMax:Math.max(...vs)};
+    };
+    let scale=old.scale,du=old.du,dv=old.dv;
+    if(edges&&hints.length){
+      const expected=furnitureFootprint(id,t),actual=uv(coords(1));
+      if(expected&&actual){
+        // Never grow compared with v1.2.8 or let any low contact extend
+        // beyond the existing rectangle. Original collision margin is intact.
+        scale=Math.min(old.scale,(span(expected,'u')-.012)/Math.max(.01,span(actual,'u')),(span(expected,'v')-.012)/Math.max(.01,span(actual,'v')));
+        const scaled=uv(coords(scale));du=center(expected,'u')-center(scaled,'u');dv=center(expected,'v')-center(scaled,'v');
+      }
+    }
+    const w=b.w*scale,h=w/a,pivot=w*px,warpL=w*dyWarp(-.5),warpR=w*dyWarp(.5);
+    const yMin=.10-h+Math.min(0,warpL,warpR),yMax=.10+Math.max(0,warpL,warpR);
+    f=Object.freeze({key:old.key,w,h,du,dv,scale,pivot,sl,sr,aligned:!!edges,top:yMin,bottom:yMax,baseline:.10,contacts:coords(scale)});
+    alignedCache.set(key,f);
+  }
+  return {...f,w:f.w*half,h:f.h*half,pivot:f.pivot*half,top:f.top*half,bottom:f.bottom*half,baseline:f.baseline*half,contacts:f.contacts.map(([x,y])=>[x*half,y*half])};
+}
+// A woven rug is a floor plane, not an upright sprite. Unproject its
+// measured image principal axes and map them onto the two actual floor axes.
+// Uniform logical oval aspect and positive determinant keep all four
+// independent rasters intact; no flipping or arbitrary vertical skew.
+export function rugTransform(turn,w){
+  const t=cardinal(turn),r=RUG_AXES['rug-'+t];if(!r)return null;
+  const ratio=1.82,minor=w/Math.hypot(ratio,1),major=ratio*minor,sign=t%2===0?1:-1;
+  const uX=major,uY=ISO.slope*sign*major,vX=-sign*minor,vY=ISO.slope*minor;
+  const a=uX*r.cos/r.major-vX*r.sin/r.minor,c=uX*r.sin/r.major+vX*r.cos/r.minor;
+  const b=uY*r.cos/r.major-vY*r.sin/r.minor,d=uY*r.sin/r.major+vY*r.cos/r.minor;
+  return {a,b,c,d,e:-a*r.cx-c*r.cy,f:-b*r.cx-d*r.cy,w,h:w*ISO.slope,
+    majorSlope:uY/uX,minorSlope:vY/vX};
+}
 export function furnitureAnchor(level,col,row,id,turn=0){
   const u=col+.5,v=row+.5,f=furnitureFootprint(id,turn);
   if(!f)return {u,v,centerU:u,centerV:v};
@@ -94,10 +147,10 @@ export function slotBox(slot,level,occupied=false,editing=false,turn=0){
   // In viewing mode, occupied furniture is clickable on its body as well
   // as its projected base. Editing keeps all floor destinations available.
   const bounds=typeof occupied==='string'?furnitureBounds(occupied,tileHalf(level)):null;
-  if(slot.kind==='rug'&&bounds&&!editing)return {x:p[0],y:p[1],w:bounds.w,h:bounds.w*ISO.slope*.94,shape:'rug'};
+  if(slot.kind==='rug'&&bounds&&!editing)return {x:p[0],y:p[1],w:bounds.w,h:bounds.w*ISO.slope,shape:'rug'};
   if(bounds&&!editing&&occupied!=='rug'){
-    const anchor=furnitureAnchor(level,slot.col,slot.row,occupied,turn),layout=furniturePoseLayout(occupied,turn,tileHalf(level)),q=project(level,anchor.u+layout.du,anchor.v+layout.dv);
-    return {x:q[0],y:q[1]+tileHalf(level)*.10-layout.h*.5,w:Math.max(44,layout.w),h:Math.max(44,layout.h),shape:'object',depth:anchor.centerU+anchor.centerV};
+    const anchor=furnitureAnchor(level,slot.col,slot.row,occupied,turn),layout=alignedFurnitureLayout(occupied,turn,tileHalf(level)),q=project(level,anchor.u+layout.du,anchor.v+layout.dv);
+    return {x:q[0],y:q[1]+(layout.top+layout.bottom)*.5,w:Math.max(44,layout.w),h:Math.max(44,layout.bottom-layout.top),shape:'object',depth:anchor.centerU+anchor.centerV};
   }
   return {x:p[0],y:p[1],w:tileHalf(level)*2-3,h:tileHalf(level)*ISO.slope*2-1,shape:'diamond'};
 }

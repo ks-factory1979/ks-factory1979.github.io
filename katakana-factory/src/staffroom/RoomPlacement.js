@@ -1,6 +1,6 @@
 // All solid furniture collision tests live in the floor's unprojected U/V
 // plane; screen rectangles overlap normally in an isometric room.
-import { furnitureAnchor } from './IsoRoomGeometry.js?v=1.2.6';
+import { furnitureAnchor } from './IsoRoomGeometry.js?v=1.2.8';
 const MIN_INTERSECTION=.045;
 export function furnitureRect(level,slot,id,turn=0){
   if(slot?.kind!=='floor'||!id||id==='rug')return null;

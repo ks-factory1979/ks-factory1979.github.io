@@ -1,4 +1,4 @@
-import { creditRun } from '../staffroom/StaffRoomState.js?v=1.2.6';
+import { creditRun } from '../staffroom/StaffRoomState.js?v=1.2.8';
 import { getRankRun } from '../game/RankEvaluation.js';
 import { $ } from '../UI.js';
 import { beginPlay } from '../game/DevSettings.js';
