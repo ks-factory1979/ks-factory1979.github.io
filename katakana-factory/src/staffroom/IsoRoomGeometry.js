@@ -130,6 +130,23 @@ export function furnitureAnchor(level,col,row,id,turn=0){
   const b=clamp(v-centerV,wallMargin-f.vMin,n-edgeMargin-f.vMax);
   return {u:a,v:b,centerU:a+centerU,centerV:b+centerV,footprint:f};
 }
+// A wall-side grid cell is a request to put the furniture against that
+// wall, rather than at the center of the whole tile. Snap the calibrated
+// physical contact silhouette to the rear wall plane (U=0 / V=0). The small
+// baseboard allowance avoids clipping the wall. This is a visual anchor:
+// furnitureAnchor() stays the canonical saved-placement/collision geometry.
+export const BACK_WALL_CLEARANCE=.075;
+export function furnitureVisualAnchor(level,col,row,id,turn=0){
+  const a=furnitureAnchor(level,col,row,id,turn);
+  if(id==='rug'||!a.footprint||(col!==0&&row!==0))return a;
+  const l=alignedFurnitureLayout(id,turn);
+  if(!l?.contacts?.length)return a;
+  const minU=Math.min(...l.contacts.map(([x,y])=>a.u+l.du+(x+y/ISO.slope)/2));
+  const minV=Math.min(...l.contacts.map(([x,y])=>a.v+l.dv+(-x+y/ISO.slope)/2));
+  const du=col===0?Math.max(0,minU-BACK_WALL_CLEARANCE):0;
+  const dv=row===0?Math.max(0,minV-BACK_WALL_CLEARANCE):0;
+  return {...a,u:a.u-du,v:a.v-dv,centerU:a.centerU-du,centerV:a.centerV-dv};
+}
 export function slotBox(slot,level,occupied=false,editing=false,turn=0){
   if(slot.kind==='wall'){
     // Use the actual guide/art polygon and its projected bounding box.
@@ -149,7 +166,7 @@ export function slotBox(slot,level,occupied=false,editing=false,turn=0){
   const bounds=typeof occupied==='string'?furnitureBounds(occupied,tileHalf(level)):null;
   if(slot.kind==='rug'&&bounds&&!editing)return {x:p[0],y:p[1],w:bounds.w,h:bounds.w*ISO.slope,shape:'rug'};
   if(bounds&&!editing&&occupied!=='rug'){
-    const anchor=furnitureAnchor(level,slot.col,slot.row,occupied,turn),layout=alignedFurnitureLayout(occupied,turn,tileHalf(level)),q=project(level,anchor.u+layout.du,anchor.v+layout.dv);
+    const anchor=furnitureVisualAnchor(level,slot.col,slot.row,occupied,turn),layout=alignedFurnitureLayout(occupied,turn,tileHalf(level)),q=project(level,anchor.u+layout.du,anchor.v+layout.dv);
     return {x:q[0],y:q[1]+(layout.top+layout.bottom)*.5,w:Math.max(44,layout.w),h:Math.max(44,layout.bottom-layout.top),shape:'object',depth:anchor.centerU+anchor.centerV};
   }
   return {x:p[0],y:p[1],w:tileHalf(level)*2-3,h:tileHalf(level)*ISO.slope*2-1,shape:'diamond'};

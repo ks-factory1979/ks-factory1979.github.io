@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import {FLOOR_ART,facing,artPath} from '../src/staffroom/StaffRoomAssets.js';
 import {FURNITURE_EDGES,RUG_AXES} from '../src/staffroom/FurnitureAlignment.js';
-import {ISO,tileHalf,project,furnitureFootprint,furnitureAnchor,furniturePoseLayout,alignedFurnitureLayout,slotBox,rugTransform} from '../src/staffroom/IsoRoomGeometry.js';
+import {ISO,tileHalf,project,furnitureFootprint,furnitureAnchor,furnitureVisualAnchor,furniturePoseLayout,alignedFurnitureLayout,slotBox,rugTransform} from '../src/staffroom/IsoRoomGeometry.js';
 import {CONTACT_ASPECTS} from '../src/staffroom/FurnitureContact.js';
 import {ROOM_SLOTS,roomSize,slotOpen,defaultRoom,purchaseAndPlace,rotationAt,normalizeRoom,rotateFurniture,removeFurniture,moveFurniture} from '../src/staffroom/StaffRoomState.js';
 const near=(a,b,eps=1e-9)=>assert(Math.abs(a-b)<eps,`${a} != ${b}`);
@@ -32,7 +32,8 @@ test(id+' all rotations: edges align with floor, no distortion, contacts inside 
   const f=furnitureFootprint(id,turn);
   for(let level=1;level<=3;level++)for(const s of fslots(level)){
    const a=furnitureAnchor(level,s.col,s.row,id,turn),half=tileHalf(level),m=alignedFurnitureLayout(id,turn,half);
-   const q=project(level,a.u+m.du,a.v+m.dv),b=slotBox(s,level,id,false,turn);
+   const visible=furnitureVisualAnchor(level,s.col,s.row,id,turn);
+   const q=project(level,visible.u+m.du,visible.v+m.dv),b=slotBox(s,level,id,false,turn);
    assert(b.w>=m.w-1e-7&&b.h>=m.bottom-m.top-1e-7);near(b.x,q[0]);near(b.y,q[1]+(m.top+m.bottom)/2);
    for(const [x,y] of m.contacts){
     const U=a.u+m.du+(x+y/ISO.slope)/(2*half),V=a.v+m.dv+(-x+y/ISO.slope)/(2*half);

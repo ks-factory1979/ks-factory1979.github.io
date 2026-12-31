@@ -1,5 +1,5 @@
 import { ROOM_SLOTS, slotOpen, roomSize, furniture as furnitureInfo } from './StaffRoomState.js?v=1.3.0';
-import { project, tileHalf, ISO, furnitureAnchor, alignedFurnitureLayout, rugTransform } from './IsoRoomGeometry.js?v=1.2.8';
+import { project, tileHalf, ISO, furnitureVisualAnchor, alignedFurnitureLayout, rugTransform } from './IsoRoomGeometry.js?v=1.3.2';
 import { wallFixtures, wallMount, wallItemRect } from './WallPlacement.js?v=1.2.8';
 import { orderFurnitureParts } from './FurnitureGeometry.js';
 import { ALL_ROOM_ART, WALL_ART, FLOOR_ART, facing, furnitureBounds, artPath, iconPath } from './StaffRoomAssets.js?v=1.2.8';
@@ -196,7 +196,7 @@ export class StaffRoomView {
   groundShadow(id,u,v,turn=0){
     const pose=facing(id,turn),img=this.assets.get(pose.key),b=alignedFurnitureLayout(id,turn,tileHalf(this.level));
     if(!img||!b||!b.contacts.length)return;
-    const anchor=furnitureAnchor(this.level,u,v,id,turn);
+    const anchor=furnitureVisualAnchor(this.level,u,v,id,turn);
     const [x,y]=this.point(anchor.u+b.du,anchor.v+b.dv),half=tileHalf(this.level),ctx=this.ctx;
     const W=b.w/SCALE;
     const feet=b.contacts.map(([dx,dy])=>[x+dx/SCALE,y+dy/SCALE]);
@@ -218,7 +218,7 @@ export class StaffRoomView {
   }
   sprite(id,u,v,turn=0){
     const pose=facing(id,turn),img=this.assets.get(pose.key),b=alignedFurnitureLayout(id,turn,tileHalf(this.level));
-    const anchor=furnitureAnchor(this.level,u,v,id,turn);
+    const anchor=furnitureVisualAnchor(this.level,u,v,id,turn);
     if(!img||!b){this.furniture(id,anchor.centerU-.5,anchor.centerV-.5,turn);return;}
     const point=this.point(anchor.u+b.du,anchor.v+b.dv),ctx=this.ctx;
     const W=b.w/SCALE,H=b.h/SCALE;
@@ -320,7 +320,7 @@ export class StaffRoomView {
     // top and side planes, shadow and front details, with no label on the art.
     const floor=ROOM_SLOTS.filter(s=>s.kind==='floor'&&slotOpen(s,room.level)&&room.placements[s.id])
       .sort((a,b)=>{
-        const pose=s=>furnitureAnchor(room.level,s.col,s.row,room.placements[s.id],room.rotations?.[s.id]??0);
+        const pose=s=>furnitureVisualAnchor(room.level,s.col,s.row,room.placements[s.id],room.rotations?.[s.id]??0);
         const pa=pose(a),pb=pose(b);
         return pa.centerU+pa.centerV-pb.centerU-pb.centerV||a.row-b.row;
       });
