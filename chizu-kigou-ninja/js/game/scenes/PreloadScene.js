@@ -69,6 +69,10 @@
         }
       }
 
+      for (const item of MapSymbolNinja.TrainingBackgrounds.availableAssets(MapSymbolNinja.economy?.getState())) {
+        this.load.image(item.textureKey, item.path);
+      }
+
       // Shop textures share embedded optimized PNGs, including file:// startup.
       for (const [key, uri] of Object.entries(MapSymbolNinja.ShopAssetData || {})) this.load.image(key, uri);
 

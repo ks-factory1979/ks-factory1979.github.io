@@ -146,7 +146,15 @@
       if (this.devElement !== null) this.equippedSword = this.devElement;
       window.__NINJA_QA.equippedSword = this.equippedSword;
       window.__NINJA_QA.gameSettings = this.tuning;
-      UI.drawBackground(this, { dim: 0 });
+      // Cosmetic snapshot once per run; the timer, cards, scoring and ZONE
+      // code are untouched. Fall back to the free default if an asset failed.
+      const bgState = MapSymbolNinja.economy?.load();
+      const selectedBg = MapSymbolNinja.TrainingBackgrounds.get(bgState?.equippedBackground);
+      const cosmetic = selectedBg?.month && bgState.ownedBackgrounds.includes(selectedBg.id) &&
+        this.textures.exists(selectedBg.textureKey);
+      if (cosmetic) UI.coverBackground(this, selectedBg.textureKey, .12);
+      else UI.drawBackground(this, { dim: 0 });
+      window.__NINJA_QA.trainingBackground = cosmetic ? selectedBg.id : MapSymbolNinja.TrainingBackgrounds.defaultId;
       this.gameModel = new MapSymbolNinja.MapSymbolGame(selection.symbols);
       this.progressManager = manager;
       this.progressManager.beginSession(this.progressEnabled);

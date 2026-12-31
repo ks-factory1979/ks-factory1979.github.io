@@ -68,7 +68,7 @@
   app.PonkichiConfig = {logChance:.05, logMs:800, tapCooldown:900, greetMs:2100, reactionMs:1750};
   const path = "./assets/characters/ponkichi/ponkichi_";
   const reduced = () => window.__NINJA_REDUCED_MOTION || app.EffectPreferences.load().id !== "standard";
-  const tabs = '<nav aria-label="売り場"><button data-tab="sword">刀</button><button data-tab="item">忍具</button></nav>';
+  const tabs = '<nav aria-label="売り場"><button data-tab="sword">刀</button><button data-tab="item">忍具</button><button data-tab="background" aria-haspopup="dialog">修行の場所</button></nav>';
   const config=app.PonkichiConfig;
   const list=app.ItemCatalog.items;
   class ItemShop {

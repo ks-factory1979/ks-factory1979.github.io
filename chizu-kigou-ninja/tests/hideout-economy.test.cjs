@@ -6,7 +6,7 @@ function setup(raw){
  const locks={request(k,...args){const fn=args.at(-1);const out=tail.then(fn);tail=out.catch(()=>{});return out}};
  const w={localStorage:storage,navigator:{locks},addEventListener(){},crypto:{randomUUID:()=>Math.random().toString(36).slice(2)+'abc'}};
  const ctx={window:w,performance:{now:()=>0},console,Math,Date};vm.createContext(ctx);
- for(const name of ['SwordPreferences','SwordCatalog','ItemCatalog','HideoutCatalog','HideoutRooms','EconomyManager']){
+ for(const name of ['SwordPreferences','SwordCatalog','ItemCatalog','HideoutCatalog','HideoutRooms','TrainingBackgroundCatalog','EconomyManager']){
   vm.runInContext(fs.readFileSync('js/game/'+name+'.js','utf8'),ctx);ctx.MapSymbolNinja=w.MapSymbolNinja
  }
  const app=w.MapSymbolNinja;
@@ -24,7 +24,7 @@ test('fresh account has no wallet and owns one cushion; rejects purchase without
 });
 test('buy, layout, storage, reload, same wallet, no double debit',async()=>{
  const {m,app,storage,locks,key}=setup(old());
- const r=await m.purchaseFurniture('hearth',7);assert.equal(r.status,'purchased');assert.equal(r.state.wallet,80);assert.equal(r.state.hideout.inventory.hearth,1);assert.equal(JSON.parse(storage.getItem(key)).schemaVersion,4);
+ const r=await m.purchaseFurniture('hearth',7);assert.equal(r.status,'purchased');assert.equal(r.state.wallet,80);assert.equal(r.state.hideout.inventory.hearth,1);assert.equal(JSON.parse(storage.getItem(key)).schemaVersion,5);
  const layout=[{key:'hearth-test',type:'hearth',u:3,v:4,rot:0}];
  let p=await m.setHideoutLayout(layout,r.state.revision);assert.equal(p.status,'placed');assert.equal(p.state.wallet,80);
  const m2=new app.EconomyManager({storage,locks});assert.deepEqual(plain(m2.getState().hideout.layout),layout);
@@ -130,4 +130,21 @@ test('wallet validation and render geometry agree across every room object and r
 test('malformed schema4 new rooms refuses all writes and does not delete prior records',async()=>{
  const {m,key,storage}=setup({...milestone(500),schemaVersion:4,hideout:{inventory:{},layout:[]},hideoutRooms:{second:{},garden:{}}});
  assert.equal(m.getState().problemCode,'saved-data-unavailable');assert.equal((await m.purchaseRoomFurniture('garden','g-stone',7)).status,'save-failed');assert(JSON.parse(storage.getItem(key)).hideoutRooms);
+});
+
+test('v4 migration and seasonal purchases preserve all three rooms, wallet, inventory, and receipts',async()=>{
+ const initial=setup({...old(),wallet:900,rewardReceipts:[{runId:'milestone-seasonal',score:250000,amount:505}]});
+ let r=await initial.m.purchaseFurniture('hearth',7);assert.equal(r.status,'purchased');
+ r=await initial.m.setHideoutLayout([{key:'hearth-test',type:'hearth',u:3,v:4,rot:0}],r.state.revision);
+ assert.equal(r.status,'placed');
+ const v4=JSON.parse(initial.storage.getItem(initial.key));v4.schemaVersion=4;delete v4.ownedBackgrounds;delete v4.equippedBackground;
+ const room=setup(v4);room.m.dateNow=()=>Date.parse('2027-01-15T00:00:00+09:00');
+ const prev=plain(room.m.getState());
+ const bought=await room.m.purchaseBackground('2027-01',prev.revision);assert.equal(bought.status,'purchased');
+ for(const k of ['hideout','hideoutRooms','ownedSwords','equippedSword','inventory','equippedItem','rewardReceipts'])assert.deepEqual(plain(bought.state[k]),prev[k]);
+ assert.equal(bought.state.wallet,prev.wallet-30);assert.equal(bought.state.schemaVersion,5);
+ const reload=new room.app.EconomyManager({storage:room.storage,locks:room.locks});
+ assert.equal(reload.getState().equippedBackground,'2027-01');
+ const persisted=room.storage.getItem(room.key);const broken={...JSON.parse(persisted)};delete broken.ownedBackgrounds;
+ room.storage.setItem(room.key,JSON.stringify(broken));assert.equal(reload.load().problemCode,'saved-data-unavailable');
 });

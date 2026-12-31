@@ -33,10 +33,12 @@
       const saveInfo = new MapSymbolNinja.UIButton(this, 150, 40, 240, "記録の保存",
         () => MapSymbolNinja.SaveInfoPanel.open(this), { fontSize: 23, depth: 950 });
       this.saveInfoButton = saveInfo;
+      const backgrounds = new MapSymbolNinja.UIButton(this, 683, 46, 300, "修行の場所", () =>
+        MapSymbolNinja.TrainingBackgroundShop.open(this, false), { fontSize: 26, depth: 950 });
       this.add.text(683, 592, "みんなで使う端末は「記録の保存」を見てね", {
         fontFamily:UI.fontFamily, fontSize:"18px", color:"#f4f2d4", stroke:"#07182c", strokeThickness:3
       }).setOrigin(.5).setDepth(110);
-      const buttons = [start, hideout, book, sword, howto, saveInfo, soundSettings];
+      const buttons = [start, hideout, book, sword, howto, saveInfo, backgrounds, soundSettings];
       if (NINJA_CONFIG.DEV_PANEL_ENABLED) {
         this.settingsButton = new MapSymbolNinja.UIButton(this, 122, 720, 202, "⚙ 設定",
           () => MapSymbolNinja.DevPanel.open(this), { fontSize: 22, depth: 950 });
@@ -57,6 +59,7 @@
       }).setOrigin(1, .5);
       UI.announce("地図記号忍者。はじめる、隠れ家、忍術帖、忍具屋、あそびかたを選んでね。みんなで使う端末は、記録の保存から案内を読んでね。");
       UI.presentUnlocks(this, this.unlockPresentations);
+      if (!this.unlockPresentations.length) MapSymbolNinja.TrainingBackgroundShop.maybeAnnounce(this);
     }
   }
   MapSymbolNinja.TitleScene = TitleScene;

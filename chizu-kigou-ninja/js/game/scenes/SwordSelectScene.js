@@ -84,6 +84,7 @@
         if (dialog && !dialog.contains(event.target)) return;
         const target = event.target.closest("button");
         if (target && (target.disabled || !target.getClientRects().length)) return;
+        if (target?.dataset.tab === "background") { app.TrainingBackgroundShop.open(this, false); return; }
         if (target?.dataset.tab) { this.switchTab(target.dataset.tab); return; }
         if (target?.dataset.item) { this.items.select(target.dataset.item); return; }
         if (target?.dataset.tool) {

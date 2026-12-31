@@ -3,8 +3,8 @@
   const app = MapSymbolNinja;
   const copy = value => JSON.parse(JSON.stringify(value));
   const integer = value => Number.isSafeInteger(value) && value >= 0;
-  const defaults = () => ({ schemaVersion: 4, hideoutRooms: app.HideoutRooms.starter(), hideout: app.HideoutCatalog.starter(), inventory: app.ItemCatalog.empty(), equippedItem: null, revision: 0, wallet: 0,
-    ownedSwords: ["none"], equippedSword: "none", rewardReceipts: [] });
+  const defaults = () => ({ schemaVersion: 5, hideoutRooms: app.HideoutRooms.starter(), hideout: app.HideoutCatalog.starter(), inventory: app.ItemCatalog.empty(), equippedItem: null, revision: 0, wallet: 0,
+    ownedSwords: ["none"], equippedSword: "none", rewardReceipts: [], ownedBackgrounds: [app.TrainingBackgrounds.defaultId], equippedBackground: app.TrainingBackgrounds.defaultId });
   let serial = 0;
   class EconomyManager {
     constructor(options) {
@@ -13,6 +13,7 @@
       this.key = this.development ? "chizuKigouNinja_economy_dev_v1" : "chizuKigouNinja_economy_v1";
       this.backupKey = this.key + "_backup";
       this.now = o.now || (() => performance.now());
+      this.dateNow = o.dateNow || (() => Date.now());
       this.locks = null;
       try { this.locks = Object.hasOwn(o, "locks") ? o.locks : window.navigator && window.navigator.locks; } catch (_) {}
       this.storage = null;
@@ -29,7 +30,7 @@
       return { completion: 5, scoreBonus: Math.floor(safe / 500), amount: 5 + Math.floor(safe / 500), score: safe };
     }
     _validate(raw) {
-      if (!raw || typeof raw !== "object" || Array.isArray(raw) || ![1,2,3,4].includes(raw.schemaVersion) ||
+      if (!raw || typeof raw !== "object" || Array.isArray(raw) || ![1,2,3,4,5].includes(raw.schemaVersion) ||
         !integer(raw.wallet)) throw new Error("invalid-save");
       const value = defaults();
       if (!integer(raw.revision) || !Array.isArray(raw.ownedSwords) ||
@@ -52,6 +53,15 @@
       if (Array.isArray(raw.ownedSwords)) value.ownedSwords = Array.from(new Set(["none",
         ...raw.ownedSwords.filter(id => app.SwordCatalog.has(id))]));
       value.equippedSword = value.ownedSwords.includes(raw.equippedSword) ? raw.equippedSword : "none";
+      // Schema 5 protects background ownership from older writers.
+      if (raw.schemaVersion >= 5 || "ownedBackgrounds" in raw || "equippedBackground" in raw) {
+        const bg = app.TrainingBackgrounds;
+        if (!Array.isArray(raw.ownedBackgrounds) || !raw.ownedBackgrounds.includes(bg.defaultId) ||
+            !raw.ownedBackgrounds.every(id => bg.get(id)?.released) || !raw.ownedBackgrounds.includes(raw.equippedBackground))
+          throw new Error("invalid-backgrounds");
+        value.ownedBackgrounds = Array.from(new Set(raw.ownedBackgrounds));
+        value.equippedBackground = raw.equippedBackground;
+      }
       if (raw.rewardReceipts !== undefined && !Array.isArray(raw.rewardReceipts)) throw new Error("invalid-receipts");
       const ids = new Set();
       for (const receipt of raw.rewardReceipts || []) {
@@ -262,6 +272,28 @@
         if (!app.SwordCatalog.has(id) || !next.ownedSwords.includes(id)) return { status: "unowned", changed: false };
         if (next.equippedSword === id) return { status: "equipped", changed: false, id };
         next.equippedSword = id; return { status: "equipped", changed: true, id };
+      });
+    }
+    purchaseBackground(id, expectedRevision) {
+      return this._transaction(next => {
+        const bg = app.TrainingBackgrounds, item = bg.get(id);
+        if (!item) return { status: "invalid", changed: false };
+        if (next.revision !== expectedRevision) return { status: "stale", changed: false };
+        if (next.ownedBackgrounds.includes(id)) return { status: "owned", changed: false };
+        // Check JST again inside the transaction: expiry while waiting cannot purchase.
+        if (!bg.isForSale(id, this.dateNow())) return { status: "expired", changed: false };
+        if (next.wallet < item.price) return { status: "insufficient", changed: false };
+        next.wallet -= item.price; next.ownedBackgrounds.push(id); next.equippedBackground = id;
+        return { status: "purchased", changed: true, id, paid: item.price };
+      });
+    }
+    equipBackground(id, expectedRevision) {
+      return this._transaction(next => {
+        if (next.revision !== expectedRevision) return { status: "stale", changed: false };
+        if (!app.TrainingBackgrounds.get(id) || !next.ownedBackgrounds.includes(id)) return { status: "unowned", changed: false };
+        if (next.equippedBackground === id) return { status: "unchanged", changed: false };
+        next.equippedBackground = id;
+        return { status: "equipped", changed: true, id };
       });
     }
     beginRun(eligible, rank = "genin") {
