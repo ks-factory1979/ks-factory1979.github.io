@@ -1,9 +1,11 @@
+import {createDealerRoulette} from '../dealer-roulette.mjs?v=094';
 import {createReachNotice} from './reach-notice.mjs';
 import {sfx,mountSoundControls} from './sfx.mjs';
 import {TableEffects} from './effects.mjs';
-import {CPU_LEVELS,publicTiles,Game,DOUBLE,EQUATIONS,equationText,winningForm,waitingTiles,kakeOptions,cpuKake,cpuTurn,bestDiscard,removeTiles} from './game.mjs?v=093';
+import {CPU_LEVELS,publicTiles,Game,DOUBLE,EQUATIONS,equationText,winningForm,waitingTiles,kakeOptions,cpuKake,cpuTurn,bestDiscard,removeTiles} from './game.mjs?v=094';
 const $=id=>document.getElementById(id);
 const reachNotice=createReachNotice();
+const dealerRoulette=createDealerRoulette();
 const effects=new TableEffects();
 let game=null,selected=-1,help='',reaction=null,timer=null,version=0;
 let hints=true,reorderMode=false,reorderFrom=-1,pointerDrag=null,suppressClickUntil=0;
@@ -79,7 +81,7 @@ function clearPick(){selected=-1;help='';reaction=null;reorderMode=false;reorder
 function stopTimer(){clearTimeout(timer);timer=null;}
 function schedule(){
  stopTimer();
- if(!game||setup.open||ruleDialog.open||resultDialog.open)return;
+ if(!game||setup.open||ruleDialog.open||resultDialog.open||dealerRoulette.open)return;
  if(game.phase==='result'||game.phase==='matchover'){showResult();return;}
  if(reaction)return;
  if(game.current===0){
@@ -91,7 +93,7 @@ function schedule(){
  timer=setTimeout(()=>{if(v!==version)return;step()},Math.max(game.phase==='react'?260:450,reachNotice.pauseMs()));
 }
 function step(){
- if(!game||setup.open||ruleDialog.open||resultDialog.open)return;
+ if(!game||setup.open||ruleDialog.open||resultDialog.open||dealerRoulette.open)return;
  const arranging=reorderMode,oldFrom=reorderFrom,oldHand=game.players[0].hand.slice();
  if(game.phase==='react'){
   const r=game.ronCandidates();
@@ -116,10 +118,10 @@ function step(){
  render();schedule();
 }
 function newGame(n,difficulty){
- stopTimer();reachNotice.reset();effects.reset();version++;game=new Game(n,Math.random,difficulty);clearPick();render();schedule();
+ stopTimer();reachNotice.reset();effects.reset();version++;game=new Game(n,Math.random,difficulty);clearPick();render();dealerRoulette.show(game.players.map((p,i)=>i===0?'あなた':p.name),game.dealer,{onFinish:schedule});
 }
 function playerAction(action){
- if(!game||game.current!==0||reaction||reorderMode)return;
+ if(!game||dealerRoulette.open||game.current!==0||reaction||reorderMode)return;
  let ok=false;
  if(action==='draw')ok=game.draw();
  else if(action==='discard')ok=game.discard(selected);
