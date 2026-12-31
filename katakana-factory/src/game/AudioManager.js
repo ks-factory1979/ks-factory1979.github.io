@@ -1,4 +1,4 @@
-import { AUDIO_FILES, BGM_PARTS, MUSIC, STAFFROOM_MUSIC, SFX, SOUND_KEY, SOUND_DEFAULTS, inputSound } from './audioAssets.js';
+import { AUDIO_FILES, BGM_PARTS, MUSIC, STAFFROOM_MUSIC, SFX, SOUND_KEY, SOUND_DEFAULTS, inputSound } from './audioAssets.js?v=1.2.7';
 
 const clamp = (v, fallback) => typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : fallback;
 const mod = (n, d) => ((n % d) + d) % d;
@@ -142,7 +142,7 @@ export class AudioManager {
     if (!this.started) { this.started = true; if (!this.tutorial) this.playSfx('game_start'); }
     if (!this.tutorial) {
       // Audio follows game time; it never drives it. A stopped developer clock
-      // stops music; a browser audio interruption resynchronizes both tracks.
+      // stops music; a browser audio interruption resynchronizes the track.
       this.transportFrozen = Boolean(session.clockManipulated);
       if (this.transportFrozen) this.stopMusic(); // Existing developer tools freeze their clock.
       else {
@@ -177,43 +177,41 @@ export class AudioManager {
   startMusic(time) {
     if (this.music || this.context?.state !== 'running' || this.tutorial || time >= MUSIC.duration * 1000) return;
     if (!this.buffers.has('normal')) return;
-    if (!this.buffers.has('layer') && !this.failures.has('layer')) return;
     const music = { nodes: [], envelope: null };
     try {
       // The 5ms scheduling lead is also included in the source offset, so the
       // music sample at 'when' corresponds to logical game time at 'when'.
       const lead = .005, when = this.context.currentTime + lead, offset = Math.max(0, time / 1000 + lead);
       Object.assign(music, { when, offset, origin: when - offset }); this.music = music;
-      for (const id of ['normal', 'layer']) {
-        if (!this.buffers.has(id)) continue;
-        const source = this.context.createBufferSource(), gain = this.context.createGain();
-        source.buffer = this.buffers.get(id); source.loop = id === 'layer';
-        if (source.loop) { source.loopStart = 0; source.loopEnd = MUSIC.layerLoop; }
-        gain.gain.setValueAtTime(id === 'layer' ? 0 : 1, this.context.currentTime);
-        source.connect(gain); gain.connect(this.musicBus); music.nodes.push({ id, source, gain });
-        source.start(when, id === 'layer' ? mod(offset, MUSIC.layerLoop) : offset);
-      }
+      // One uninterrupted source: do not layer the old melody over the
+      // adopted recording. Fever is an envelope on this same source.
+      const source = this.context.createBufferSource(), gain = this.context.createGain();
+      source.buffer = this.buffers.get('normal'); source.loop = false;
+      gain.gain.setValueAtTime(1, this.context.currentTime);
+      source.connect(gain); gain.connect(this.musicBus);
+      music.nodes.push({ id: 'normal', source, gain });
+      source.start(when, offset);
       this.musicStarts++;
     } catch { this.stopMusic(); }
   }
   envelopeValue(at) {
     const e = this.music?.envelope;
     if (!e || at >= e.end) return 0;
-    if (at < e.attackEnd) return e.from + (MUSIC.layerRatio - e.from) * Math.max(0, (at - e.start) / (e.attackEnd - e.start));
-    if (at > e.releaseStart) return MUSIC.layerRatio * (e.end - at) / (e.end - e.releaseStart);
-    return MUSIC.layerRatio;
+    if (at < e.attackEnd) return e.from + (MUSIC.feverBoost - e.from) * Math.max(0, (at - e.start) / (e.attackEnd - e.start));
+    if (at > e.releaseStart) return MUSIC.feverBoost * (e.end - at) / (e.end - e.releaseStart);
+    return MUSIC.feverBoost;
   }
   scheduleFever(time, until) {
     this.envelopeMusic = this.music;
-    const layer = this.music?.nodes.find(n => n.id === 'layer');
-    if (!layer) return;
-    const now = this.context.currentTime, current = this.envelopeValue(now), param = layer.gain.gain;
-    param.cancelScheduledValues(now); param.setValueAtTime(current, now);
-    if (until <= time) { param.linearRampToValueAtTime(0, now + .012); this.music.envelope = null; return; }
+    const normal = this.music?.nodes.find(n => n.id === 'normal');
+    if (!normal) return;
+    const now = this.context.currentTime, current = this.envelopeValue(now), param = normal.gain.gain;
+    param.cancelScheduledValues(now); param.setValueAtTime(1 + current, now);
+    if (until <= time) { param.linearRampToValueAtTime(1, now + .012); this.music.envelope = null; return; }
     const end = now + (until - time) / 1000;
     const attackEnd = Math.min(now + MUSIC.attack, end), releaseStart = Math.max(attackEnd, end - MUSIC.release);
-    param.linearRampToValueAtTime(MUSIC.layerRatio, attackEnd);
-    param.setValueAtTime(MUSIC.layerRatio, releaseStart); param.linearRampToValueAtTime(0, end);
+    param.linearRampToValueAtTime(1 + MUSIC.feverBoost, attackEnd);
+    param.setValueAtTime(1 + MUSIC.feverBoost, releaseStart); param.linearRampToValueAtTime(1, end);
     this.music.envelope = { start: now, from: current, attackEnd, releaseStart, end };
   }
   playSfx(id) {
@@ -271,7 +269,7 @@ export class AudioManager {
     return { bpm: MUSIC.bpm, firstDownbeatSeconds: MUSIC.firstDownbeatSeconds, musicStartContextTime: this.music?.origin ?? null,
       sourceStartContextTime: this.music?.when ?? null, positionSeconds,
       beat: positionSeconds / MUSIC.beatSeconds, bar: positionSeconds / MUSIC.barSeconds,
-      layerPhaseSeconds: mod(positionSeconds, MUSIC.layerLoop) };
+      layerPhaseSeconds: null };
   }
   diagnostics() {
     return { state: this.context?.state ?? 'locked', loaded: this.buffers.size, failed: [...this.failures],

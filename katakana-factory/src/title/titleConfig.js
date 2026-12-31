@@ -1,5 +1,5 @@
 // Title-only assets and layout metadata. Original PNG bytes are kept intact.
-export const TITLE_VERSION = '1.2.6';
+export const TITLE_VERSION = '1.2.7';
 export const TITLE_ASSETS = Object.freeze({
   background: { path: 'assets/title/title_bg_main.png', size: [1280, 720] },
   logo: { path: 'assets/title/title_logo_katakana_factory.png', size: [2079, 756], crop: [35, 152, 2025, 430] },

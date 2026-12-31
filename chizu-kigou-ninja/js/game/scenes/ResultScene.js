@@ -59,25 +59,39 @@
       this.add.text(683, 93, training ? MapSymbolNinja.StageData.getRank(result.rank).name + "・" + training.displayName : "", {
         fontFamily: UI.fontFamily, fontSize: "23px", fontStyle: "bold", color: "#e9f4ff"
       }).setOrigin(.5).setDepth(110);
-      const retry = new MapSymbolNinja.UIButton(this, 207, 675, 218, "もういちど",
+      const retry = new MapSymbolNinja.UIButton(this, 143, 675, 200, "もういちど",
         () => UI.transition(this, "GameScene", { rank: result.rank, stage: result.stage, progressEnabled: result.progressEnabled }), { fontSize: 25 });
-      const select = new MapSymbolNinja.UIButton(this, 445, 675, 218, "修行をえらぶ",
+      const select = new MapSymbolNinja.UIButton(this, 359, 675, 200, "修行をえらぶ",
         () => UI.transition(this, "TrainingSelectScene", { rank: result.rank }), { fontSize: 25 });
-      const book = new MapSymbolNinja.UIButton(this, 683, 675, 218, "忍術帖", () =>
+      const book = new MapSymbolNinja.UIButton(this, 575, 675, 200, "忍術帖", () =>
         UI.transition(this, "NinjutsuBookScene", { from: "ResultScene", rank: result.rank, stage: result.stage,
           result: MapSymbolNinja.CollectionBookModel.resultSnapshot(result) }), { fontSize: 25 });
-      const title = new MapSymbolNinja.UIButton(this, 1159, 675, 218, "タイトルへ",
+      const title = new MapSymbolNinja.UIButton(this, 1223, 675, 200, "タイトルへ",
         () => UI.transition(this, "TitleScene"), { fontSize: 23 });
-      const shop = new MapSymbolNinja.UIButton(this, 921, 675, 218, "忍具屋", () =>
+      const shop = new MapSymbolNinja.UIButton(this, 791, 675, 200, "忍具屋", () =>
         UI.transition(this, "SwordSelectScene", { from: "ResultScene", result: MapSymbolNinja.CollectionBookModel.resultSnapshot(result) }), { fontSize: 24 });
-      this.navigation = new MapSymbolNinja.BookButtonNavigation(this, [retry, select, book, shop, title]);
-      UI.keepMenuTouchTargets(this, [retry, select, book, shop, title]);
+      // Reward settlement is completed before entering ResultScene. Never leave
+      // while an unsaved reward still needs the retry button or an unlock is showing.
+      let hideoutReady = false;
+      const hideout = new MapSymbolNinja.UIButton(this, 1007, 675, 200, "隠れ家", () => {
+        if (!hideoutReady || result.koban?.pendingReward || this.transitionLock || !this.input.enabled) return;
+        this.transitionLock = true;
+        this.navigation?.setEnabled(false);
+        window.location.assign("./hideout/");
+      }, { fontSize: 25 });
+      hideout.setEnabled(false);
+      const buttons = [retry, select, book, shop, hideout, title];
+      this.navigation = new MapSymbolNinja.BookButtonNavigation(this, buttons);
+      UI.keepMenuTouchTargets(this, buttons);
+      hideout.setEnabled(false);
       UI.attachUnlockScroll(this);
       UI.createUtilityButtons(this);
       window.ninjaAudio.play("result");
-      UI.announce("しゅぎょう、おつかれさま。得点" + result.score + "点。せいかい" + result.correctCount + "回。");
+      UI.announce("しゅぎょう、おつかれさま。得点" + result.score + "点。せいかい" + result.correctCount + "回。隠れ家も選べるよ。");
       const showUnlocks = () => {
         if (!this.scene.isActive() || this.transitionLock) return;
+        hideoutReady = !result.koban?.pendingReward;
+        hideout.setEnabled(hideoutReady);
       if (result.unlockPresentations.length) UI.presentUnlocks(this, result.unlockPresentations);
       else if (!this.returnedFromBook && result.progressEnabled && MapSymbolNinja.progress.progressEnabled) {
         this.unlockPresenter = new MapSymbolNinja.ResultUnlockPresenter(this, MapSymbolNinja.progress);
