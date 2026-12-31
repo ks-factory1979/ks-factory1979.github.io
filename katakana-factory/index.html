@@ -16,10 +16,10 @@
   <link rel="stylesheet" href="./usability.css">
   <link rel="stylesheet" href="./title.css">
   <link rel="stylesheet" href="./advanced.css">
-  <link rel="stylesheet" href="./staffroom.css">
+  <link rel="stylesheet" href="./staffroom.css?v=1.3.0">
   <link rel="stylesheet" href="./responsive.css?v=1.2.3">
   <script src="./assets/vendor/phaser.min.js"></script>
-  <script type="module" src="./src/main.js?v=1.2.8"></script>
+  <script type="module" src="./src/main.js?v=1.3.0"></script>
 </head>
 <body>
   <div id="workspace">
@@ -76,7 +76,7 @@
       <button id="print-skip" aria-label="印刷演出をスキップ"><span>タップで めいさいを みる</span></button>
     </section>
     <section id="staffroom-screen" class="cover" hidden aria-label="スタッフルーム">
-      <header class="staff-head"><div class="staff-heading-copy"><h1>スタッフルーム</h1><small>バイト代で かぐを そろえよう</small></div><div class="staff-money"><small>しょじきん</small><strong id="staff-wallet">0 円</strong></div><button id="staff-sound-settings" type="button" aria-label="音のせってい">♪ 音</button><button id="staffroom-back" type="button">タイトルへ</button></header>
+      <header class="staff-head"><div class="staff-heading-copy"><h1>スタッフルーム</h1><small>バイト代で かぐを そろえよう</small></div><div class="staff-money"><small>しょじきん</small><strong id="staff-wallet">0 円</strong></div><button id="staff-theme-open" type="button" aria-label="ほかのスタッフルームへ">新しい部屋</button><button id="staff-sound-settings" type="button" aria-label="音のせってい">♪ 音</button><button id="staffroom-back" type="button">タイトルへ</button></header>
       <div class="staff-room-details"><strong id="staff-level">おへや Lv.1 / 3</strong><small id="staff-count">0 / 24 かぐ</small><button id="staff-example" type="button" aria-pressed="false">完成例をみる</button><button id="staff-rug-layer" type="button" aria-pressed="false">ラグを編集</button></div>
       <div class="staff-repair-row"><button id="staff-repair" type="button" hidden>重なりを整える</button><button id="staff-undo-repair" type="button" hidden>整える前に戻す</button></div>
       <div class="staff-room-expand"><button id="staff-expand" type="button">おへやを ひろげる</button></div>

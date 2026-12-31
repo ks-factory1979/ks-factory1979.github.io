@@ -4,3 +4,5 @@ Sound effects: original procedural sound effects for this release, generated fro
 
 ## v1.2.7
 Work-play BGM: owner-provided ACE-Step original “カタカナ工場バイト中” (approved version, filename without (1)); edited only that supplied recording to 60 seconds/160 BPM, normalized, and encoded to FLAC. No other melody is layered during fever. Title and staff-room music and all sound effects are unchanged.
+
+- v1.3.0 新3室: 制作者提供のACE-Step生成音源（カフェ・海辺・星空の3曲・Factory K’s）を使用。無音部分を調整・音量揃え、85.00秒・86.40秒・91.20秒のループに編集。

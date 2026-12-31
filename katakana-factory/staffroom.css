@@ -135,3 +135,5 @@
 /* Prices are gameplay-critical in public builds: keep them visible even on phones. */
 .staff-shop-item small{display:block!important;font-weight:800;color:#4f6348;line-height:1.05}
 @media(max-width:750px) and (orientation:landscape){.staff-shop-item small{display:block!important;font-size:9px;margin-top:1px}.staff-shop-item img{min-height:0}.staff-shop-item{grid-template-rows:minmax(0,1fr) auto}}
+
+#staff-theme-open{border:2px solid #49394d;border-radius:0;background:#e4cf8d;padding:.5cqw .7cqw;font-size:clamp(10px,1.1cqw,18px);font-weight:900;color:#3e3040;min-height:32px;box-shadow:inset 0 2px #fff0ce,inset 0 -3px #8c674d,0 2px #392d3999;white-space:nowrap}

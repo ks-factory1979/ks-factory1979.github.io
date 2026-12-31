@@ -1,7 +1,7 @@
 import { getRankRun } from '../game/RankEvaluation.js';
 import { transitionOnce, acknowledgeIntro } from '../game/Transitions.js';
 import { TitleView } from '../title/TitleView.js?v=1.2.8';
-import { installSeasonalNews } from '../title/SeasonalNews.js?v=1.2.8';
+import { installSeasonalNews } from '../title/SeasonalNews.js?v=1.3.0';
 import { $ } from '../UI.js';
 import { beginPlay } from '../game/DevSettings.js';
 import { ADVANCED_UNLOCK_POINTS } from '../game/Storage.js';
@@ -36,6 +36,7 @@ export class TitleScene extends Phaser.Scene {
     $('start-advanced').disabled = !unlocked;
     $('advanced-title-label').textContent = ADVANCED_MODE_NAME;
     $('advanced-title-detail').textContent = unlocked ? ((this.app.storage.trialPreview && state.advancedUnlocked !== true) ? '試遊で解放' : '上下べつべつ') + ' · ベスト ' + (Number(state.advancedBest) || 0).toLocaleString('ja-JP') + '円' : 'Aランク（' + ADVANCED_UNLOCK_POINTS + 'pt）で解放';
+    const here=new URL(location.href);if(here.searchParams.get('staffroom')==='1'){here.searchParams.delete('staffroom');history.replaceState(null,'',here);if(!$('seasonal-news').open)this.startStaffRoom();}
   }
   update(_time, delta) { this.view.update(delta); if (!document.hidden) this.app.audio.startTitle(); }
   startPrimary() { (this.app.storage.read().tutorialSeen || (this.app.debug && this.app.dev.tutorialSeen)) ? this.startGame() : this.openIntro(); }

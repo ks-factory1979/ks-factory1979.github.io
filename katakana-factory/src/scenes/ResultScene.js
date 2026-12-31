@@ -1,4 +1,5 @@
-import { creditRun } from '../staffroom/StaffRoomState.js?v=1.2.8';
+import { THEMES } from '../staffroom/ThemeRoomCatalog.js?v=1.3.0';
+import { creditRun } from '../staffroom/StaffRoomState.js?v=1.3.0';
 import { getRankRun } from '../game/RankEvaluation.js';
 import { $ } from '../UI.js';
 import { beginPlay } from '../game/DevSettings.js';
@@ -29,6 +30,7 @@ export class ResultScene extends Phaser.Scene {
       payment.textContent='おかねを ほぞんしています…';
       this.app.staffRoom.change(room=>creditRun(room,rankSession)).then(result=>{
         if(!this.scene.isActive())return;
+        if(result.ok&&result.unlocked?.length){$('rank-notice').textContent+='　🔓 新しい部屋が解放！';$('live-message').textContent+=' '+result.unlocked.map(id=>THEMES[id].name).join('、')+'が解放されました。';}
         payment.textContent=result.ok?'バイト代 '+finalized.money+'円 ＋ 手当200円 → '+result.amount+'円（しょじきん '+result.room.wallet+'円）'+(result.warning?' ※このページのみ':''):'おかねを ほぞんできませんでした。';
       });
     }else payment.textContent='おしごとを さいごまで がんばると おかねが もらえるよ。';

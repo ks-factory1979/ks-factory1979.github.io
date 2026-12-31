@@ -1,6 +1,7 @@
 // Owner-only free furnishing prototype. Keep it in a separate storage key;
 // do not consume or credit the factory game's real scores/records.
 export const STAFFROOM_STORAGE_KEY = 'katakana-factory-staffroom-public-v1';
+import { emptyThemes, normalizeThemes, unlockedSince } from './ThemeRoomCatalog.js?v=1.3.0';
 import { MAX_ROOM_LEVEL, roomSize } from './RoomDimensions.js';
 import { seasonalActive, SEASONAL_CATALOG } from './SeasonalCatalog.js';
 import { conflicts, planRepair } from './RoomPlacement.js?v=1.2.8';
@@ -39,7 +40,7 @@ export const ROOM_SLOTS = Object.freeze([
 const bySlot = new Map(ROOM_SLOTS.map(slot=>[slot.id,slot]));
 export function slotInfo(id){return bySlot.get(id);}
 export function slotOpen(slot,level){return Boolean(slot&&slot.col<roomSize(level)&&slot.row<roomSize(level)&&!(slot.kind==='wall'&&slot.side==='right'&&slot.tier==='upper'&&slot.col>=roomSize(level)-1));}
-export function defaultRoom(){return {schemaVersion:1,level:1,placements:{},rotations:{},wallet:0,inventory:{},receipts:{}};}
+export function defaultRoom(){return {schemaVersion:2,level:1,placements:{},rotations:{},wallet:0,inventory:{},receipts:{},lifetimeEarned:0,themeRooms:emptyThemes()};}
 export const EXPANSION_PRICE={1:1600,2:3000};
 export function ownedAvailable(room,id){return (room.inventory?.[id]??0)-Object.values(room.placements).filter(i=>i===id).length;}
 export function forSale(id,date=new Date()){return !SEASONAL_CATALOG.some(v=>v.id===id)||seasonalActive(date)?.id===id;}
@@ -57,10 +58,10 @@ export function creditRun(room,session){
  if(!id||session.mode!=='normal'||session.recordEligible!==true||session.clockManipulated||session.seed!==null||session.ended!==true||session.config?.durationMs!==60000||!session.attempted||!(session.realElapsed>=59900))return fail(room,'おしごとを さいごまで しよう！');
  if(Object.hasOwn(room.receipts,id))return {ok:true,room,message:'うけとりずみ',amount:room.receipts[id]};
  const money=session.score.summary().money;if(!Number.isSafeInteger(money)||money<0||money>1500)return fail(room,'けっかを かくにんできません。');
- const amount=money+200;return {...ok({...room,wallet:room.wallet+amount,receipts:{...room.receipts,[id]:amount}},'おかねを うけとったよ！'),amount};
+ const amount=money+200;const next={...room,wallet:room.wallet+amount,receipts:{...room.receipts,[id]:amount},lifetimeEarned:room.lifetimeEarned+amount};return {...ok(next,'おかねを うけとったよ！'),amount,unlocked:unlockedSince(room,next)};
 }
 export function normalizeRoom(value){
-  if (!value || value.schemaVersion!==1 || !Number.isInteger(value.level) || value.level<1 || value.level>MAX_ROOM_LEVEL ||
+  if (!value || ![1,2].includes(value.schemaVersion) || !Number.isInteger(value.level) || value.level<1 || value.level>MAX_ROOM_LEVEL ||
       !value.placements || typeof value.placements!=='object' || Array.isArray(value.placements)) throw Error('保存データの形式がちがいます。');
   const placements={}, rotations={};
   for(const [slotId,itemId] of Object.entries(value.placements)){
@@ -77,7 +78,16 @@ export function normalizeRoom(value){
   const wallet=value.wallet??0, inventory={...(value.inventory??{})},receipts={...(value.receipts??{})};
   if(!Number.isSafeInteger(wallet)||wallet<0||Object.entries(inventory).some(([id,n])=>!furniture(id)||!Number.isSafeInteger(n)||n<0)||Object.entries(receipts).some(([id,n])=>!id||!Number.isSafeInteger(n)||n<200||n>1700))throw Error('保存データの形式がちがいます。');
   for(const id of new Set(Object.values(placements))){const n=Object.values(placements).filter(i=>i===id).length;if((inventory[id]??0)<n) inventory[id]=n;}
-  return {schemaVersion:1, level:value.level, placements, rotations, wallet, inventory, receipts};
+  const receiptTotal=Object.values(receipts).reduce((n,amount)=>n+amount,0);
+  // Schema 1 receipts record every genuine payday. A legacy save lacking
+  // receipts may already own furniture; estimate a minimum accumulated total
+  // once from its actual wallet + paid purchases and expansions, without
+  // crediting any money. Schema 2 stores the monotonic earned total explicitly.
+  const spent=Object.entries(inventory).reduce((n,[id,count])=>n+furniture(id).price*count,0)+(value.level>=2?EXPANSION_PRICE[1]:0)+(value.level>=3?EXPANSION_PRICE[2]:0);
+  const lifetimeEarned=value.schemaVersion===1?Math.max(receiptTotal,wallet+spent):value.lifetimeEarned;
+  if(!Number.isSafeInteger(lifetimeEarned)||lifetimeEarned<0||lifetimeEarned<receiptTotal)throw Error('保存データの形式がちがいます。');
+  const themeRooms=value.schemaVersion===1?emptyThemes():normalizeThemes(value.themeRooms);
+  return {schemaVersion:2, level:value.level, placements, rotations, wallet, inventory, receipts,lifetimeEarned,themeRooms};
 }
 // Existing schema-1 rooms have no rotation map. Invalid/missing values
 // normalize to the original facing. A rotation belongs to a placed floor item.

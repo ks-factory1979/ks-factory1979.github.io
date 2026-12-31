@@ -1,4 +1,4 @@
-import { ROOM_SLOTS, slotOpen, roomSize, furniture as furnitureInfo } from './StaffRoomState.js?v=1.2.8';
+import { ROOM_SLOTS, slotOpen, roomSize, furniture as furnitureInfo } from './StaffRoomState.js?v=1.3.0';
 import { project, tileHalf, ISO, furnitureAnchor, alignedFurnitureLayout, rugTransform } from './IsoRoomGeometry.js?v=1.2.8';
 import { wallFixtures, wallMount, wallItemRect } from './WallPlacement.js?v=1.2.8';
 import { orderFurnitureParts } from './FurnitureGeometry.js';

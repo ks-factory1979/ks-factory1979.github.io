@@ -1,8 +1,9 @@
 import { $ } from '../UI.js';
 import { transitionOnce } from '../game/Transitions.js';
+import { THEMES, unlockedTheme } from '../staffroom/ThemeRoomCatalog.js?v=1.3.0';
 import { staffRoomEnabled } from '../game/BuildMode.js';
-import { FURNITURE, ROOM_SLOTS, slotOpen, furniture, addFurniture, purchaseAndPlace, buyExpansion, ownedAvailable, forSale, EXPANSION_PRICE, moveFurniture, removeFurniture, rotateFurniture, rotationAt, expandRoom, exampleRoom, roomConflicts, repairRoom, MAX_ROOM_LEVEL, STAFFROOM_STORAGE_KEY } from '../staffroom/StaffRoomState.js?v=1.2.8';
-import { StaffRoomView, isoFurnitureIcon } from '../staffroom/StaffRoomView.js?v=1.2.8';
+import { FURNITURE, ROOM_SLOTS, slotOpen, furniture, addFurniture, purchaseAndPlace, buyExpansion, ownedAvailable, forSale, EXPANSION_PRICE, moveFurniture, removeFurniture, rotateFurniture, rotationAt, expandRoom, exampleRoom, roomConflicts, repairRoom, MAX_ROOM_LEVEL, STAFFROOM_STORAGE_KEY } from '../staffroom/StaffRoomState.js?v=1.3.0';
+import { StaffRoomView, isoFurnitureIcon } from '../staffroom/StaffRoomView.js?v=1.3.0';
 import { slotBox, nearestSlot } from '../staffroom/IsoRoomGeometry.js?v=1.2.8';
 
 const yen=n=>n.toLocaleString('ja-JP')+' 円';
@@ -93,13 +94,14 @@ export class StaffRoomScene extends Phaser.Scene {
     };
     $('staff-shop-toggle').onclick=()=>{if(this.exampleMode)return;this.shopOpen=!this.shopOpen;this.drag=null;this.refresh(this.shopOpen?'かぐを えらんでね。':'かぐショップを とじたよ。');};
     $('staffroom-back').onclick=()=>this.returnTitle();
+    $('staff-theme-open').onclick=()=>{if(!this.busy){this.app.audio.stop();location.href='./rooms/?v=130';}};
     $('staff-expand').onclick=()=>this.apply(buyExpansion);
     $('staff-rotate').onclick=()=>{if(this.selection?.kind==='move'){const slot=this.selection.slot;this.apply(room=>rotateFurniture(room,slot));}};
     $('staff-remove').onclick=()=>{if(this.selection?.kind==='move'){const slot=this.selection.slot;this.apply(room=>removeFurniture(room,slot),true);}};
     $('staff-cancel').onclick=()=>{this.selection=null;this.refresh('かぐを えらんで おへやを かざろう！');};
     this.storageListener=e=>{if(e.key===STAFFROOM_STORAGE_KEY){this.repairBackup=null;this.repairAfter=null;}if(!this.exampleMode&&e.key===STAFFROOM_STORAGE_KEY){this.state=this.app.staffRoom.read();if(this.selection?.kind==='move'&&!this.state.placements[this.selection.slot])this.selection=null;this.refresh('ほかの タブの おへやを よみこんだよ。');}};
     window.addEventListener('storage',this.storageListener);
-    this.events.once('shutdown',()=>{window.removeEventListener('storage',this.storageListener);shop.replaceChildren();cells.replaceChildren();for(const id of ['staffroom-back','staff-expand','staff-rotate','staff-remove','staff-cancel','staff-shop-lounge','staff-shop-work','staff-example','staff-shop-toggle','staff-rug-layer','staff-repair','staff-undo-repair'])$(id).onclick=null;});
+    this.events.once('shutdown',()=>{window.removeEventListener('storage',this.storageListener);shop.replaceChildren();cells.replaceChildren();for(const id of ['staffroom-back','staff-theme-open','staff-expand','staff-rotate','staff-remove','staff-cancel','staff-shop-lounge','staff-shop-work','staff-example','staff-shop-toggle','staff-rug-layer','staff-repair','staff-undo-repair'])$(id).onclick=null;});
     this.refresh('ショップを ひらいて おへやを かざろう！');
   }
   choose(id){
@@ -144,6 +146,7 @@ export class StaffRoomScene extends Phaser.Scene {
     const state=this.state,selection=this.selection;
     const selectedItem=selection?.kind==='new'?furniture(selection.item):selection?.kind==='move'?furniture(state.placements[selection.slot]):null;
     $('staff-wallet').textContent=yen(this.exampleMode?this.app.staffRoom.read().wallet:state.wallet);
+    const real=this.exampleMode?this.app.staffRoom.read():state;const n=Object.keys(THEMES).filter(id=>unlockedTheme(real,id)).length;$('staff-theme-open').textContent='新しい部屋 '+n+'/3';
     $('staff-level').textContent='おへや Lv.'+state.level+' / '+MAX_ROOM_LEVEL;
     const placedCount=Object.keys(state.placements).length,rugCount=Object.keys(state.placements).filter(id=>id.startsWith('r')&&!id.startsWith('wr')).length;
     const conflictPairs=roomConflicts(state);
