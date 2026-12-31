@@ -1,9 +1,9 @@
 import { $ } from '../UI.js';
 import { transitionOnce } from '../game/Transitions.js';
 import { staffRoomEnabled } from '../game/BuildMode.js';
-import { FURNITURE, ROOM_SLOTS, slotOpen, furniture, addFurniture, purchaseAndPlace, buyExpansion, ownedAvailable, forSale, EXPANSION_PRICE, moveFurniture, removeFurniture, rotateFurniture, rotationAt, expandRoom, exampleRoom, roomConflicts, repairRoom, MAX_ROOM_LEVEL, STAFFROOM_STORAGE_KEY } from '../staffroom/StaffRoomState.js?v=1.2.5';
-import { StaffRoomView, isoFurnitureIcon } from '../staffroom/StaffRoomView.js?v=1.2.5';
-import { slotBox, nearestSlot } from '../staffroom/IsoRoomGeometry.js?v=1.2.5';
+import { FURNITURE, ROOM_SLOTS, slotOpen, furniture, addFurniture, purchaseAndPlace, buyExpansion, ownedAvailable, forSale, EXPANSION_PRICE, moveFurniture, removeFurniture, rotateFurniture, rotationAt, expandRoom, exampleRoom, roomConflicts, repairRoom, MAX_ROOM_LEVEL, STAFFROOM_STORAGE_KEY } from '../staffroom/StaffRoomState.js?v=1.2.6';
+import { StaffRoomView, isoFurnitureIcon } from '../staffroom/StaffRoomView.js?v=1.2.6';
+import { slotBox, nearestSlot } from '../staffroom/IsoRoomGeometry.js?v=1.2.6';
 
 const yen=n=>n.toLocaleString('ja-JP')+' 円';
 export class StaffRoomScene extends Phaser.Scene {

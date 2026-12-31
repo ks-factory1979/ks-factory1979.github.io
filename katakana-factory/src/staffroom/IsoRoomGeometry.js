@@ -1,7 +1,7 @@
-import { furnitureBounds, facing } from './StaffRoomAssets.js';
-import { CONTACT_HINTS, CONTACT_ASPECTS } from './FurnitureContact.js';
+import { furnitureBounds, facing } from './StaffRoomAssets.js?v=1.2.6';
+import { CONTACT_HINTS, CONTACT_ASPECTS, LEGACY_CONTACT_HINTS, LEGACY_CONTACT_ASPECTS } from './FurnitureContact.js?v=1.2.6';
 import { roomSize } from './RoomDimensions.js';
-import { wallMount, wallItemRect } from './WallPlacement.js?v=1.2.5';
+import { wallMount, wallItemRect } from './WallPlacement.js?v=1.2.6';
 // The original 1280×720 design coordinates. Texture art is rasterized at 2×
 // or 4× pixel resolution; projected cell centers match browser hit areas.
 export const ISO = Object.freeze({ x: 640, rearY: 310, tileX: 76, tileY: 24, z: 109, slope: .32 });
@@ -13,22 +13,59 @@ export function project(level,u,v,z=0){
 // Convert the raster's measured floor contacts back into the world plane.
 // The artwork's image center/bottom is not its physical base center. This
 // makes a chair or sofa occupy the intended tile by its feet, not its image.
-const footprintCache=new Map();
-export function furnitureFootprint(id,turn=0){
-  const cacheKey=id+':'+((turn%4+4)%4);
-  if(footprintCache.has(cacheKey))return footprintCache.get(cacheKey);
-  const pose=facing(id,turn),hints=CONTACT_HINTS[pose.key],a=CONTACT_ASPECTS[pose.key],b=furnitureBounds(id,1);
+const footprintCache=new Map(), layoutCache=new Map();
+const cardinal=turn=>((Number(turn)||0)%4+4)%4;
+const logicalBase=(id,t)=>id+(id==='coffee'?'-0':t<2?'-0':'-2');
+function sampleContact(id,key,mirror=false,scale=1,legacy=false){
+  const hints=(legacy?LEGACY_CONTACT_HINTS[key]:null)??CONTACT_HINTS[key],a=(legacy?LEGACY_CONTACT_ASPECTS[key]:null)??CONTACT_ASPECTS[key],b=furnitureBounds(id,1);
   if(!hints?.length||!a||!b)return null;
-  const W=b.w,H=W/a;
+  const W=b.w*scale,H=W/a;
   const uv=hints.map(([x,y])=>{
-    const dx=W*((pose.mirror?1-x:x)-.5),dy=.10+H*(y-1);
+    const dx=W*((mirror?1-x:x)-.5),dy=.10+H*(y-1);
     return [(dx+dy/ISO.slope)/2,(-dx+dy/ISO.slope)/2];
   });
-  // Include a little extra depth behind the visible feet, where the cabinet
-  // base or upholstery can extend, and the actual front contact margin.
-  const rect=Object.freeze({uMin:Math.min(...uv.map(p=>p[0]))-.10,uMax:Math.max(...uv.map(p=>p[0]))+.04,
-    vMin:Math.min(...uv.map(p=>p[1]))-.10,vMax:Math.max(...uv.map(p=>p[1]))+.04});
+  return {uMin:Math.min(...uv.map(p=>p[0])),uMax:Math.max(...uv.map(p=>p[0])),
+    vMin:Math.min(...uv.map(p=>p[1])),vMax:Math.max(...uv.map(p=>p[1]))};
+}
+const center=(r,axis)=>(r[axis+'Min']+r[axis+'Max'])/2;
+const span=(r,axis)=>r[axis+'Max']-r[axis+'Min'];
+// Keep the approved v1.2.5 physical footprint, not its mirrored pixels.
+// Rectangular furniture rotated a quarter turn swaps the floor U/V extents.
+// Preserving these exact U/V bounds keeps every saved room conflict-free
+// under the same placement rules after artwork upgrades. Coffee table is the
+// one exception: its old rear art used the wrong long-axis angle; its true
+// 180/270° poses now use the original table's correctly rotated footprint.
+// No saved placement, inventory or wallet is automatically modified.
+export function furnitureFootprint(id,turn=0){
+  const t=cardinal(turn),cacheKey=id+':'+t;
+  if(footprintCache.has(cacheKey))return footprintCache.get(cacheKey);
+  const r=sampleContact(id,logicalBase(id,t),t%2===1,1,true);
+  if(!r)return null;
+  const rect=Object.freeze({uMin:r.uMin-.10,uMax:r.uMax+.04,vMin:r.vMin-.10,vMax:r.vMax+.04});
   footprintCache.set(cacheKey,rect);return rect;
+}
+// Actual independently rendered pose is centered on the same physical foot
+// contacts. If minor image-gen perspective differences make a new pose wider,
+// scale it uniformly to keep all measured contact points inside the approved
+// logical footprint; never reflect the image or stretch its proportions.
+export function furniturePoseLayout(id,turn=0,half=1){
+  const t=cardinal(turn),key=id+':'+t,b=furnitureBounds(id,1);
+  if(!b)return null;
+  let layout=layoutCache.get(key);
+  if(!layout){
+    const pose=facing(id,t),a=CONTACT_ASPECTS[pose.key]??(b.w/b.h),actual=sampleContact(id,pose.key);
+    const expected=sampleContact(id,logicalBase(id,t),t%2===1,1,true);
+    let scale=1,du=0,dv=0;
+    if(actual&&expected&&(t%2===1||JSON.stringify(actual)!==JSON.stringify(expected))){
+      // Include the existing contact clearance only for minor pose scaling.
+      scale=Math.min(1,(span(expected,'u')+.08)/Math.max(.01,span(actual,'u')),(span(expected,'v')+.08)/Math.max(.01,span(actual,'v')));
+      const scaled=sampleContact(id,pose.key,false,scale);
+      du=center(expected,'u')-center(scaled,'u');dv=center(expected,'v')-center(scaled,'v');
+    }
+    layout=Object.freeze({w:b.w*scale,h:b.w*scale/a,du,dv,scale,key:pose.key});
+    layoutCache.set(key,layout);
+  }
+  return {...layout,w:layout.w*half,h:layout.h*half};
 }
 export function furnitureAnchor(level,col,row,id,turn=0){
   const u=col+.5,v=row+.5,f=furnitureFootprint(id,turn);
@@ -59,9 +96,8 @@ export function slotBox(slot,level,occupied=false,editing=false,turn=0){
   const bounds=typeof occupied==='string'?furnitureBounds(occupied,tileHalf(level)):null;
   if(slot.kind==='rug'&&bounds&&!editing)return {x:p[0],y:p[1],w:bounds.w,h:bounds.w*ISO.slope*.94,shape:'rug'};
   if(bounds&&!editing&&occupied!=='rug'){
-    const anchor=furnitureAnchor(level,slot.col,slot.row,occupied,turn),q=project(level,anchor.u,anchor.v);
-    const H=bounds.w/(CONTACT_ASPECTS[facing(occupied,turn).key]??(bounds.w/bounds.h));
-    return {x:q[0],y:q[1]+tileHalf(level)*.10-H*.5,w:Math.max(44,bounds.w),h:Math.max(44,H),shape:'object',depth:anchor.centerU+anchor.centerV};
+    const anchor=furnitureAnchor(level,slot.col,slot.row,occupied,turn),layout=furniturePoseLayout(occupied,turn,tileHalf(level)),q=project(level,anchor.u+layout.du,anchor.v+layout.dv);
+    return {x:q[0],y:q[1]+tileHalf(level)*.10-layout.h*.5,w:Math.max(44,layout.w),h:Math.max(44,layout.h),shape:'object',depth:anchor.centerU+anchor.centerV};
   }
   return {x:p[0],y:p[1],w:tileHalf(level)*2-3,h:tileHalf(level)*ISO.slope*2-1,shape:'diamond'};
 }

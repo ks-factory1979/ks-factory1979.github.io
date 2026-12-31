@@ -1,9 +1,9 @@
-import { ROOM_SLOTS, slotOpen, roomSize, furniture as furnitureInfo } from './StaffRoomState.js?v=1.2.5';
-import { project, tileHalf, ISO, furnitureAnchor } from './IsoRoomGeometry.js?v=1.2.5';
-import { wallFixtures, wallMount, wallItemRect } from './WallPlacement.js?v=1.2.5';
-import { CONTACT_HINTS } from './FurnitureContact.js';
+import { ROOM_SLOTS, slotOpen, roomSize, furniture as furnitureInfo } from './StaffRoomState.js?v=1.2.6';
+import { project, tileHalf, ISO, furnitureAnchor, furniturePoseLayout } from './IsoRoomGeometry.js?v=1.2.6';
+import { wallFixtures, wallMount, wallItemRect } from './WallPlacement.js?v=1.2.6';
+import { CONTACT_HINTS } from './FurnitureContact.js?v=1.2.6';
 import { orderFurnitureParts } from './FurnitureGeometry.js';
-import { ALL_ROOM_ART, WALL_ART, FLOOR_ART, facing, furnitureBounds, artPath, iconPath } from './StaffRoomAssets.js';
+import { ALL_ROOM_ART, WALL_ART, FLOOR_ART, facing, furnitureBounds, artPath, iconPath } from './StaffRoomAssets.js?v=1.2.6';
 // Original, tiny isometric diorama painter. A low-resolution canvas texture is
 // magnified with nearest-neighbor by Phaser; a true 2D scene with depth sorting,
 // not a 3D model or a flat placement board.
@@ -195,13 +195,13 @@ export class StaffRoomView {
   // Keep shadows on the same floor plane as the rug. All contact points
   // use the image's real bottom alpha silhouette, not a generic floating oval.
   groundShadow(id,u,v,turn=0){
-    const pose=facing(id,turn),img=this.assets.get(pose.key),b=furnitureBounds(id,tileHalf(this.level));
+    const pose=facing(id,turn),img=this.assets.get(pose.key),b=furniturePoseLayout(id,turn,tileHalf(this.level));
     const hints=CONTACT_HINTS[pose.key];
     if(!img||!b||!hints||!hints.length)return;
     const anchor=furnitureAnchor(this.level,u,v,id,turn);
-    const [x,y]=this.point(anchor.u,anchor.v),half=tileHalf(this.level),ctx=this.ctx;
+    const [x,y]=this.point(anchor.u+b.du,anchor.v+b.dv),half=tileHalf(this.level),ctx=this.ctx;
     const W=b.w/SCALE,H=W*img.height/img.width,baseline=y+half*.10/SCALE;
-    const feet=hints.map(([u,v])=>[x+W*((pose.mirror?1-u:u)-.5),baseline+(v-1)*H]);
+    const feet=hints.map(([u,v])=>[x+W*(u-.5),baseline+(v-1)*H]);
     const xs=feet.map(p=>p[0]),ys=feet.map(p=>p[1]);
     const midX=(Math.min(...xs)+Math.max(...xs))/2,midY=(Math.min(...ys)+Math.max(...ys))/2;
     // Soft ambient shadow, visible just outside the contact footprint.
@@ -219,10 +219,10 @@ export class StaffRoomView {
     }
   }
   sprite(id,u,v,turn=0){
-    const pose=facing(id,turn),img=this.assets.get(pose.key),b=furnitureBounds(id,tileHalf(this.level));
+    const pose=facing(id,turn),img=this.assets.get(pose.key),b=furniturePoseLayout(id,turn,tileHalf(this.level));
     const anchor=furnitureAnchor(this.level,u,v,id,turn);
     if(!img||!b){this.furniture(id,anchor.centerU-.5,anchor.centerV-.5,turn);return;}
-    const point=this.point(anchor.u,anchor.v),ctx=this.ctx;
+    const point=this.point(anchor.u+b.du,anchor.v+b.dv),ctx=this.ctx;
     const W=b.w/SCALE,H=(b.w*img.height/img.width)/SCALE;
     ctx.save();
     if(id==='rug'){
@@ -231,11 +231,12 @@ export class StaffRoomView {
       // the floor's projection. Give the outline a tiny perspective skew.
       const depth=W*ISO.slope*.94;
       ctx.translate(point[0],point[1]);
-      ctx.transform(1,turn%2===1?.07:-.07,0,1,0,0);
+      // Odd poses have a genuinely angled weave. Keep the floor-plane compression,
+      // and counter their baked perspective to match the second diagonal.
+      ctx.transform(1,turn%2===1?.24:-.07,0,1,0,0);
       ctx.drawImage(img,-W/2,-depth/2,W,depth);
     }else{
       ctx.translate(point[0],point[1]+tileHalf(this.level)*.10/SCALE);
-      if(pose.mirror)ctx.scale(-1,1);
       ctx.drawImage(img,-W/2,-H,W,H);
     }
     ctx.restore();

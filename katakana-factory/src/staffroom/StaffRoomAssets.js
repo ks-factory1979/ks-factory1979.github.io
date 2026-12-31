@@ -9,12 +9,12 @@ export const FLOOR_ART=Object.freeze({
  radio:{width:1.55,aspect:.96}
 });
 export const WALL_ART=Object.freeze({clock:{width:.50,height:.51},poster:{width:.79,height:.54},notice:{width:.84,height:.55}});
-export const ALL_ROOM_ART=Object.freeze([...Object.keys(FLOOR_ART).flatMap(id=>[id+'-0',id+'-2']),...Object.keys(WALL_ART),'window','pendant','pipe','wall-panel']);
+export const ALL_ROOM_ART=Object.freeze([...Object.keys(FLOOR_ART).flatMap(id=>[0,1,2,3].map(t=>id+'-'+t)),...Object.keys(WALL_ART),'window','pendant','pipe','wall-panel']);
 export function artPath(id){return ART_ROOT+id+'.png';}
 export function iconPath(id){return artPath(id in WALL_ART?id:id+'-0');}
 export function facing(id,turn=0){
  const t=((Number(turn)||0)%4+4)%4;
- return {key:id+(t<2?'-0':'-2'),mirror:t%2===1};
+ return {key:id+'-'+t,mirror:false};
 }
 export function furnitureBounds(id,half){
  const a=FLOOR_ART[id];
