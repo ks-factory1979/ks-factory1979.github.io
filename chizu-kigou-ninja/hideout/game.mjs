@@ -2,6 +2,7 @@ import {setupBgm} from './bgm.mjs?v=060';
 import {N, KEY, ITEMS, WALLS, project, inverse, dims, rect, validate, example, normalize, center, floorQuad, wallQuad, candidate, migrateSaved, physicalFootprint, correction, wallPosition, wallLevel, WALL_LEVELS, ALCOVE_SLOTS, ALCOVE_ITEMS, platformFootprint} from './model.mjs?v=050';
 import {CONTACT} from './alignment.mjs?v=02';
 import {iroriGeometry,drawIrori,iroriBounds} from './irori.mjs?v=030';
+import {updateRoomLinks} from "./rooms-link.mjs?v=080";
 const $=id=>document.getElementById(id);
 setupBgm({button:$('bgm-toggle')});
 const clone=x=>JSON.parse(JSON.stringify(x));
@@ -19,7 +20,7 @@ function refresh(s,external=false){
  if(selection?.kind==='new'&&available(selection.type)<=0)selection=null;
  if(selection?.kind==='move'&&!placements.some(p=>p.key===selection.key))selection=null;
  $('wallet').textContent='小判 '+state.wallet+'枚';
- const total=state.rewardReceipts.reduce((n,r)=>n+r.amount,0);
+ const total=MapSymbolNinja.HideoutRooms.total(state.rewardReceipts);updateRoomLinks(state);
  $('earned').textContent='累計獲得：'+total+'枚';
  $('save-note').textContent=state.problem?'保存を確認してね':state.checking?'保存確認中':busy?'保存中…':'自動保存';
  if(external&&state.problem)say('記録を安全に保存できないため購入・配置を止めているよ。画面を開き直してね。');

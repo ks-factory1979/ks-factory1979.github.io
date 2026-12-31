@@ -1,0 +1,7 @@
+#app{background:radial-gradient(ellipse at 50% 10%,#415143,#17232e 68%)}
+.room-link{white-space:nowrap;color:#ffe8ae;font-size:13px;text-decoration:none;padding:6px 8px;border:1px solid #877353;background:#4e4130;border-radius:5px;font-weight:700}
+@media(max-width:520px) and (orientation:portrait){header{flex-wrap:wrap}.brand h1{font-size:22px}.meta{width:100%;justify-content:flex-end}.room-link{font-size:11px;padding:5px}.bgm-toggle{font-size:11px}.money{font-size:12px}}
+@media(max-height:490px) and (orientation:landscape){.room-link{font-size:11px;padding:4px}}
+/* Full-size absolute canvas parent keeps Phaser FIT independent of grid
+   intrinsic sizing on hot reload and narrow screen rotation. */
+#game{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}

@@ -1,0 +1,5 @@
+
+#app{background:radial-gradient(ellipse at 50% 10%,#354451,#17232e 65%)}
+.room-link{white-space:nowrap;color:#ffe8ae;font-size:13px;text-decoration:none;padding:6px 8px;border:1px solid #877353;background:#4e4130;border-radius:5px;font-weight:700}
+@media(max-width:430px) and (orientation:portrait){.brand h1{font-size:19px}.room-link{font-size:10px;padding:4px}.bgm-toggle{font-size:10px}.money{font-size:12px}}
+@media(max-height:490px) and (orientation:landscape){.room-link{font-size:11px;padding:4px}}

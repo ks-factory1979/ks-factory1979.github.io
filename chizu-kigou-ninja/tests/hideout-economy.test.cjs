@@ -6,7 +6,7 @@ function setup(raw){
  const locks={request(k,...args){const fn=args.at(-1);const out=tail.then(fn);tail=out.catch(()=>{});return out}};
  const w={localStorage:storage,navigator:{locks},addEventListener(){},crypto:{randomUUID:()=>Math.random().toString(36).slice(2)+'abc'}};
  const ctx={window:w,performance:{now:()=>0},console,Math,Date};vm.createContext(ctx);
- for(const name of ['SwordPreferences','SwordCatalog','ItemCatalog','HideoutCatalog','EconomyManager']){
+ for(const name of ['SwordPreferences','SwordCatalog','ItemCatalog','HideoutCatalog','HideoutRooms','EconomyManager']){
   vm.runInContext(fs.readFileSync('js/game/'+name+'.js','utf8'),ctx);ctx.MapSymbolNinja=w.MapSymbolNinja
  }
  const app=w.MapSymbolNinja;
@@ -24,7 +24,7 @@ test('fresh account has no wallet and owns one cushion; rejects purchase without
 });
 test('buy, layout, storage, reload, same wallet, no double debit',async()=>{
  const {m,app,storage,locks,key}=setup(old());
- const r=await m.purchaseFurniture('hearth',7);assert.equal(r.status,'purchased');assert.equal(r.state.wallet,80);assert.equal(r.state.hideout.inventory.hearth,1);assert.equal(JSON.parse(storage.getItem(key)).schemaVersion,3);
+ const r=await m.purchaseFurniture('hearth',7);assert.equal(r.status,'purchased');assert.equal(r.state.wallet,80);assert.equal(r.state.hideout.inventory.hearth,1);assert.equal(JSON.parse(storage.getItem(key)).schemaVersion,4);
  const layout=[{key:'hearth-test',type:'hearth',u:3,v:4,rot:0}];
  let p=await m.setHideoutLayout(layout,r.state.revision);assert.equal(p.status,'placed');assert.equal(p.state.wallet,80);
  const m2=new app.EconomyManager({storage,locks});assert.deepEqual(plain(m2.getState().hideout.layout),layout);
@@ -71,4 +71,63 @@ test('earned repair from natural run after furniture purchase; existing receipt 
  const result=await m.finishRun(token,2500,true);assert.equal(result.status,'awarded');assert.equal(result.amount,10);assert.equal(result.wallet,90);
  assert.equal(m.getState().hideout.inventory.hearth,1);assert.equal(m.getState().rewardReceipts.length,2);assert.equal(m.getState().rewardReceipts.reduce((n,r)=>n+r.amount,0),20)
  const again=await m.finishRun(token,2500,true);assert.equal(again.wallet,90);
+});
+const receipt=(amount,id='test-milestone-001')=>({runId:id,amount,score:(amount-5)*500});
+const milestone=(earned,wallet=600)=>({...old(),wallet,rewardReceipts:[receipt(earned)]});
+test('room unlock requires cumulative receipts, never current wallet, and exact 200 / 500 boundaries',async()=>{
+ for(const [total,second,garden] of [[199,false,false],[200,true,false],[499,true,false],[500,true,true]]){
+  const {app,m}=setup(milestone(total,1000));
+  assert.equal(app.HideoutRooms.unlocked('second',m.getState().rewardReceipts),second);
+  assert.equal(app.HideoutRooms.unlocked('garden',m.getState().rewardReceipts),garden);
+  assert.equal((await m.purchaseRoomFurniture('second','n2-banner',7)).status,second?'purchased':'locked');
+  const rev=m.getState().revision;
+  assert.equal((await m.purchaseRoomFurniture('garden','g-stone',rev)).status,garden?'purchased':'locked');
+ }
+ const {m}=setup(milestone(500,20));
+ assert.equal((await m.purchaseRoomFurniture('garden','g-stone',7)).status,'purchased');
+ assert.equal(m.getState().wallet,10);
+ assert.equal((await m.purchaseRoomFurniture('garden','g-stone',8)).status,'purchased');
+ assert.equal(m.getState().wallet,0);assert.equal((await m.setRoomLayout('garden',[],9)).status,'unchanged');
+});
+test('schema 3 first-floor furniture and receipt history migrate losslessly; cross-room purchase/placement/reload shares wallet',async()=>{
+ const v3={...milestone(500),schemaVersion:3,hideout:{inventory:{cushion:1,fan:0,lantern:0,scroll:0,bonsai:0,painting:0,table:0,futon:0,shelf:0,chest:0,hearth:1},layout:[{key:'hearth-test',type:'hearth',u:3,v:4,rot:0}]}};
+ const {m,app,storage,locks,key}=setup(v3);
+ assert.deepEqual(plain(m.getState().hideout),v3.hideout);assert.deepEqual(JSON.parse(storage.getItem(key)),v3);
+ let r=await m.purchaseRoomFurniture('second','n2-trophy',7);assert.equal(r.status,'purchased');assert.equal(r.state.wallet,500);
+ const second=[{key:'trophy',type:'n2-trophy',u:7,v:3,rot:1}];
+ r=await m.setRoomLayout('second',second,r.state.revision);assert.equal(r.status,'placed');
+ r=await m.purchaseRoomFurniture('garden','g-cherry',r.state.revision);assert.equal(r.status,'purchased');assert.equal(r.state.wallet,350);
+ const garden=[{key:'cherry',type:'g-cherry',u:0,v:3,rot:0}];r=await m.setRoomLayout('garden',garden,r.state.revision);assert.equal(r.status,'placed');
+ const again=new app.EconomyManager({storage,locks});
+ assert.deepEqual(plain(again.getState().hideout),v3.hideout);assert.deepEqual(plain(again.getState().hideoutRooms.second.layout),second);assert.deepEqual(plain(again.getState().hideoutRooms.garden.layout),garden);assert.equal(again.getState().wallet,350);
+ assert.deepEqual(plain(again.getState().rewardReceipts),v3.rewardReceipts);assert.equal(again.getState().equippedItem,v3.equippedItem);
+ let clear=await again.setRoomLayout('garden',[],again.getState().revision);assert.equal(clear.state.hideoutRooms.garden.inventory['g-cherry'],1);assert.equal(clear.state.wallet,350);
+});
+test('no room placement on locked floor, no duplicate/invalid/unowned placement, wall or pond collision, concurrent purchase safe',async()=>{
+ const {m,app,storage,locks}=setup(milestone(500));
+ const m2=new app.EconomyManager({storage,locks});
+ const rr=await Promise.all([m.purchaseRoomFurniture('garden','g-stone',7),m2.purchaseRoomFurniture('second','n2-banner',7)]);
+ assert.deepEqual(rr.map(x=>x.status).sort(),['purchased','stale']);m.load();assert.equal(m.getState().wallet,590);
+ for(const layout of [[{key:'a',type:'g-stone',u:4,v:2,rot:0}],[{key:'a',type:'g-cherry',u:0,v:0,rot:0}],[{key:'a',type:'g-stone',u:0,v:0,rot:0},{key:'a',type:'g-stone',u:0,v:1,rot:0}]])assert.equal((await m.setRoomLayout('garden',layout,8)).status,'invalid');
+ const r=await m.purchaseRoomFurniture('second','n2-banner',8);assert.equal(r.status,'purchased');
+ assert.equal((await m.setRoomLayout('second',[{key:'a',type:'n2-banner',rot:1,wall:'n2-left-b'}],r.state.revision)).status,'invalid');
+ assert.equal((await m.setRoomLayout('second',[{key:'a',type:'n2-banner',rot:0,wall:'n2-left-b',elevation:2}],r.state.revision)).status,'placed');
+});
+test('wallet validation and render geometry agree across every room object and rotation',async()=>{
+ const {app}=setup(milestone(500));for(const room of ['second','garden']){
+  const model=await import('file://'+process.cwd()+'/hideout/'+room+'/model.mjs');
+  const inventory=Object.fromEntries(Object.keys(model.ITEMS).map(id=>[id,9]));
+  for(const [type,item] of Object.entries(model.ITEMS)){
+   if(item.kind==='wall'){for(const wall of model.WALLS)for(let elevation=0;elevation<3;elevation++){
+    const p={key:'p',type,rot:0,wall:wall.id,elevation};
+    assert.equal(Boolean(app.HideoutRooms.layout(room,[p],inventory)),Boolean(model.normalize([p])));
+   }}else for(let rot=0;rot<4;rot++)for(let u=0;u<model.N;u++)for(let v=0;v<model.N;v++){
+    const p={key:'p',type,u,v,rot};assert.equal(Boolean(app.HideoutRooms.layout(room,[p],inventory)),Boolean(model.normalize([p])),JSON.stringify(p));
+   }
+  }
+ }
+});
+test('malformed schema4 new rooms refuses all writes and does not delete prior records',async()=>{
+ const {m,key,storage}=setup({...milestone(500),schemaVersion:4,hideout:{inventory:{},layout:[]},hideoutRooms:{second:{},garden:{}}});
+ assert.equal(m.getState().problemCode,'saved-data-unavailable');assert.equal((await m.purchaseRoomFurniture('garden','g-stone',7)).status,'save-failed');assert(JSON.parse(storage.getItem(key)).hideoutRooms);
 });

@@ -3,7 +3,7 @@
   const app = MapSymbolNinja;
   const copy = value => JSON.parse(JSON.stringify(value));
   const integer = value => Number.isSafeInteger(value) && value >= 0;
-  const defaults = () => ({ schemaVersion: 3, hideout: app.HideoutCatalog.starter(), inventory: app.ItemCatalog.empty(), equippedItem: null, revision: 0, wallet: 0,
+  const defaults = () => ({ schemaVersion: 4, hideoutRooms: app.HideoutRooms.starter(), hideout: app.HideoutCatalog.starter(), inventory: app.ItemCatalog.empty(), equippedItem: null, revision: 0, wallet: 0,
     ownedSwords: ["none"], equippedSword: "none", rewardReceipts: [] });
   let serial = 0;
   class EconomyManager {
@@ -29,7 +29,7 @@
       return { completion: 5, scoreBonus: Math.floor(safe / 500), amount: 5 + Math.floor(safe / 500), score: safe };
     }
     _validate(raw) {
-      if (!raw || typeof raw !== "object" || Array.isArray(raw) || ![1,2,3].includes(raw.schemaVersion) ||
+      if (!raw || typeof raw !== "object" || Array.isArray(raw) || ![1,2,3,4].includes(raw.schemaVersion) ||
         !integer(raw.wallet)) throw new Error("invalid-save");
       const value = defaults();
       if (!integer(raw.revision) || !Array.isArray(raw.ownedSwords) ||
@@ -62,10 +62,15 @@
       }
       // Schema 3 stores furniture ownership and placement with the existing wallet.
       // Older saves migrate in memory; older clients cannot overwrite schema 3.
-      if (raw.schemaVersion === 3 || Object.hasOwn(raw, "hideout")) {
+      if (raw.schemaVersion >= 3 || Object.hasOwn(raw, "hideout")) {
         const hideout = app.HideoutCatalog.validate(raw.hideout);
         if (!hideout) throw new Error("invalid-hideout");
         value.hideout = hideout;
+      }
+      if (raw.schemaVersion >= 4 || Object.hasOwn(raw, "hideoutRooms")) {
+        const rooms=app.HideoutRooms.validate(raw.hideoutRooms);
+        if (!rooms) throw new Error("invalid-hideout-rooms");
+        value.hideoutRooms=rooms;
       }
       return value;
     }
@@ -193,6 +198,31 @@
         if (JSON.stringify(normalized) === JSON.stringify(next.hideout.layout)) return {status:"unchanged",changed:false};
         next.hideout.layout = normalized;
         return {status:"placed",changed:true};
+      });
+    }
+    purchaseRoomFurniture(room, id, expectedRevision) {
+      return this._transaction(next => {
+        if (!app.HideoutRooms.knows(room)) return {status:"invalid",changed:false};
+        if (expectedRevision !== next.revision) return {status:"stale",changed:false};
+        if (!app.HideoutRooms.unlocked(room,next.rewardReceipts)) return {status:"locked",changed:false};
+        const items=app.HideoutRooms.rooms[room].items, item=Object.hasOwn(items,id)?items[id]:null;
+        if (!item) return {status:"invalid",changed:false};
+        const inventory=next.hideoutRooms[room].inventory;
+        if (inventory[id]>=item.limit) return {status:"full",changed:false};
+        if (next.wallet<item.price) return {status:"insufficient",changed:false};
+        next.wallet-=item.price; inventory[id]++;
+        return {status:"purchased",changed:true,id,paid:item.price};
+      });
+    }
+    setRoomLayout(room, layout, expectedRevision) {
+      return this._transaction(next => {
+        if (!app.HideoutRooms.knows(room)) return {status:"invalid",changed:false};
+        if (expectedRevision !== next.revision) return {status:"stale",changed:false};
+        if (!app.HideoutRooms.unlocked(room,next.rewardReceipts)) return {status:"locked",changed:false};
+        const r=next.hideoutRooms[room], normalized=app.HideoutRooms.layout(room,layout,r.inventory);
+        if (!normalized) return {status:"invalid",changed:false};
+        if (JSON.stringify(normalized)===JSON.stringify(r.layout)) return {status:"unchanged",changed:false};
+        r.layout=normalized; return {status:"placed",changed:true};
       });
     }
     purchaseItem(id, expectedRevision) {

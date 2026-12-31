@@ -2,7 +2,7 @@
   "use strict";
 
   window.__NINJA_QA = {
-    appVersion: "0.7.1",
+    appVersion: "0.8.0",
     progressState: null,
     lastProgressEvent: null,
     unlockScrollState: { active: false, phase: "idle" },
