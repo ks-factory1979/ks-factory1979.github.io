@@ -2,9 +2,9 @@ import { $ } from '../UI.js';
 import { transitionOnce } from '../game/Transitions.js';
 import { THEMES, unlockedTheme } from '../staffroom/ThemeRoomCatalog.js?v=1.3.0';
 import { staffRoomEnabled } from '../game/BuildMode.js';
-import { FURNITURE, ROOM_SLOTS, slotOpen, furniture, addFurniture, purchaseAndPlace, buyExpansion, ownedAvailable, forSale, EXPANSION_PRICE, moveFurniture, removeFurniture, rotateFurniture, rotationAt, expandRoom, exampleRoom, roomConflicts, repairRoom, MAX_ROOM_LEVEL, STAFFROOM_STORAGE_KEY } from '../staffroom/StaffRoomState.js?v=1.3.0';
-import { StaffRoomView, isoFurnitureIcon } from '../staffroom/StaffRoomView.js?v=1.3.2';
-import { slotBox, nearestSlot } from '../staffroom/IsoRoomGeometry.js?v=1.3.2';
+import { FURNITURE, ROOM_SLOTS, slotOpen, furniture, addFurniture, purchaseAndPlace, buyExpansion, ownedAvailable, forSale, EXPANSION_PRICE, moveFurniture, removeFurniture, rotateFurniture, rotationAt, expandRoom, exampleRoom, roomConflicts, repairRoom, MAX_ROOM_LEVEL, STAFFROOM_STORAGE_KEY } from '../staffroom/StaffRoomState.js?v=1.3.3';
+import { StaffRoomView, isoFurnitureIcon } from '../staffroom/StaffRoomView.js?v=1.3.3';
+import { slotBox, nearestSlot } from '../staffroom/IsoRoomGeometry.js?v=1.3.3';
 
 const yen=n=>n.toLocaleString('ja-JP')+' 円';
 export class StaffRoomScene extends Phaser.Scene {
@@ -31,7 +31,7 @@ export class StaffRoomScene extends Phaser.Scene {
     this.shopButtons=new Map();this.cellButtons=new Map();
     const shop=$('staff-shop-grid'),cells=$('staff-cell-grid');
     shop.replaceChildren();cells.replaceChildren();
-    for(const item of FURNITURE){
+    for(const item of [...FURNITURE].sort((a,b)=>Number(Boolean(b.month&&forSale(b.id)))-Number(Boolean(a.month&&forSale(a.id))))){
       const button=document.createElement('button');button.type='button';button.className='staff-shop-item';
       button.dataset.furniture=item.id;button.dataset.category=item.category;button.hidden=item.category!==this.shopCategory;button.setAttribute('aria-pressed','false');
       const img=document.createElement('img');img.alt='';img.src=isoFurnitureIcon(item.id);
@@ -173,7 +173,7 @@ export class StaffRoomScene extends Phaser.Scene {
     $('staff-message').textContent=message;
     $('staff-warning').hidden=!this.app.staffRoom.warning;
     $('staff-warning').textContent=this.app.staffRoom.warning;
-    for(const item of FURNITURE){const button=this.shopButtons.get(item.id),stored=ownedAvailable(state,item.id);button.hidden=item.category!==this.shopCategory||(!forSale(item.id)&&stored<=0);button.querySelector('small').textContent=stored>0?'もっている '+stored+'こ':item.price+'円';button.disabled=this.exampleMode;button.setAttribute('aria-pressed',String(selection?.kind==='new'&&selection.item===item.id));}
+    for(const item of FURNITURE){const button=this.shopButtons.get(item.id),stored=ownedAvailable(state,item.id);button.hidden=item.category!==this.shopCategory||(!forSale(item.id)&&stored<=0);button.querySelector('small').textContent=stored>0?'もっている '+stored+'こ':item.price+'円'+(item.month?'・'+Number(item.month.slice(-2))+'月限定':'');button.disabled=this.exampleMode;button.setAttribute('aria-pressed',String(selection?.kind==='new'&&selection.item===item.id));}
     const validTargets=new Set(),blockedTargets=new Set();
     for(const slot of ROOM_SLOTS){
       const button=this.cellButtons.get(slot.id),open=slotOpen(slot,state.level),placed=furniture(state.placements[slot.id]);

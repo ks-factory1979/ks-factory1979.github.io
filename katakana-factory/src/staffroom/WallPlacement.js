@@ -1,7 +1,7 @@
 // Wall-space coordinates: s follows the wall horizontally; z is elevation.
 // These are also the painted fixture rectangles, so placement and art agree.
 import { roomSize } from './RoomDimensions.js';
-import { WALL_ART } from './StaffRoomAssets.js';
+import { WALL_ART } from './StaffRoomAssets.js?v=1.3.3';
 export function wallFixtures(level){
  const n=roomSize(level);
  return [

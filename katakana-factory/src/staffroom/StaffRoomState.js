@@ -3,9 +3,9 @@
 export const STAFFROOM_STORAGE_KEY = 'katakana-factory-staffroom-public-v1';
 import { emptyThemes, normalizeThemes, unlockedSince } from './ThemeRoomCatalog.js?v=1.3.0';
 import { MAX_ROOM_LEVEL, roomSize } from './RoomDimensions.js';
-import { seasonalActive, SEASONAL_CATALOG } from './SeasonalCatalog.js';
-import { conflicts, planRepair } from './RoomPlacement.js?v=1.2.8';
-import { canHang, wallItemRect, wallOverlap } from './WallPlacement.js?v=1.2.8';
+import { seasonalActive, SEASONAL_CATALOG } from './SeasonalCatalog.js?v=1.3.3';
+import { conflicts, planRepair } from './RoomPlacement.js?v=1.3.3';
+import { canHang, wallItemRect, wallOverlap } from './WallPlacement.js?v=1.3.3';
 export { MAX_ROOM_LEVEL, roomSize };
 export const FURNITURE = Object.freeze([
   {id:'sofa', label:'ソファ', kind:'floor', price:1400, category:'lounge'},

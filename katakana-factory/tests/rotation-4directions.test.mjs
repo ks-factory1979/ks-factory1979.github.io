@@ -31,7 +31,7 @@ test(id+' purchase rotate save store and reuse',()=>{
  const item=FURNITURE.find(i=>i.id===id);assert(item);
  let res,slot;
  for(const s of ROOM_SLOTS.filter(s=>slotOpen(s,3))){
-  res=purchaseAndPlace(room,id,s.id);if(res.ok){slot=s.id;break;}
+  res=purchaseAndPlace(room,id,s.id,new Date((id.startsWith('season-')?id.slice(7,14):'2027-01')+'-15T12:00:00+09:00'));if(res.ok){slot=s.id;break;}
  }
  assert(slot);room=res.room;const wallet=room.wallet;
  assert(wallet<10000);assert.equal(room.inventory[id],1);
@@ -42,7 +42,7 @@ test(id+' purchase rotate save store and reuse',()=>{
   assert.equal(room.wallet,wallet);assert.equal(room.inventory[id],1);
  }
  res=removeFurniture(room,slot);assert(res.ok);assert.equal(ownedAvailable(res.room,id),1);
- res=purchaseAndPlace(res.room,id,slot);assert(res.ok);assert.equal(res.room.wallet,wallet);assert.equal(res.room.inventory[id],1);
+ res=purchaseAndPlace(res.room,id,slot,new Date('2027-02-01T00:00:00+09:00'));assert(res.ok);assert.equal(res.room.wallet,wallet);assert.equal(res.room.inventory[id],1);
 });
 }
 test('coffee long axis preserved at opposite poses',()=>{

@@ -28,7 +28,7 @@ test('44 rotations at every level and floor slot: back edge near wall, no out-of
   near(b.x,p[0]);near(b.y,p[1]+(l.top+l.bottom)*.5);
   checked++;
  }
- assert.equal(checked,3388);assert.equal(wall,1320);assert(largest>.40);
+ assert.equal(checked,ids.length*308);assert.equal(wall,ids.length*120);assert(largest>.40);
 });
 
 test('all previously legal furniture pairs across the three room sizes remain visually non-overlapping by measured contact bounds',()=>{

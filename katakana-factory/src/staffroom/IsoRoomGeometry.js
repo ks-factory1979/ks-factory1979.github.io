@@ -1,8 +1,8 @@
-import { furnitureBounds, facing } from './StaffRoomAssets.js?v=1.2.8';
-import { CONTACT_HINTS, CONTACT_ASPECTS, LEGACY_CONTACT_HINTS, LEGACY_CONTACT_ASPECTS } from './FurnitureContact.js?v=1.2.8';
+import { furnitureBounds, facing } from './StaffRoomAssets.js?v=1.3.3';
+import { CONTACT_HINTS, CONTACT_ASPECTS, LEGACY_CONTACT_HINTS, LEGACY_CONTACT_ASPECTS } from './FurnitureContact.js?v=1.3.3';
 import { FURNITURE_EDGES, RUG_AXES } from './FurnitureAlignment.js?v=1.2.8';
 import { roomSize } from './RoomDimensions.js';
-import { wallMount, wallItemRect } from './WallPlacement.js?v=1.2.8';
+import { wallMount, wallItemRect } from './WallPlacement.js?v=1.3.3';
 // The original 1280×720 design coordinates. Texture art is rasterized at 2×
 // or 4× pixel resolution; projected cell centers match browser hit areas.
 export const ISO = Object.freeze({ x: 640, rearY: 310, tileX: 76, tileY: 24, z: 109, slope: .32 });
@@ -15,6 +15,9 @@ export function project(level,u,v,z=0){
 // The artwork's image center/bottom is not its physical base center. This
 // makes a chair or sofa occupy the intended tile by its feet, not its image.
 const footprintCache=new Map(), layoutCache=new Map();
+// New seasonal poses are independently measured; use each actual base at a consistent height.
+const isSeasonal=id=>id.startsWith("season-");
+const seasonalScale=(id,key)=>Math.min(1,(CONTACT_ASPECTS[key]??1)/(CONTACT_ASPECTS[id+"-0"]??1));
 const cardinal=turn=>((Number(turn)||0)%4+4)%4;
 const logicalBase=(id,t)=>id+(id==='coffee'?'-0':t<2?'-0':'-2');
 function sampleContact(id,key,mirror=false,scale=1,legacy=false){
@@ -40,7 +43,8 @@ const span=(r,axis)=>r[axis+'Max']-r[axis+'Min'];
 export function furnitureFootprint(id,turn=0){
   const t=cardinal(turn),cacheKey=id+':'+t;
   if(footprintCache.has(cacheKey))return footprintCache.get(cacheKey);
-  const r=sampleContact(id,logicalBase(id,t),t%2===1,1,true);
+  const pose=facing(id,t);
+  const r=isSeasonal(id)?sampleContact(id,pose.key,false,seasonalScale(id,pose.key)):sampleContact(id,logicalBase(id,t),t%2===1,1,true);
   if(!r)return null;
   const rect=Object.freeze({uMin:r.uMin-.10,uMax:r.uMax+.04,vMin:r.vMin-.10,vMax:r.vMax+.04});
   footprintCache.set(cacheKey,rect);return rect;
@@ -56,8 +60,8 @@ export function furniturePoseLayout(id,turn=0,half=1){
   if(!layout){
     const pose=facing(id,t),a=CONTACT_ASPECTS[pose.key]??(b.w/b.h),actual=sampleContact(id,pose.key);
     const expected=sampleContact(id,logicalBase(id,t),t%2===1,1,true);
-    let scale=1,du=0,dv=0;
-    if(actual&&expected&&(t%2===1||JSON.stringify(actual)!==JSON.stringify(expected))){
+    let scale=isSeasonal(id)?seasonalScale(id,pose.key):1,du=0,dv=0;
+    if(!isSeasonal(id)&&actual&&expected&&(t%2===1||JSON.stringify(actual)!==JSON.stringify(expected))){
       // Include the existing contact clearance only for minor pose scaling.
       scale=Math.min(1,(span(expected,'u')+.08)/Math.max(.01,span(actual,'u')),(span(expected,'v')+.08)/Math.max(.01,span(actual,'v')));
       const scaled=sampleContact(id,pose.key,false,scale);

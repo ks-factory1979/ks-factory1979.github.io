@@ -1,8 +1,8 @@
-import { ROOM_SLOTS, slotOpen, roomSize, furniture as furnitureInfo } from './StaffRoomState.js?v=1.3.0';
-import { project, tileHalf, ISO, furnitureVisualAnchor, alignedFurnitureLayout, rugTransform } from './IsoRoomGeometry.js?v=1.3.2';
-import { wallFixtures, wallMount, wallItemRect } from './WallPlacement.js?v=1.2.8';
+import { ROOM_SLOTS, slotOpen, roomSize, furniture as furnitureInfo } from './StaffRoomState.js?v=1.3.3';
+import { project, tileHalf, ISO, furnitureVisualAnchor, alignedFurnitureLayout, rugTransform } from './IsoRoomGeometry.js?v=1.3.3';
+import { wallFixtures, wallMount, wallItemRect } from './WallPlacement.js?v=1.3.3';
 import { orderFurnitureParts } from './FurnitureGeometry.js';
-import { ALL_ROOM_ART, WALL_ART, FLOOR_ART, facing, furnitureBounds, artPath, iconPath } from './StaffRoomAssets.js?v=1.2.8';
+import { ALL_ROOM_ART, WALL_ART, FLOOR_ART, facing, furnitureBounds, artPath, iconPath } from './StaffRoomAssets.js?v=1.3.3';
 // Original, tiny isometric diorama painter. A low-resolution canvas texture is
 // magnified with nearest-neighbor by Phaser; a true 2D scene with depth sorting,
 // not a 3D model or a flat placement board.

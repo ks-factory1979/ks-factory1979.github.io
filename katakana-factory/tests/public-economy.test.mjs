@@ -8,8 +8,8 @@ import fs from 'node:fs';
 const products=JSON.parse(fs.readFileSync(new URL('../data/products240.json',import.meta.url))).products;
 const completed=(attempted=true)=>{const s=new GameSession(products,CONFIG);s.attempted=attempted;s.advance(60000);s.realElapsed=60000;return s;};
 test('public release enables room, disables bypass, all prices exact and first purchase affordable',()=>{
- assert.equal(OWNER_TRIAL_PREVIEW,false);assert.equal(staffRoomEnabled(),true);assert.equal(defaultRoom().wallet,0);assert.equal(FURNITURE.length,15);
- assert.equal(FURNITURE.reduce((n,item)=>n+item.price,0),11800);assert.equal(new Storage(()=>({getItem:()=>null})).canAccessAdvanced(),false);
+ assert.equal(OWNER_TRIAL_PREVIEW,false);assert.equal(staffRoomEnabled(),true);assert.equal(defaultRoom().wallet,0);assert.equal(FURNITURE.filter(i=>!i.month).length,15);
+ assert.equal(FURNITURE.filter(i=>!i.month).reduce((n,item)=>n+item.price,0),11800);assert.equal(new Storage(()=>({getItem:()=>null})).canAccessAdvanced(),false);
  let room=creditRun(defaultRoom(),completed()).room;assert.equal(room.wallet,200);
  const bought=purchaseAndPlace(room,'poster','w0');assert.equal(bought.ok,true);assert.equal(bought.room.wallet,0);
 });

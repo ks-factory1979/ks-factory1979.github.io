@@ -2,7 +2,7 @@
 // actual furniture item & its asset first, then registers the notice entry.
 // Example shape: {id:'season-2027-01-kadomatsu',month:'2027-01',label:'ミニ門松',icon:'assets/staffroom/season-2027-01-kadomatsu-0.png'}
 // Keep prior entries so previously obtained furniture remains compatible.
-export const SEASONAL_CATALOG=Object.freeze([]);
+export const SEASONAL_CATALOG=Object.freeze([Object.freeze({"id":"season-2027-01-kadomatsu","month":"2027-01","label":"ミニ門松","icon":"assets/staffroom/season-2027-01-kadomatsu-0.png","kind":"floor","category":"lounge","price":650})]);
 export function jstMonth(date=new Date()){
   const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit'}).formatToParts(date);
   const values=Object.fromEntries(parts.map(p=>[p.type,p.value]));return values.year+'-'+values.month;

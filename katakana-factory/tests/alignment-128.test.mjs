@@ -8,7 +8,7 @@ import {ISO,tileHalf,project,furnitureFootprint,furnitureAnchor,furnitureVisualA
 import {CONTACT_ASPECTS} from '../src/staffroom/FurnitureContact.js';
 import {ROOM_SLOTS,roomSize,slotOpen,defaultRoom,purchaseAndPlace,rotationAt,normalizeRoom,rotateFurniture,removeFurniture,moveFurniture} from '../src/staffroom/StaffRoomState.js';
 const near=(a,b,eps=1e-9)=>assert(Math.abs(a-b)<eps,`${a} != ${b}`);
-const ids=Object.keys(FLOOR_ART),solid=ids.filter(id=>id!=='rug');
+const ids=Object.keys(FLOOR_ART),solid=ids.filter(id=>id!=='rug'&&!id.startsWith('season-'));
 const fslots=level=>ROOM_SLOTS.filter(s=>s.kind==='floor'&&slotOpen(s,level));
 const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const geometrySnapshot=()=>solid.flatMap(id=>[0,1,2,3].flatMap(t=>[1,2,3].flatMap(level=>fslots(level).map(s=>furnitureAnchor(level,s.col,s.row,id,t)))));
@@ -47,9 +47,9 @@ test(id+' all rotations: edges align with floor, no distortion, contacts inside 
 test('unchanged save and purchase/rotation/storage semantics at three levels',()=>{
  for(let level=1;level<=3;level++)for(const id of ids){
   let r={...defaultRoom(),level,wallet:10000},slot;
-  for(const s of ROOM_SLOTS.filter(s=>slotOpen(s,level))){const q=purchaseAndPlace(r,id,s.id);if(q.ok){r=q.room;slot=s.id;break;}}
+  for(const s of ROOM_SLOTS.filter(s=>slotOpen(s,level))){const q=purchaseAndPlace(r,id,s.id,new Date((id.startsWith('season-')?id.slice(7,14):'2027-01')+'-15T12:00:00+09:00'));if(q.ok){r=q.room;slot=s.id;break;}}
   assert(slot);const wallet=r.wallet;
   for(let t=1;t<=4;t++){const q=rotateFurniture(r,slot);assert(q.ok);r=q.room;assert.equal(rotationAt(r,slot),t%4);assert.deepEqual(normalizeRoom(JSON.parse(JSON.stringify(r))),r);assert.equal(r.wallet,wallet);assert.equal(r.inventory[id],1);}
-  const q=removeFurniture(r,slot);assert(q.ok);const x=purchaseAndPlace(q.room,id,slot);assert(x.ok);assert.equal(x.room.wallet,wallet);assert.equal(x.room.inventory[id],1);
+  const q=removeFurniture(r,slot);assert(q.ok);const x=purchaseAndPlace(q.room,id,slot,new Date('2027-02-01T00:00:00+09:00'));assert(x.ok);assert.equal(x.room.wallet,wallet);assert.equal(x.room.inventory[id],1);
  }
 });

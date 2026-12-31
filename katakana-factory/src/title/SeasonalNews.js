@@ -1,5 +1,5 @@
-import {seasonalActive,seasonalMonthEnd,seasonalSeen,markSeasonalSeen} from '../staffroom/SeasonalCatalog.js';
-import {furniture} from '../staffroom/StaffRoomState.js?v=1.3.0';
+import {seasonalActive,seasonalMonthEnd,seasonalSeen,markSeasonalSeen} from '../staffroom/SeasonalCatalog.js?v=1.3.3';
+import {furniture} from '../staffroom/StaffRoomState.js?v=1.3.3';
 import {staffRoomEnabled} from '../game/BuildMode.js';
 // The notice is registered only once the actual item has been implemented.
 // An absent/broken catalog entry never interrupts game startup.
@@ -11,7 +11,7 @@ export function installSeasonalNews(scene,options={}){
   if(!button||!dialog||!item||!furniture(item.id)){if(button)button.hidden=true;return ()=>{};}
   button.hidden=false;
   $('seasonal-news-name').textContent=item.label;
-  $('seasonal-news-period').textContent=seasonalMonthEnd(item.month);
+  $('seasonal-news-period').textContent=seasonalMonthEnd(item.month)+"　｜　"+furniture(item.id).price+"円";
   image.src=item.icon;image.alt=item.label;
   let active=true;
   const open=()=>{if(active&&!dialog.open){try{dialog.showModal();}catch{}}};
