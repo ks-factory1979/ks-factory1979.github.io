@@ -3,7 +3,7 @@
   const app = MapSymbolNinja;
   const copy = value => JSON.parse(JSON.stringify(value));
   const integer = value => Number.isSafeInteger(value) && value >= 0;
-  const defaults = () => ({ schemaVersion: 2, inventory: app.ItemCatalog.empty(), equippedItem: null, revision: 0, wallet: 0,
+  const defaults = () => ({ schemaVersion: 3, hideout: app.HideoutCatalog.starter(), inventory: app.ItemCatalog.empty(), equippedItem: null, revision: 0, wallet: 0,
     ownedSwords: ["none"], equippedSword: "none", rewardReceipts: [] });
   let serial = 0;
   class EconomyManager {
@@ -29,14 +29,14 @@
       return { completion: 5, scoreBonus: Math.floor(safe / 500), amount: 5 + Math.floor(safe / 500), score: safe };
     }
     _validate(raw) {
-      if (!raw || typeof raw !== "object" || Array.isArray(raw) || ![1,2].includes(raw.schemaVersion) ||
+      if (!raw || typeof raw !== "object" || Array.isArray(raw) || ![1,2,3].includes(raw.schemaVersion) ||
         !integer(raw.wallet)) throw new Error("invalid-save");
       const value = defaults();
       if (!integer(raw.revision) || !Array.isArray(raw.ownedSwords) ||
           !raw.ownedSwords.every(id=>app.SwordCatalog.has(id)) || !raw.ownedSwords.includes(raw.equippedSword) ||
           !Array.isArray(raw.rewardReceipts)) throw new Error("invalid-economy");
       // Accept a complete legacy extension, but never silently discard a partial inventory.
-      if (raw.schemaVersion === 2 || "inventory" in raw || "equippedItem" in raw) {
+      if (raw.schemaVersion >= 2 || "inventory" in raw || "equippedItem" in raw) {
         const bag = raw.inventory;
         if (!bag || typeof bag !== "object" || Array.isArray(bag) ||
             Object.keys(bag).length !== app.ItemCatalog.items.length) throw new Error("invalid-inventory");
@@ -59,6 +59,13 @@
           !integer(receipt.score) || !integer(receipt.amount) ||
           receipt.amount !== EconomyManager.calculateReward(receipt.score).amount || ids.has(receipt.runId)) throw new Error("invalid-receipts");
         ids.add(receipt.runId); value.rewardReceipts.push({ runId: receipt.runId, score: receipt.score, amount: receipt.amount });
+      }
+      // Schema 3 stores furniture ownership and placement with the existing wallet.
+      // Older saves migrate in memory; older clients cannot overwrite schema 3.
+      if (raw.schemaVersion === 3 || Object.hasOwn(raw, "hideout")) {
+        const hideout = app.HideoutCatalog.validate(raw.hideout);
+        if (!hideout) throw new Error("invalid-hideout");
+        value.hideout = hideout;
       }
       return value;
     }
@@ -166,6 +173,27 @@
       };
       const task = this.queue.then(execute, execute);
       this.queue = task.catch(() => {}); return task;
+    }
+    purchaseFurniture(id, expectedRevision) {
+      return this._transaction(next => {
+        const item = Object.hasOwn(app.HideoutCatalog.items,id) ? app.HideoutCatalog.items[id] : null;
+        if (!item) return {status:"invalid",changed:false};
+        if (expectedRevision !== next.revision) return {status:"stale",changed:false};
+        if (next.hideout.inventory[id] >= item.limit) return {status:"full",changed:false};
+        if (next.wallet < item.price) return {status:"insufficient",changed:false};
+        next.wallet -= item.price; next.hideout.inventory[id]++;
+        return {status:"purchased",changed:true,id,paid:item.price};
+      });
+    }
+    setHideoutLayout(layout, expectedRevision) {
+      return this._transaction(next => {
+        if (expectedRevision !== next.revision) return {status:"stale",changed:false};
+        const normalized = app.HideoutCatalog.layout(layout,next.hideout.inventory);
+        if (!normalized) return {status:"invalid",changed:false};
+        if (JSON.stringify(normalized) === JSON.stringify(next.hideout.layout)) return {status:"unchanged",changed:false};
+        next.hideout.layout = normalized;
+        return {status:"placed",changed:true};
+      });
     }
     purchaseItem(id, expectedRevision) {
       return this._transaction(next => {

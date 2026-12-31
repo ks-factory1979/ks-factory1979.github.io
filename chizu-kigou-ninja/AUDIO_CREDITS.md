@@ -69,3 +69,6 @@ Kenney / Kenney Vleugels が [CC0 1.0](https://creativecommons.org/publicdomain/
 - [Impact Sounds](https://kenney.nl/assets/impact-sounds) （[利用条件](LICENSES/kenney-impact-sounds.txt)）　impactBell_heavy_000、impactBell_heavy_002、impactGlass_medium_000、impactGlass_light_000、impactGlass_heavy_002、impactMetal_light_000、impactWood_medium_000、impactWood_light_002、impactPlank_medium_000、impactPunch_heavy_002、impactSoft_heavy_000、footstep_snow_000
 - [Rpg Audio](https://kenney.nl/assets/rpg-audio) （[利用条件](LICENSES/kenney-rpg-audio.txt)）　metalLatch、bookFlip1、cloth2、knifeSlice
 - [Digital Audio](https://kenney.nl/assets/digital-audio) （[利用条件](LICENSES/kenney-digital-audio.txt)）　highUp、phaseJump2
+
+## 隠れ家 BGM（v0.7.0）
+- 「Hearth in the Shadows」: Factory K's、ACE Music（ACE-Step）で制作し提供・採用されたオリジナル音源。隠れ家用に138.36秒のループへ編集。出典は川本先生の提供素材。既存修行BGMは変更していない。

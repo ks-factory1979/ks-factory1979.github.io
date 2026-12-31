@@ -17,8 +17,10 @@
         logo.setAlpha(0).setScale(scale * .96);
         this.tweens.add({ targets: logo, alpha: 1, scale, duration: 300, ease: "Quad.easeOut" });
       }
-      const start = new MapSymbolNinja.UIButton(this, 683, 521, 440, "はじめる",
+      const start = new MapSymbolNinja.UIButton(this, 495, 521, 335, "はじめる",
         () => UI.transition(this, "TrainingSelectScene"), { fontSize: 40 });
+      const hideout = new MapSymbolNinja.UIButton(this, 871, 521, 335, "隠れ家",
+        () => { if (this.transitionLock) return; this.transitionLock = true; window.location.assign("./hideout/"); }, { fontSize: 36 });
       const book = new MapSymbolNinja.UIButton(this, 366, 653, 250, "忍術帖",
         () => UI.transition(this, "NinjutsuBookScene", { from: "TitleScene" }), { fontSize: 32 });
       const sword = new MapSymbolNinja.UIButton(this, 683, 653, 250, "忍具屋",
@@ -34,7 +36,7 @@
       this.add.text(683, 592, "みんなで使う端末は「記録の保存」を見てね", {
         fontFamily:UI.fontFamily, fontSize:"18px", color:"#f4f2d4", stroke:"#07182c", strokeThickness:3
       }).setOrigin(.5).setDepth(110);
-      const buttons = [start, book, sword, howto, saveInfo, soundSettings];
+      const buttons = [start, hideout, book, sword, howto, saveInfo, soundSettings];
       if (NINJA_CONFIG.DEV_PANEL_ENABLED) {
         this.settingsButton = new MapSymbolNinja.UIButton(this, 122, 720, 202, "⚙ 設定",
           () => MapSymbolNinja.DevPanel.open(this), { fontSize: 22, depth: 950 });
@@ -53,7 +55,7 @@
       this.add.text(1340, 744, "v" + window.__NINJA_QA.appVersion + (NINJA_CONFIG.DEV_PANEL_ENABLED ? " 調整用" : ""), {
         fontFamily: UI.fontFamily, fontSize: "15px", color: "#bdd0df"
       }).setOrigin(1, .5);
-      UI.announce("地図記号忍者。はじめる、忍術帖、忍具屋、あそびかたを選んでね。みんなで使う端末は、記録の保存から案内を読んでね。");
+      UI.announce("地図記号忍者。はじめる、隠れ家、忍術帖、忍具屋、あそびかたを選んでね。みんなで使う端末は、記録の保存から案内を読んでね。");
       UI.presentUnlocks(this, this.unlockPresentations);
     }
   }
