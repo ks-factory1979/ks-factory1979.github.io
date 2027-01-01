@@ -319,3 +319,59 @@ canvas{display:block;position:relative}
  #stage #edit button{min-height:43px;height:43px}
  #stage .actions #edit b{white-space:nowrap;letter-spacing:-.4px}
 }
+
+/* v0.9.1: compact-height controls remain inside the usable landscape viewport.
+   Preserve the authored room projection; only reserve space for UI chrome. */
+#stage .title,.side .su{line-height:1.4}
+#stage .tile .card span,#stage .tile .card small{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}
+#stage .sheet h2,#stage .sheet p,#stage .sheet .mini{overflow-wrap:anywhere}
+#stage #sheet[open]{align-items:safe center;justify-content:safe center}
+#stage .sheet .action{white-space:normal;line-height:1.2;padding:.35em .65em}
+@media(max-height:360px) and (orientation:landscape){
+ #viewer{width:100vw;height:100dvh}
+ #stage .panel{height:101px;bottom:5px;left:10px;right:10px;padding:2px 8px;gap:5px}
+ #stage .side{min-width:85px}
+ #stage .panel .su{font-size:17px}
+ #stage .tile .card span{font-size:13px;line-height:1.15}
+ #stage .tile .card small{font-size:11px;line-height:1.15}
+ #stage .buy{height:37px;min-height:37px;font-size:13px}
+ #stage .tabs button{height:37px;min-height:37px;min-width:37px}
+ #stage #next{height:78%;width:36px;font-size:28px}
+ #stage .island{width:min(61cqw,calc((100cqh - 160px)*1.775));top:calc((100cqh - 62px)/2)}
+ #stage.view .island{width:min(87cqw,169cqh);top:50%}
+ #stage .roomnav{top:49px;gap:4px}
+ #stage .roomnav button{height:43px;min-height:43px;font-size:15px}
+ #stage .actions{top:49px;bottom:112px;height:auto;max-height:none;width:19%;right:1.5%;gap:4px;justify-content:flex-start}
+ #stage .actions button{height:43px;min-height:43px;flex:none;line-height:1.12;white-space:normal;font-size:13px}
+ #stage .actions #edit{padding:3px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:3px;font-size:12px;border-radius:9px}
+ #stage .actions #edit[hidden]{display:none!important}
+ #stage #selection-name,#stage #counts,#stage #edit #rotate{grid-column:1/-1}
+ #stage #counts{font-size:11px;line-height:1.1}
+ #stage #edit button{margin-top:0;padding:1px 2px;min-height:41px;height:41px}
+ #stage #edit #store,#stage #edit #cancel{font-size:12px}
+ #stage.selected .actions>:not(#edit){display:none!important}
+ #stage .friend{left:15.5%;bottom:112px;height:50px;width:min(19%,124px);max-width:none}
+ #stage .friend img{width:38%;height:100%}
+ #stage .friend .greet{font-size:11px;line-height:1.15;padding:3px;white-space:normal;letter-spacing:0}
+ #stage .summon{left:15.5%;bottom:112px;width:14%;height:40px;min-height:40px;font-size:12px}
+ #stage.selected .summon,#stage.selected .friend{display:none!important}
+ #message{bottom:110px;max-width:55%;font-size:12px}
+ #stage .sheet{padding:8px 16px;min-width:min(340px,58vw);max-width:65vw}
+ #stage .sheet h2{font-size:20px;margin:0 0 4px;line-height:1.3}
+ #stage .sheet p,#stage .sheet .left p,#stage .sheet .mini{font-size:13px;line-height:1.3;margin:4px auto}
+ #stage .sheet .hero{height:21dvh}
+ #stage .sheet .preview{max-height:28dvh}
+ #stage .sheet .foot{gap:5px;margin-top:5px}
+ #stage .dialogue img{height:39dvh}
+ #stage .dialogue .greet{font-size:13px;padding:5px}
+}
+@media(max-width:710px) and (orientation:landscape){
+ #stage .title{left:42%;font-size:22px;letter-spacing:1px}
+ #stage:has(.wallet.large) .title{left:40%;font-size:20px}
+ #stage #bgm-toggle{width:88px;min-width:88px;font-size:12px}
+ #stage .sheet .x{width:38px;min-width:38px;height:38px;min-height:38px}
+}
+/* The portrait screen is an instruction, not a half-visible interactive room. */
+@media(orientation:portrait){
+ #stage #portrait{background:#0b203d;max-width:100%;padding:16px;white-space:normal}
+}
