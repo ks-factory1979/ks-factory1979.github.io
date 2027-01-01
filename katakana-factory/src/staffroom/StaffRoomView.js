@@ -1,5 +1,5 @@
-import { ROOM_SLOTS, slotOpen, roomSize, furniture as furnitureInfo } from './StaffRoomState.js?v=1.3.3';
-import { project, tileHalf, ISO, furnitureVisualAnchor, alignedFurnitureLayout, rugTransform } from './IsoRoomGeometry.js?v=1.3.3';
+import { ROOM_SLOTS, slotOpen, roomSize, furniture as furnitureInfo } from './StaffRoomState.js?v=1.4.0';
+import { slotBox, project, tileHalf, ISO, furnitureVisualAnchor, alignedFurnitureLayout, rugTransform } from './IsoRoomGeometry.js?v=1.3.3';
 import { wallFixtures, wallMount, wallItemRect } from './WallPlacement.js?v=1.3.3';
 import { orderFurnitureParts } from './FurnitureGeometry.js';
 import { ALL_ROOM_ART, WALL_ART, FLOOR_ART, facing, furnitureBounds, artPath, iconPath } from './StaffRoomAssets.js?v=1.3.3';
@@ -18,9 +18,13 @@ export class StaffRoomView {
     if(this.tex.setFilter)this.tex.setFilter(Phaser.Textures.FilterMode.NEAREST);
     this.image=scene.add.image(0,0,this.key).setOrigin(0,0).setDisplaySize(1280,720).setDepth(-10);
     this.assets=new Map();this.dead=false;this.pending=false;
-    for(const key of ALL_ROOM_ART){
-      const im=new Image();im.onload=()=>{if(this.dead)return;this.assets.set(key,im);if(!this.pending){this.pending=true;requestAnimationFrame(()=>{this.pending=false;if(!this.dead&&this.lastRoom)this.render(this.lastRoom,this.lastSelection,this.lastTargets);});}};im.src=artPath(key);
-    }
+    this.failedArt=new Set();
+    this.loadArt=key=>{
+      const im=new Image();
+      im.onerror=()=>{if(!this.dead){this.failedArt.add(key);this.onFailure?.()}};
+      im.onload=()=>{if(this.dead)return;this.failedArt.delete(key);this.assets.set(key,im);if(!this.pending){this.pending=true;requestAnimationFrame(()=>{this.pending=false;if(!this.dead&&this.lastRoom)this.render(this.lastRoom,this.lastSelection,this.lastTargets);});}};im.src=artPath(key);
+    };
+    for(const key of ALL_ROOM_ART)this.loadArt(key);
     scene.events.once('shutdown',()=>{this.dead=true;this.image.destroy();if(scene.textures.exists(this.key))scene.textures.remove(this.key);});
   }
   point(u,v,z=0){return project(this.level,u,v,z).map(x=>Math.round(x/SCALE));}
@@ -30,7 +34,7 @@ export class StaffRoomView {
     if(outline){ctx.strokeStyle=color(outline);ctx.lineWidth=1;ctx.stroke();}
   }
   rect(x,y,w,h,fill){this.ctx.fillStyle=fill;this.ctx.fillRect(Math.round(x/SCALE),Math.round(y/SCALE),Math.ceil(w/SCALE),Math.ceil(h/SCALE));}
-  line(a,b,fill){const ctx=this.ctx;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.strokeStyle=fill;ctx.lineWidth=1;ctx.stroke();}
+  line(a,b,fill,width=1){const ctx=this.ctx;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.strokeStyle=fill;ctx.lineWidth=width;ctx.stroke();}
   quad(u,v,w,d,z,fill,outline){this.poly([this.point(u,v,z),this.point(u+w,v,z),this.point(u+w,v+d,z),this.point(u,v+d,z)],fill,outline);}
   box(u,v,z,w,d,h,p){
     const a=this.point(u,v,z),b=this.point(u+w,v,z),c=this.point(u+w,v+d,z),d0=this.point(u,v+d,z),
@@ -188,12 +192,12 @@ export class StaffRoomView {
     const start=side==='left'?s+w:s,end=side==='left'?s:s+w;
     const p=(x,z)=>side==='left'?this.point(0,x,z):this.point(x,0,z);
     const A=p(start,z+h),B=p(end,z+h),D=p(start,z),ctx=this.ctx;
-    ctx.save();ctx.setTransform((B[0]-A[0])/img.width,(B[1]-A[1])/img.width,(D[0]-A[0])/img.height,(D[1]-A[1])/img.height,A[0],A[1]);
+    ctx.save();ctx.transform((B[0]-A[0])/img.width,(B[1]-A[1])/img.width,(D[0]-A[0])/img.height,(D[1]-A[1])/img.height,A[0],A[1]);
     ctx.imageSmoothingEnabled=false;ctx.drawImage(img,0,0);ctx.restore();return true;
   }
   // Keep shadows on the same floor plane as the rug. All contact points
   // use the image's real bottom alpha silhouette, not a generic floating oval.
-  groundShadow(id,u,v,turn=0){
+  groundShadow(id,u,v,turn=0,selected=false){
     const pose=facing(id,turn),img=this.assets.get(pose.key),b=alignedFurnitureLayout(id,turn,tileHalf(this.level));
     if(!img||!b||!b.contacts.length)return;
     const anchor=furnitureVisualAnchor(this.level,u,v,id,turn);
@@ -205,7 +209,7 @@ export class StaffRoomView {
     // Soft ambient shadow, visible just outside the contact footprint.
     const rx=Math.max(W*.13,(Math.max(...xs)-Math.min(...xs))*.55+W*.045);
     const ry=Math.max(W*.045,(Math.max(...ys)-Math.min(...ys))*.55+W*.025);
-    ctx.save();ctx.translate(midX,midY+W*.012);ctx.scale(rx,ry);
+    ctx.save();ctx.translate(midX,midY+W*.012);ctx.scale(rx*(selected?1.15:1),ry*(selected?1.15:1));
     const gradient=ctx.createRadialGradient(0,0,0,0,0,1);
     gradient.addColorStop(0,'#4a302c58');gradient.addColorStop(.58,'#4a302c30');gradient.addColorStop(1,'#4a302c00');
     ctx.fillStyle=gradient;ctx.beginPath();ctx.arc(0,0,1,0,Math.PI*2);ctx.fill();ctx.restore();
@@ -283,15 +287,32 @@ export class StaffRoomView {
     for(const f of wallFixtures(room.level))this.wallImage(f.side,f.key,f.s,f.w,f.z,f.h);
     // Warm sun spilling onto the left end of the wooden floor.
     this.quad(.13,.20,Math.min(n-.26,2.10),Math.min(n-.35,2.80),.002,'#ffd99216');
+    const {ghost,fx}=targets;
+    const paint=(slot,draw)=>{
+      ctx.save();
+      if(slot.id===fx?.object.slot){
+        const a=slotBox(slot,room.level,room.placements[slot.id],false,room.rotations[slot.id]);
+        ctx.translate(a.x+fx.dx,a.y+fx.dy);ctx.scale(fx.scale,fx.scale);ctx.translate(-a.x,-a.y);
+        ctx.globalAlpha=fx.alpha;
+      }else if(selection?.kind==='move'&&slot.id===selection.slot)ctx.translate(0,-3);
+      draw();ctx.restore();
+    };
     // Each wall decoration is a separate placing/moving item.
     for(const slot of ROOM_SLOTS.filter(s=>s.kind==='wall'&&slotOpen(s,room.level))){
       const id=room.placements[slot.id];if(!id)continue;
-      const a=wallItemRect(slot,room.level,id);if(a){
+      const a=wallItemRect(slot,room.level,id);if(a)paint(slot,()=>{
         if(!this.wallImage(a.side,id,a.s,a.w,a.z,a.h)){
           // Fallback remains at the same mount rather than jumping to the lower row.
           this.wall(a.side,a.s,a.w,a.z,a.h,'#e6d2a5',C.edge);
         }
-      }
+      });
+    }
+    if(ghost&&furnitureInfo(ghost.type).kind==='wall'){
+      const slot=ROOM_SLOTS.find(s=>s.id===ghost.slot);
+      const a=wallItemRect(slot,room.level,ghost.type);
+      ctx.save();ctx.globalAlpha=targets.validTargets.has(slot.id) ? .66 : .32;
+      if(a)this.wallImage(a.side,ghost.type,a.s,a.w,a.z,a.h);
+      ctx.restore();
     }
     // Rugs and all floor shadows are rendered on (and clipped to) the floor
     // before any furniture is drawn. This avoids shadows on neighbouring
@@ -299,21 +320,35 @@ export class StaffRoomView {
     ctx.save();ctx.beginPath();const floorCorners=[P(0,0),P(n,0),P(n,n),P(0,n)];
     ctx.moveTo(...floorCorners[0]);for(const p of floorCorners.slice(1))ctx.lineTo(...p);ctx.closePath();ctx.clip();
     for(const slot of ROOM_SLOTS.filter(s=>s.kind==='rug'&&slotOpen(s,room.level)&&room.placements[s.id]==='rug'))
-      this.sprite('rug',slot.col,slot.row,room.rotations?.[slot.id]??0);
+      paint(slot,()=>this.sprite('rug',slot.col,slot.row,room.rotations?.[slot.id]??0));
     for(const slot of ROOM_SLOTS.filter(s=>s.kind==='floor'&&slotOpen(s,room.level)&&room.placements[s.id]&&room.placements[s.id]!=='rug'))
-      this.groundShadow(room.placements[slot.id],slot.col,slot.row,room.rotations?.[slot.id]??0);
+      this.groundShadow(room.placements[slot.id],slot.col,slot.row,room.rotations?.[slot.id]??0,selection?.slot===slot.id);
+    if(ghost?.type==='rug'){
+      const slot=ROOM_SLOTS.find(s=>s.id===ghost.slot);
+      ctx.globalAlpha=targets.validTargets.has(slot.id) ? .7 : .35;
+      this.sprite('rug',slot.col,slot.row,ghost.rot);
+    }
     ctx.restore();
     // Only show editable placement guides when an item is picked. In browsing
     // mode the room looks like a miniature living space rather than a grid.
     if(selection){
-      const item=selection.kind==='new'?selection.item:room.placements[selection.slot];
+      const item=selection.type;
       const kind=furnitureInfo(item)?.kind;
       for(const slot of ROOM_SLOTS.filter(s=>slotOpen(s,room.level)&&s.kind===kind)){
-        const picked=selection.slot===slot.id,valid=targets?.validTargets?.has(slot.id),blocked=targets?.blockedTargets?.has(slot.id);
+        const picked=(ghost?.slot||selection.slot)===slot.id,valid=targets?.validTargets?.has(slot.id),blocked=targets?.blockedTargets?.has(slot.id);
         if(slot.kind!=='wall'){
           const u=slot.col,v=slot.row;
-          if(picked||valid||blocked)this.quad(u+.06,v+.06,.88,.88,.006,picked?'#f4d38d80':valid?'#d0ebad42':'#d98b7760',picked?'#a56f38':valid?'#7f9a87':'#ac654a');
-        }else if(picked||valid||blocked){const m=wallMount(slot,room.level);if(m)this.wall(m.side,m.s,m.w,m.z,m.h,null,picked?'#b78040':valid?'#759b82':'#ac654a');}
+          if(picked||valid||blocked)this.quad(u+.06,v+.06,.88,.88,.006,blocked?'#ff746c88':picked?'#f4d38d80':'#81f6cb77',picked?'#ffed80':valid?'#357961':'#ac654a');
+        }else if(picked||valid||blocked){const m=wallMount(slot,room.level);if(m)this.wall(m.side,m.s,m.w,m.z,m.h,null,picked?'#fff48a':valid?'#95ffd0':'#ec8065');}
+        const b=slotBox(slot,room.level,false,true);
+        if(blocked){
+          this.line([b.x-6,b.y-6],[b.x+6,b.y+6],'#a22d2d',3);
+          this.line([b.x+6,b.y-6],[b.x-6,b.y+6],'#a22d2d',3);
+        }
+        if(picked){
+          ctx.save();ctx.lineWidth=4;ctx.strokeStyle='#fff4a1';ctx.beginPath();
+          ctx.ellipse(b.x,b.y,b.w*.46,b.h*.46,0,0,Math.PI*2);ctx.stroke();ctx.restore();
+        }
       }
     }
     // Painter's algorithm: far objects first. Each object has proper visible
@@ -324,9 +359,18 @@ export class StaffRoomView {
         const pa=pose(a),pb=pose(b);
         return pa.centerU+pa.centerV-pb.centerU-pb.centerV||a.row-b.row;
       });
-    for(const s of floor)if(room.placements[s.id]!=='rug')this.sprite(room.placements[s.id],s.col,s.row,room.rotations?.[s.id]??0);
-    // Furniture shop is a separate collapsible bottom drawer. No painted side panel.
-    this.rect(29,652,1224,45,'#3b3342');this.rect(33,656,1216,37,'#79614e');
+    for(const s of floor)if(room.placements[s.id]!=='rug')paint(s,()=>this.sprite(room.placements[s.id],s.col,s.row,room.rotations?.[s.id]??0));
+    if(ghost&&furnitureInfo(ghost.type).kind==='floor'){
+      const slot=ROOM_SLOTS.find(s=>s.id===ghost.slot);
+      ctx.save();ctx.globalAlpha=targets.validTargets.has(slot.id) ? .66 : .32;
+      this.sprite(ghost.type,slot.col,slot.row,ghost.rot);ctx.restore();
+    }
+    const chosen=ghost||selection;
+    if(chosen?.slot){
+      const b=slotBox(ROOM_SLOTS.find(s=>s.id===chosen.slot),room.level,chosen.type,false,chosen.rot);
+      const x=b.x,y=Math.max(114,b.y-b.h/2-10);
+      this.poly([[x-13,y-14],[x+13,y-14],[x,y]],'#ffed79','#673922');
+    }
     this.tex.refresh();
   }
 }
