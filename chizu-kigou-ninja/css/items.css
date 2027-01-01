@@ -29,8 +29,8 @@ body.is-portrait #sword-select{visibility:hidden}
 .item-room[data-face=log]:not(.quiet) .pose{animation:poof .26s ease-out}
 @keyframes poof{from{filter:brightness(3) blur(10px);opacity:.45}to{filter:none;opacity:1}}
 /* Fit the roll above the paper. Keep the extra tap area invisible. */
-.item-room nav{top:128px;left:915px;transform:translateX(-50%);z-index:1}
-#sword-select .item-room nav button{position:relative;width:174px;height:46px;font-size:25px}
+.item-room nav{top:128px;left:915px;transform:translateX(-50%);z-index:1;gap:6px}
+#sword-select .item-room nav button{position:relative;flex:0 0 120px;width:120px;height:46px;font-size:25px;white-space:nowrap}
 .item-room nav button::after{content:"";position:absolute;inset:-12px 0}
 #sword-select .item-room nav button:focus-visible{outline-offset:-3px}
 /* Keep the five cards, detail and both messages inside the paper, clear of its painted frame. */
