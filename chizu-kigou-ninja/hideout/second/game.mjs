@@ -1,6 +1,6 @@
 import {N,  ITEMS, WALLS, project, dims, rect, validate, example, normalize, center, floorQuad, wallQuad, candidate, physicalFootprint, wallPosition, wallLevel, WALL_LEVELS, ALCOVE_SLOTS, ALCOVE_ITEMS, platformFootprint} from './model.mjs?v=070';
 import {alignmentPlan} from './rigidAlignment.mjs?v=072';
-import {startRoom} from '../rooms-link.mjs?v=0.9.0';
+import {startRoom} from '../rooms-link.mjs?v=0.9.2';
 const ui=startRoom('second',{ITEMS,validate,example,normalize,candidate,wallLevel,WALL_LEVELS,ALCOVE_ITEMS});
 function poly(g,points,fill,alpha,line,la=.9){
  g.beginPath();g.moveTo(...points[0]);for(const p of points.slice(1))g.lineTo(...p);g.closePath();

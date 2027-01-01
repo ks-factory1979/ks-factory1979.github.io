@@ -1,7 +1,7 @@
 import {N,ITEMS,BLOCKED,project,dims,rect,validate,example,normalize,center,floorQuad,candidate} from './model.mjs?v=082';
 import {plan} from './alignment.mjs?v=082';
 const ALCOVE_ITEMS=[];const WALL_LEVELS=[];const wallLevel=()=>0;
-import {startRoom} from '../rooms-link.mjs?v=0.9.0';
+import {startRoom} from '../rooms-link.mjs?v=0.9.2';
 const ui=startRoom('garden',{ITEMS,validate,example,normalize,candidate,wallLevel,WALL_LEVELS,ALCOVE_ITEMS});
 function poly(g,ps,fill,a,line,la=.85){g.beginPath();g.moveTo(...ps[0]);for(const p of ps.slice(1))g.lineTo(...p);g.closePath();if(fill!==null){g.fillStyle(fill,a);g.fillPath()}if(line!==null){g.lineStyle(1,line,la);g.strokePath()}}
 class Garden extends Phaser.Scene{

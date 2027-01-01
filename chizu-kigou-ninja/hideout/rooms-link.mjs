@@ -3,13 +3,19 @@ import {setupBgm} from './bgm.mjs?v=0.9.0';
 const timing={taps:3,interval:650,log:800,thanks:1650};
 const titles={first:'忍びの間',second:'忍具の間',garden:'忍びの庭'};
 const labels={first:'一階',second:'二階',garden:'庭'};
-const greetings={first:'おかえり！<br>ひと休みしよう',second:'月がきれいで<br>ござるなあ',garden:'お庭で のんびり<br>するでござる'};
+const greetings={first:'おかえり！<br>ひと休み|しよう',second:'月が|きれいで<br>ござるなあ',garden:'お庭で| のんびり<br>するでござる'};
 const $=id=>document.getElementById(id);
 const asset=name=>new URL(name,import.meta.url).href;
 const icon=(id,c='icon')=>`<img class="${c}" alt="" src="${asset('ui/'+id+'.svg')}">`;
 const face=id=>asset('../assets/characters/ponkichi/ponkichi_'+id+'.png');
 const coin=`<img class="coin" alt="小判" src="${asset('../assets/shop/runtime/ninja_koban_front.png')}">`;
 const clone=x=>JSON.parse(JSON.stringify(x));
+// Japanese UI copy uses authored bunsetsu breaks (|) and explicit lines.
+// An entire phrase, a number and its unit, or a furniture name stays together.
+const escapeText=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const jp=value=>String(value).replaceAll('<br>','\n').split('\n').map(line=>line.split('|').filter(Boolean)
+ .map(part=>'<span class="jp-unit">'+escapeText(part)+'</span>').join('<wbr>')).join('<br>');
+const jpSet=(node,value)=>{node.innerHTML=jp(value)};
 const button=(id,t,c='action')=>`<button id="${id}" class="${c}">${t}</button>`;
 export function startRoom(room,{ITEMS,validate,example,normalize,candidate,wallLevel,WALL_LEVELS,ALCOVE_ITEMS}){
  const {EconomyManager,HideoutRooms:rooms,HideoutCatalog}=MapSymbolNinja;
@@ -57,9 +63,9 @@ export function startRoom(room,{ITEMS,validate,example,normalize,candidate,wallL
  const healthy=()=>!state.problem&&!state.checking&&unlocked(room);
  const portrait=matchMedia('(orientation:portrait)');
  const blocked=()=>busy||leaving||dialog.open||portrait.matches||view||!healthy();
- const lockedMessage=()=>say('今は保存できないよ。記録を確認してね。');
+ const lockedMessage=()=>say('今は|保存できないよ。|記録を|確認してね。');
  function say(text){
-  clearTimeout(msgTimer);$('message').textContent=text;
+  clearTimeout(msgTimer);jpSet($('message'),text);
   msgTimer=setTimeout(()=>$('message').textContent='',2900);
  }
  function resetPon(){clearTimeout(timer);taps=0;pon.classList.remove('log')}
@@ -67,7 +73,7 @@ export function startRoom(room,{ITEMS,validate,example,normalize,candidate,wallL
  function show(mood='welcome',line=greetings[room]){
   resetPon();pon.hidden=false;$('summon').hidden=true;
   pon.dataset.face=mood;pon.querySelector('img').src=face(mood);
-  pon.firstElementChild.innerHTML=line;pon.classList.toggle('log',mood==='log');
+  jpSet(pon.firstElementChild,line);pon.classList.toggle('log',mood==='log');
  }
  $('summon').onclick=()=>show();
  pon.onclick=()=>{
@@ -122,19 +128,19 @@ export function startRoom(room,{ITEMS,validate,example,normalize,candidate,wallL
  function refresh(s,external=false){
   const changed=JSON.stringify(placements)!==JSON.stringify(storeFor(s).layout);
   state=s;placements=clone(storeFor(s).layout);
-  if(external&&changed){history=[];selection=null;interrupt();scene?.drawObjects();say('別の画面で配置が変わったよ。')}
+  if(external&&changed){history=[];selection=null;interrupt();scene?.drawObjects();say('別の画面で|配置が|変わったよ。')}
   if(!healthy()||selection?.kind==='new'&&available(selection.type)<=0) {selection=null;interrupt()}
-  if(offer&&(offer.revision!==s.revision||!healthy()))invalidate('記録が変わったよ。閉じて、もう一度確認してね。');
+  if(offer&&(offer.revision!==s.revision||!healthy()))invalidate('記録が変わったよ。|閉じて、|もう一度|確認してね。');
   $('wallet').textContent=s.wallet;
   $('wallet').parentElement.classList.toggle('large',String(s.wallet).length>6);
   for(const el of nav){
    const id=el.dataset.room,lock=!unlocked(id);
    el.querySelector('small').textContent=lock?'未解放':'';
-   el.title=lock?remaining(id):titles[id];
+   el.title=lock?remaining(id).replaceAll('|',''):titles[id];
   }
   if(!unlocked(room)){
    view=false;
-   $('room-locked').innerHTML=`${titles[room]}は未解放<br>${remaining(room)}<br>${button('to-first','一階へ','action sun')}`;
+   $('room-locked').innerHTML=`${jp(titles[room]+'は未解放')}<br>${jp(remaining(room))}<br>${button('to-first','一階へ','action sun')}`;
    $('to-first').onclick=()=>travel('first');
   }
   buildCards();
@@ -149,10 +155,10 @@ export function startRoom(room,{ITEMS,validate,example,normalize,candidate,wallL
   $('room-locked').hidden=!lock;
   $('edit').hidden=!selection;
   $('save-note').textContent=state.problem?'保存できません':state.checking?'確認中…':busy?'保存中…':'自動保存';
-  if(state.problem){clearTimeout(msgTimer);$('message').textContent='保存できないよ。画面を開き直してね。'}
+  if(state.problem){clearTimeout(msgTimer);jpSet($('message'),'保存できないよ。|画面を|開き直してね。')}
   if(selection){
    const {type,rot}=selection,wall=ITEMS[type].kind==='wall',n=available(type);
-   $('selection-name').textContent=ITEMS[type].name+' '+(wall?WALL_LEVELS[wallLevel(selection)]:rot*90+'°');
+   jpSet($('selection-name'),ITEMS[type].name+'| '+(wall?WALL_LEVELS[wallLevel(selection)]:rot*90+'°'));
    $('counts').innerHTML=`飾っている ${stock()[type]-n}<br>しまっている ${n}`;
    $('rotate').textContent=wall?'高さを変える':'むきを変える';
   }
@@ -197,8 +203,8 @@ export function startRoom(room,{ITEMS,validate,example,normalize,candidate,wallL
   for(const id of Object.keys(catalog).filter(id=>ITEMS[id].kind===currentTab)){
    const {price,limit}=catalog[id],{name}=ITEMS[id],n=stock()[id],free=available(id);
    const tile=document.createElement('div');tile.className='tile';
-   tile.innerHTML=`<button class="card" data-item="${id}"><img alt="" draggable="false" src="${image(id)}"><span>${name}</span>
-    <small class="${free?'stock':''}">${n?'置ける '+free+'／持っている '+n:'未所持'}</small></button>
+   tile.innerHTML=`<button class="card" data-item="${id}"><img alt="" draggable="false" src="${image(id)}"><span class="jp-name">${name}</span>
+    <small class="${free?'stock':''}">${jp(n?'置ける '+free+'|／持っている '+n:'未所持')}</small></button>
     <button class="buy" data-buy="${id}" aria-label="${name}を買う">${n>=limit?'上限 '+limit+'個':'買う '+price+'枚'}</button>`;
    tile.firstElementChild.onclick=()=>{
     if(free)selectNew(id);
@@ -216,29 +222,29 @@ export function startRoom(room,{ITEMS,validate,example,normalize,candidate,wallL
 
 async function commit(next,msg,{record=true}={}){
  if(blocked()){lockedMessage();return false}
- const ok=normalize(next);if(!ok){say('置けないよ。空いているところを選んでね。');return false}
+ const ok=normalize(next);if(!ok){say('置けないよ。|空いているところを|選んでね。');return false}
  const before=clone(placements);busy=true;updateUI();
  let result;
  try{result=await (first?economy.setHideoutLayout(ok,state.revision):economy.setRoomLayout(room,ok,state.revision))}
  catch{result={status:'save-failed'}}
  busy=false;refresh(result.state||economy.getState());
  const success=['placed','unchanged'].includes(result.status)&&result.persisted;
- if(!success){selection=null;if(result.status==='stale')history=[];scene?.drawObjects();scene?.updateGuide(null);say(result.status==='stale'?'ほかの画面で記録が変わったよ。もう一度操作してね。':'配置を保存できなかったよ。記録を確認してね。');updateUI();return false}
+ if(!success){selection=null;if(result.status==='stale')history=[];scene?.drawObjects();scene?.updateGuide(null);say(result.status==='stale'?'ほかの画面で|記録が|変わったよ。|もう一度|操作してね。':'配置を|保存できなかったよ。|記録を|確認してね。');updateUI();return false}
  if(record&&result.status==='placed'){history.push(before);if(history.length>50)history.shift()}
  $('save-note').textContent='自動保存済み';say(msg);scene?.drawObjects();updateUI();return true;
 }
 function selectNew(type){
  if(blocked()){lockedMessage();return}
  if(available(type)<=0){openPurchase(type);return}
- shrink();selection={type,rot:0,kind:'new',key:'new'};say(ITEMS[type].name+'：置きたい場所を選んでね');scene?.updateGuide(null);updateUI();
+ shrink();selection={type,rot:0,kind:'new',key:'new'};say(ITEMS[type].name+'：|置きたい場所を|選んでね');scene?.updateGuide(null);updateUI();
 }
-function selectExisting(key){if(blocked())return;const obj=placements.find(p=>p.key===key);if(!obj)return;shrink();selection={...obj,kind:'move'};say(ITEMS[obj.type].name+(ITEMS[obj.type].kind==='wall'?'：移動・高さ調整・収納ができるよ':'：移動・回転・収納ができるよ'));scene?.updateGuide(null);updateUI();}
-function cancel(msg='家具を選んで、隠れ家を飾ろう！'){if(busy)return;selection=null;scene?.updateGuide(null);say(msg);updateUI();}
+function selectExisting(key){if(blocked())return;const obj=placements.find(p=>p.key===key);if(!obj)return;shrink();selection={...obj,kind:'move'};say(ITEMS[obj.type].name+(ITEMS[obj.type].kind==='wall'?'：|移動・高さ調整・収納が|できるよ':'：|移動・回転・収納が|できるよ'));scene?.updateGuide(null);updateUI();}
+function cancel(msg='家具を選んで、|隠れ家を|飾ろう！'){if(busy)return;selection=null;scene?.updateGuide(null);say(msg);updateUI();}
 async function put(q){
  if(blocked()||!selection||!q)return false;
- if(selection.kind==='new'&&available(selection.type)<=0){say('しまってある家具がないよ。');return false}
+ if(selection.kind==='new'&&available(selection.type)<=0){say('しまってある家具が|ないよ。');return false}
  let key=selection.kind==='move'?selection.key:makeKey();const proposed={...q,key};
- if(!validate(proposed,placements,key)){say('空いている場所に置いてね。');return false}
+ if(!validate(proposed,placements,key)){say('空いている場所に|置いてね。');return false}
  const next=placements.filter(p=>p.key!==key).concat(proposed),name=ITEMS[proposed.type].name;
  selection=null;if(!await commit(next,name+'を置いたよ！'))return false;
  scene?.updateGuide(null);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)scene?.pulse(proposed);return true;
@@ -248,27 +254,27 @@ async function rotate(){
  if(blocked()||!selection)return;
  if(ITEMS[selection.type].kind==='wall'){
   const elevation=(wallLevel(selection)+1)%3,label=WALL_LEVELS[elevation];
-  if(selection.kind==='new'){selection.elevation=elevation;scene?.updateGuide(scene?.hover);say('高さ：'+label+'。壁を選んでね');updateUI();return}
+  if(selection.kind==='new'){selection.elevation=elevation;scene?.updateGuide(scene?.hover);say('高さ：'+label+'。|壁を|選んでね');updateUI();return}
   const obj=placements.find(p=>p.key===selection.key);if(!obj)return;
   const changed={...obj,elevation};if(!validate(changed,placements,obj.key))return;
   selection={...changed,kind:'move'};await commit(placements.map(q=>q.key===obj.key?changed:q),ITEMS[obj.type].name+'の高さを変えたよ！（'+label+'）');scene?.updateGuide(null);return;
  }
  const r=(selection.rot+1)%4;
- if(selection.kind==='new'){selection.rot=r;scene?.updateGuide(scene?.hover);say('むきを変えたよ（'+(r*90)+'°）。置きたい場所を選ぼう！');updateUI();return}
+ if(selection.kind==='new'){selection.rot=r;scene?.updateGuide(scene?.hover);say('むきを変えたよ（'+(r*90)+'°）。|置きたい場所を|選ぼう！');updateUI();return}
  const obj=placements.find(p=>p.key===selection.key);if(!obj)return;
  const next={...obj,rot:r},p=validate(next,placements,obj.key)?next:null;
- if(!p){say('そのむきだと、ほかの家具や壁にぶつかるよ。');return}
+ if(!p){say('そのむきだと、|ほかの家具や壁に|ぶつかるよ。');return}
  selection={...p,kind:'move'};await commit(placements.map(q=>q.key===p.key?p:q),ITEMS[p.type].name+'のむきを変えたよ！（'+(r*90)+'°）');scene?.updateGuide(null);
 }
 $('rotate').onclick=rotate;
-$('store').onclick=async()=>{if(blocked()||selection?.kind!=='move')return;const k=selection.key;selection=null;await commit(placements.filter(p=>p.key!==k),'しまったよ。いつでも無料で出せるよ！');scene?.updateGuide(null)};
+$('store').onclick=async()=>{if(blocked()||selection?.kind!=='move')return;const k=selection.key;selection=null;await commit(placements.filter(p=>p.key!==k),'しまったよ。|いつでも無料で|出せるよ！');scene?.updateGuide(null)};
 $('cancel').onclick=()=>cancel();
-$('undo').onclick=async()=>{if(blocked()||!history.length)return;const p=history.at(-1);selection=null;if(await commit(p,'ひとつ前に戻したよ。',{record:false}))history.pop();scene?.updateGuide(null);updateUI()};
+$('undo').onclick=async()=>{if(blocked()||!history.length)return;const p=history.at(-1);selection=null;if(await commit(p,'ひとつ前に|戻したよ。',{record:false}))history.pop();scene?.updateGuide(null);updateUI()};
 $('sample').onclick=async()=>{
  if(blocked())return;selection=null;const counts=clone(stock());
  // Show an attractive layout using only already-owned furniture; no purchase.
  const next=example().filter(p=>counts[p.type]-- >0);
- await commit(next,'持っているものだけで飾ったよ。');scene?.updateGuide(null)
+ await commit(next,'持っているものだけで|飾ったよ。');scene?.updateGuide(null)
 };
 
  // A quick second tap on a dismissed dialog must not land on the room.
@@ -284,9 +290,9 @@ $('sample').onclick=async()=>{
   interrupt();if(pon.dataset.face!=='welcome'&&!pon.hidden)show();resetPon();say('');
   const host=dialog.firstElementChild;
   host.hidden=!mood||view;
-  if(!host.hidden){host.firstElementChild.innerHTML=line;host.querySelector('img').src=face(mood)}
+  if(!host.hidden){jpSet(host.firstElementChild,line);host.querySelector('img').src=face(mood)}
   const panel=dialog.lastElementChild;
-  panel.innerHTML=`<button class="x" aria-label="とじる">×</button><h2 id="heading">${title}</h2>${body}<div class="foot"></div>`;
+  panel.innerHTML=`<button class="x" aria-label="とじる">×</button><h2 id="heading">${jp(title)}</h2>${body}<div class="foot"></div>`;
   panel.firstElementChild.onclick=close;
   for(const [text,fn,primary,id] of actions){
    const b=document.createElement('button');b.className='action'+(primary?' sun':'');b.textContent=text;
@@ -310,17 +316,17 @@ $('sample').onclick=async()=>{
   }
  });
  function invalidate(msg){
-  offer=null;$('confirm').disabled=true;$('purchase-status').textContent=msg;
+  offer=null;$('confirm').disabled=true;jpSet($('purchase-status'),msg);
  }
  function openPurchase(id){
   if(blocked()||performance.now()<postpone)return;
   const {price,limit}=catalog[id],n=stock()[id],full=n>=limit,diff=price-state.wallet;
   const can=!full&&diff<=0;
-  const desc=full?'上限の '+limit+'個を持っているよ':diff>0?'あと '+diff+'枚 必要だよ':`${coin} ${state.wallet} 枚　→　${state.wallet-price} 枚`;
-  const line=full?'もう いっぱいでござる！':diff>0?'あと '+diff+'枚で<br>買えるよ！':'お目が高いでござるな！';
+  const desc=full?jp('上限の '+limit+'個を|持っているよ'):diff>0?jp('あと '+diff+'枚| 必要だよ'):`${coin} ${jp(state.wallet+'枚　→|　'+(state.wallet-price)+'枚')}`;
+  const line=full?'もう| いっぱいでござる！':diff>0?'あと '+diff+'枚で<br>買えるよ！':'お目が高い|でござるな！';
   const name=ITEMS[id].name;
-  sheet(name,`<img class="hero" alt="${name}" src="${image(id)}"><p>持っている　${n}${can?' → '+(n+1):''} 個</p>
-   <div class="mini">飾っている ${n-available(id)}　／　しまっている ${available(id)}</div>
+  sheet(name,`<img class="hero" alt="${name}" src="${image(id)}"><p>${jp('持っている　|'+n+(can?' → '+(n+1):'')+'個')}</p>
+   <div class="mini">${jp('飾っている '+(n-available(id))+'　|／　しまっている '+available(id))}</div>
    <p class="line">${desc}</p><div id="purchase-status" role="status"></div>`,
    [['やめる'],[price+'枚で買う',purchase,true,'confirm']],full?'surprised':can?'recommend':'troubled',line);
   $('confirm').disabled=!can;
@@ -340,22 +346,22 @@ $('sample').onclick=async()=>{
   if(result.status==='purchased'&&result.persisted){
    close();cards.querySelector('[data-item="'+id+'"]')?.focus({preventScroll:true});postpone=performance.now()+350;selectNew(id);
    show('happy','まいどありで<br>ござる！');timer=setTimeout(shrink,timing.thanks);
-   say(ITEMS[id].name+'を買ったよ！ 置きたい場所を選ぼう。');
+   say(ITEMS[id].name+'を買ったよ！| 置きたい場所を|選ぼう。');
   }else{
    dialog.querySelectorAll('button').forEach(el=>el.disabled=false);
-   invalidate(result.status==='stale'?'記録が変わったよ。もう一度確認してね。':'購入を確認できなかったよ。記録を確認してね。');
+   invalidate(result.status==='stale'?'記録が変わったよ。|もう一度|確認してね。':'購入を|確認できなかったよ。|記録を|確認してね。');
   }
  }
  const total=()=>rooms.total(state.rewardReceipts);
- const remaining=id=>'累計 '+rooms.rooms[id].threshold+'枚まで あと '+Math.max(0,rooms.rooms[id].threshold-total())+'枚';
+ const remaining=id=>'累計 '+rooms.rooms[id].threshold+'枚まで| あと '+Math.max(0,rooms.rooms[id].threshold-total())+'枚';
  const preview=id=>`<img class="preview r${id==='garden'?2:1}" src="${asset(id+'/assets/room.webp')}" alt="">`;
  function progress(id){
   const goal=rooms.rooms[id].threshold,next=id==='second'?'garden':'second';
-  sheet(titles[id]+(unlocked(id)?'　解放済み':'まで あと'+(goal-total())+'枚'),
-   preview(id)+`<p>集めた小判　${total()} / ${goal} 枚</p><div class="track"><div style="width:${Math.min(100,100*total()/goal)}%"></div></div>
-   <p class="mini">小判を使っても、集めた数はへらないよ。</p>`,
+  sheet(titles[id]+(unlocked(id)?'|　解放済み':'まで| あと'+(goal-total())+'枚'),
+   preview(id)+`<p>${jp('集めた小判　|'+total()+' / '+goal+'枚')}</p><div class="track"><div style="width:${Math.min(100,100*total()/goal)}%"></div></div>
+   <p class="mini">${jp('小判を使っても、|集めた数は|へらないよ。')}</p>`,
    [[labels[next]+'を見る',()=>{close();progress(next)}],unlocked(id)&&room!==id?[labels[id]+'へ行く',()=>{close();travel(id)},true]:['もどる',close,true]],
-   'recommend','修行で 小判を<br>集めるでござる！');
+   'recommend','修行で| 小判を<br>集める|でござる！');
  }
  function celebrate(){
   if(!healthy()||dialog.open||view||leaving||portrait.matches)return;
@@ -367,21 +373,21 @@ $('sample').onclick=async()=>{
    const i=state.rewardReceipts.findIndex(r=>r.runId===run);
    const openAt=n=>rooms.unlocked(id,state.rewardReceipts.slice(0,n));
    if(i<0||openAt(i)||!openAt(i+1)||!unlocked(id))continue;
-   sheet(titles[id]+'が ひらいたよ！',preview(id),[['もどる'],[labels[id]+'へ行く',()=>{close();travel(id)},true]],'happy','やったね！<br>さっそく 行こう！');
+   sheet(titles[id]+'が ひらいたよ！',preview(id),[['もどる'],[labels[id]+'へ行く',()=>{close();travel(id)},true]],'happy','やったね！<br>さっそく| 行こう！');
    break;
   }
  }
  $('progress').onclick=()=>progress(!unlocked('second')||unlocked('garden')?'second':'garden');
- const clear=async()=>{if(blocked())return;selection=null;interrupt();await commit([],"全部しまったよ。持ち物はそのままだよ！")};
+ const clear=async()=>{if(blocked())return;selection=null;interrupt();await commit([],"全部しまったよ。|持ち物は|そのままだよ！")};
  $('clear').onclick=()=>{
   if(blocked())return;
   const rev=state.revision;
-  sheet('全部しまう？','<p>しまっても、持ち物は消えないよ。<br>また無料で置けるよ。</p>',[['やめる'],['全部しまう',()=>{
-    close();if(state.revision!==rev)say('記録が変わったよ。もう一度確認してね。');else clear();
+  sheet('全部しまう？','<p>'+jp('しまっても、|持ち物は|消えないよ。<br>また無料で|置けるよ。')+'</p>',[['やめる'],['全部しまう',()=>{
+    close();if(state.revision!==rev)say('記録が変わったよ。|もう一度|確認してね。');else clear();
   },true]]);
  };
  $('help').onclick=()=>sheet('もようがえのコツ',
-  '<div class="left"><p>① 絵を押して、緑の場所に置こう。<br>② 飾ったものは、指で動かせるよ。<br>③ 「買う」で持ち物を増やそう。<br>④ 「もどす」で戻るのは配置だけだよ。</p></div>',[['わかった',close,true]]);
+  '<div class="left"><p>'+jp('① 絵を押して、|緑の場所に|置こう。<br>② 飾ったものは、|指で|動かせるよ。<br>③ 「買う」で|持ち物を|増やそう。<br>④ 「もどす」で|戻るのは|配置だけだよ。')+'</p></div>',[['わかった',close,true]]);
  $('more').onclick=()=>sheet('そのほか','', ['sample','undo','clear','progress','help','view'].map(id=>[id==='sample'?'おまかせ配置':$(id).textContent,()=>{close();$(id).click()},false,'opt-'+id]).filter(a=>!$(a[3].slice(4)).disabled));
  for(const tab of ['floor','wall'])$(tab+'-tab').onclick=()=>{
   if(blocked())return;currentTab=tab;cards.scrollLeft=0;buildCards();
@@ -412,7 +418,7 @@ $('sample').onclick=async()=>{
    if(blocked()||!selection||d.justSelected&&!d.drag||p.x<0||p.y<0||p.x>900||p.y>507)return;
    if(!d.drag&&selection.kind==='move'&&d.key===selection.key){cancel();return}
    const q=candidate(selection.type,selection.rot,p.x,p.y,selection.key,selection.elevation);
-   if(q)put(q);else say('緑の場所を選んでね。');
+   if(q)put(q);else say('緑の場所を|選んでね。');
    s.updateGuide(s.hover);
   });
   s.input.on('pointerupoutside',interrupt);s.input.on('gameout',interrupt);
