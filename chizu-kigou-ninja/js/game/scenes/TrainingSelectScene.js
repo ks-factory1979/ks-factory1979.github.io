@@ -8,7 +8,7 @@
       const UI = app.UI, manager = app.TrainingSelection.progress();
       window.__NINJA_QA.currentScene = "training-select";
       UI.enterScene(this);
-      UI.coverBackground(this, app.AssetKeys.GAME_BACKGROUND, .42);
+      const backdrop=UI.coverBackground(this, app.AssetKeys.GAME_BACKGROUND, .42);
       const text = (x, y, value, size, paper) => this.add.text(x, y, value, {
         fontFamily: UI.fontFamily, fontSize: size + "px", fontStyle: "bold", color: paper ? "#243c4b" : "#fff0b7",
         align: "center", stroke: paper ? undefined : "#07182c", strokeThickness: paper ? 0 : 4
@@ -61,11 +61,13 @@
       this.chuninState = app.TrainingSelection.resolve(manager, "chunin", 1).state;
       const hint = this.notice || (manager.isRankUnlocked(this.rank) ? "5種類を会得すると 次の修行へ！" : previousName + "の20種類を会得すると " + app.StageData.getRank(this.rank).name + "が開くよ！");
       text(683, 670, hint + "　｜　" + future.join("　｜　"), 20);
-      const book = new app.UIButton(this, 373, 720, 256, "忍術帖", () =>
+      const book = new app.UIButton(this, 263, 720, 230, "忍術帖", () =>
         UI.transition(this, "NinjutsuBookScene", { from: "TrainingSelectScene", rank: this.rank }), { fontSize: 30 });
-      const back = new app.UIButton(this, 999, 720, 256, "もどる", () => UI.transition(this, "TitleScene"), { fontSize: 30 });
-      const change = new app.UIButton(this, 686, 720, 268, "忍具をかえる", () =>
+      const back = new app.UIButton(this, 1103, 720, 230, "もどる", () => UI.transition(this, "TitleScene"), { fontSize: 30 });
+      const change = new app.UIButton(this, 535, 720, 260, "忍具をかえる", () =>
         UI.transition(this, "SwordSelectScene", {from:"TrainingSelectScene",rank:this.rank,notice:this.notice,focus:this.navigation.index}), {fontSize:25});
+      const place = new app.UIButton(this, 827, 720, 270, "修行場をかえる", () =>
+        app.TrainingBackgroundShop.open(this, false), {fontSize:24});
       const label=text(237,51,"",24);
       const icon=document.createElement("img");
       icon.id="training-item";icon.alt="";icon.hidden=true;
@@ -80,6 +82,13 @@
       fit();
       const update = state => {
         const item=app.ItemCatalog.get(state.equippedItem);
+        const field = app.TrainingBackgrounds.get(state.equippedBackground);
+        const key=field?.month && !state.problem && this.textures.exists(field.textureKey) ? field.textureKey : app.AssetKeys.GAME_BACKGROUND;
+        if(backdrop.texture.key!==key){
+          backdrop.setTexture(key);
+          backdrop.setScale(Math.max(1366/backdrop.width,768/backdrop.height));
+        }
+
         icon.hidden=!item || !!state.problem;
         if(!icon.hidden)icon.src=item.image;
         label.setText(state.problemCode==="saved-data-unavailable" ? "忍具を確認できません" :
@@ -89,15 +98,15 @@
       update(app.economy.getState());
       this.events.once("shutdown",unsub);
 
-      enabled.unshift(...this.rankButtons); enabled.push(book, change, back);
+      enabled.unshift(...this.rankButtons); enabled.push(book, change, place, back);
       this.navigation = new app.BookButtonNavigation(this, enabled);
       if (Number.isInteger(this.focusBeforeShop))this.navigation.select(this.focusBeforeShop);
-      UI.keepMenuTouchTargets(this, [...this.rankButtons, ...this.stageButtons, book, change, back]);
+      UI.keepMenuTouchTargets(this, [...this.rankButtons, ...this.stageButtons, book, change, place, back]);
       UI.createUtilityButtons(this);
       if (UI.devVisible()) {
-        UI.createButton(this, 115, 720, 215, 44, app.trainingSandbox ? "Dev確認中・保存なし" : "Dev：全修行を確認", () => {
+        UI.createButton(this, 75, 665, 145, 44, app.trainingSandbox ? "Dev確認中・保存なし" : "Dev：全修行を確認", () => {
           if (app.TrainingSelection.enableDevPreview()) this.scene.restart({ rank: this.rank });
-        }, { fontSize: 18, depth: 950 });
+        }, { fontSize: 13, depth: 950 });
       }
       window.__NINJA_QA.trainingStates = this.stageStates.map(s => ({ rank: s.rank, stage: s.stage,
         state: s.state, displayState: app.CollectionBookModel.stageState(s) }));

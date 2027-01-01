@@ -20,7 +20,7 @@ function fixture(date = Date.parse('2027-01-15T00:00:00+09:00')) {
  return { app,e,econ,storage,data,legacy,clock:v=>wall=v };
 }
 const plain=v=>JSON.parse(JSON.stringify(v));
-test('12 unique 2027 backgrounds, only January asset published, JST exact boundaries',()=>{
+test('12 unique 2027 backgrounds, published assets, JST exact boundaries',()=>{
  const {app}=fixture(), b=app.TrainingBackgrounds;
  assert.equal(b.items.length,13);assert.equal(b.get('2027-01').name,'雪の竹林');assert.equal(b.get('2027-12').name,'雪化粧の忍者の里');
  assert.equal(new Set(b.items.map(i=>i.id)).size,13);
@@ -29,9 +29,21 @@ test('12 unique 2027 backgrounds, only January asset published, JST exact bounda
    ['2027-01-31T14:59:59.999Z',true],['2027-01-31T15:00:00.000Z',false],
    ['2028-01-01T00:00:00+09:00',false]
  ])assert.equal(b.isForSale('2027-01',Date.parse(time)),value,time);
- assert.equal(b.isForSale('2027-02',Date.parse('2027-02-15')),false);
- assert.equal(b.current(Date.parse('2027-02-15')),null);
- assert.equal(fs.existsSync(path.join(root,b.get('2027-01').path)),true);
+ assert.equal(b.get("2027-01").released,true);
+ for(const item of b.items.filter(i=>i.month)){
+   const start=Date.parse(item.month+"-01T00:00:00+09:00");
+   const end=Date.UTC(Number(item.month.slice(0,4)),Number(item.month.slice(5)),1)-9*3600000;
+   assert.equal(b.isForSale(item.id,start-1),false);
+   assert.equal(b.isForSale(item.id,start),item.released);
+   assert.equal(b.isForSale(item.id,end-1),item.released);
+   assert.equal(b.isForSale(item.id,end),false);
+   assert.equal(b.current(start)?.id??null,item.released?item.id:null);
+   if(item.released){
+     const image=fs.readFileSync(path.join(root,item.path));
+     assert.equal(image.subarray(0,8).toString("hex"),"89504e470d0a1a0a",item.id);
+     assert.ok(image.readUInt32BE(16)>0&&image.readUInt32BE(20)>0);
+   }
+ }
 });
 test('Legacy schema 2 and schema 1 migrate additively without touching existing values',()=>{
  const {app,e,storage,legacy}=fixture();
@@ -53,8 +65,12 @@ test('Purchase, expiry, duplicate purchase, reload and equip retain original inv
  assert.equal((await again.equipBackground('dojo',9)).status,'equipped');
  assert.equal((await again.equipBackground('2027-01',10)).status,'equipped');
  assert.equal(again.getState().wallet,47);
- assert.equal((await again.purchaseBackground('2027-02',11)).status,'expired');
- assert.deepEqual(plain(app.TrainingBackgrounds.availableAssets(again.getState(),Date.parse('2027-03-01')).map(i=>i.id)),['2027-01']);
+ const feb=app.TrainingBackgrounds.get("2027-02");
+ assert.equal((await again.purchaseBackground(feb.id,11)).status,feb.released?"purchased":"expired");
+ const expected=["2027-01"];
+ if(feb.released)expected.push(feb.id);
+ if(app.TrainingBackgrounds.get("2027-03").released)expected.push("2027-03");
+ assert.deepEqual(plain(app.TrainingBackgrounds.availableAssets(again.getState(),Date.parse('2027-03-01')).map(i=>i.id)),expected);
 });
 test('No-funds, expired, future, unowned, stale, and concurrent purchase never debit',async()=>{
  const {e,econ,clock,storage,legacy}=fixture();
@@ -89,4 +105,17 @@ test('Core reward, item and sword purchase mechanisms retain original amounts',a
  assert.equal(e.getState().inventory.time_seal,3);assert.equal(e.getState().equippedItem,'time_seal');
  assert.equal((await e.equip('none')).status,'equipped');assert.equal(e.getState().equippedSword,'none');
  assert.deepEqual(plain(e.getState().ownedBackgrounds),['dojo']);
+});
+test('Four pages load the same version of the background catalog before EconomyManager',()=>{
+ const pages=['index.html','hideout/index.html','hideout/second/index.html','hideout/garden/index.html'];
+ const versions=pages.map(page=>{
+   const html=fs.readFileSync(path.join(root,page),'utf8');
+   const matches=[...html.matchAll(/src="([^"]*TrainingBackgroundCatalog\.js)(\?[^"]*)?"/g)];
+   assert.equal(matches.length,1,page);
+   const [tag,src,version]=matches[0];
+   assert.equal(path.resolve(root,path.dirname(page),src),path.join(root,'js/game/TrainingBackgroundCatalog.js'));
+   assert.ok(html.indexOf(tag)<html.indexOf('EconomyManager.js'),page);
+   assert.ok(version,page);return version;
+ });
+ assert.equal(new Set(versions).size,1);
 });

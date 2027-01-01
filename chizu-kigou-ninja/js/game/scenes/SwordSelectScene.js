@@ -8,7 +8,7 @@
       this.autoOpenLayoutEditor = this.layoutEditingAllowed && Boolean(data && data.openLayoutEditor);
       this.editor = null;
       this.returnTraining = data?.from==="TrainingSelectScene" ? {rank:data.rank,notice:data.notice,focus:data.focus} : null;
-      this.tab = this.autoOpenLayoutEditor ? "sword" : this.returnTraining ? "item" : app.lastShopTab || "item";
+      this.tab = this.autoOpenLayoutEditor ? "sword" : data?.tab==="background" ? "background" : this.returnTraining ? "item" : app.lastShopTab || "item";
       this.returnResult = data && data.from === "ResultScene" ? app.CollectionBookModel.resultSnapshot(data.result) : null;
     }
     create() {
@@ -60,6 +60,7 @@
       }
       document.body.append(this.panel);
       this.items = new app.ItemShop(this,saved);
+      this.places = new app.TrainingBackgroundShop.Counter(this);
       let layoutStorage = null; try { if (this.layoutEditingAllowed) layoutStorage = window.localStorage; } catch (_) {}
       this.layoutModel = new app.ShopLayoutModel(layoutStorage);
       if (this.layoutEditingAllowed) this.layoutModel.load();
@@ -84,7 +85,8 @@
         if (dialog && !dialog.contains(event.target)) return;
         const target = event.target.closest("button");
         if (target && (target.disabled || !target.getClientRects().length)) return;
-        if (target?.dataset.tab === "background") { app.TrainingBackgroundShop.open(this, false); return; }
+        if (target?.dataset.place) { this.places.select(target.dataset.place); return; }
+        if (target?.dataset.placeAction) { this.places.act(); return; }
         if (target?.dataset.tab) { this.switchTab(target.dataset.tab); return; }
         if (target?.dataset.item) { this.items.select(target.dataset.item); return; }
         if (target?.dataset.tool) {
@@ -152,7 +154,7 @@
           }
         }
       }, { signal });
-      this.resize = () => { this.items.fit(); if(this.tab==="item")return; this.layoutController.apply(); if (!this.vfx) return; this.vfx.reset(); this.auraRemaining = 0; this.cutSystem.destroy(); this.cutSystem = this.createCutSystem(); this.showCard(); };
+      this.resize = () => { this.items.fit(); if(this.tab!=="sword")return; this.layoutController.apply(); if (!this.vfx) return; this.vfx.reset(); this.auraRemaining = 0; this.cutSystem.destroy(); this.cutSystem = this.createCutSystem(); this.showCard(); };
       window.addEventListener("resize", this.resize, { signal });
       this.previewSurface=null;
       this.switchTab(this.tab,true);
@@ -172,7 +174,7 @@
         this.abort.abort(); this.panel.remove(); if (this.vfx) this.vfx.destroy(); if (this.cutSystem) this.cutSystem.destroy();
         if (this.card) this.card.destroy();
         if (this.resetTimer) this.resetTimer.remove(false);
-        this.items.stop();
+        this.items.stop(); this.places.destroy(); this.places=null;
         if (this.previewSurface) { this.previewSurface.game.loop.wake(); this.previewSurface.destroy(); }
         this.previewScene = this.previewSurface = this.items = this.restoreFocus = null;
         this.vfx = this.cutSystem = this.swing = this.card = this.resetTimer = null;
@@ -188,7 +190,9 @@
       if (this.practicing) this.practice();
       this.pointerStart=null;
       this.tab=app.lastShopTab=tab;
-      const tools=tab==="item";
+      const tools=tab!=="sword";
+      this.items.q(".stock-board:not(.place-board)").hidden=tab!=="item";
+      this.places.board.hidden=tab!=="background";
       this.panel.classList.toggle("tools-open",tools);
       for(const node of this.panel.querySelectorAll(".sword-header,.shop-body,.sword-footer"))node.hidden=tools;
       this.items.root.hidden=!tools;
@@ -196,6 +200,7 @@
       if (tools) {
         this.items.fit();
         this.items.say(initial?"welcome":"idle",initial?"いらっしゃいでござる！":"ゆっくり 見ていってね",app.PonkichiConfig.greetMs);
+        if(tab==="background")this.places.greet();
         if(this.vfx){this.vfx.reset();this.previewSurface.game.loop.sleep();}
       } else {
         this.items.stop();
@@ -203,7 +208,7 @@
         else {this.previewSurface.game.loop.wake();this.previewSurface.fit();}
       }
       this.refresh();
-      this.panel.querySelector(tools?`[data-item="${this.items.id}"]`:`[data-sword-id="${this.selected}"]`).focus({preventScroll:true});
+      this.panel.querySelector(tab==="background"?'.place-list [aria-pressed="true"]':tools?`[data-item="${this.items.id}"]`:`[data-sword-id="${this.selected}"]`).focus({preventScroll:true});
     }
     startSurface() {
       this.previewSurface = new app.ShopPreviewSurface(this.panel.querySelector(".shop-product"), renderScene => {
@@ -211,7 +216,7 @@
         this.previewScene = renderScene; this.vfx = this.createVFX(); this.cutSystem = this.createCutSystem();
         this.swing = renderScene.add.graphics().setDepth(179);
         this.createCardTextures(); this.showCard(); this.refresh();
-        if(this.tab==="item") this.previewSurface.game.loop.sleep();
+        if(this.tab!=="sword") this.previewSurface.game.loop.sleep();
         if (this.autoOpenLayoutEditor) this.openLayoutEditor();
       }, () => { if (this.card && this.card.active) this.sizeCard(); });
     }
@@ -315,6 +320,7 @@
     }
     refresh(message) {
       if (!this.panel || !this.panel.isConnected) return;
+      if(this.tab==="background"){this.places.render(message);return;}
       if(this.tab==="item"){this.items.render(message);return;}
       const sword = app.SwordCatalog.get(this.selected), state = app.economy.getState();
       this.equipped = state.equippedSword;
@@ -397,6 +403,7 @@
     }
     async confirmPurchase() {
       if(this.busy || !this.purchaseDialog || !this.confirmId)return;
+      if(this.tab==="background")return this.places.save(true);
       const tools=this.tab==="item", id=this.confirmId, dialog=this.purchaseDialog;
       this.busy=true;this.confirmId=null;
       dialog.querySelectorAll("button").forEach(b=>b.disabled=true);
@@ -470,7 +477,7 @@
     back() {
       if (this.purchaseDialog) { this.closePurchase(); return; }
       if (this.busy || this.transitionLock) return;
-      if (this.tab==="item")this.items.say("goodbye","修行、がんばってね！",0);
+      if (this.tab!=="sword")this.items.say("goodbye","修行、がんばってね！",0);
       if (!app.UI.transition(this, this.returnTraining?"TrainingSelectScene":this.returnResult ? "ResultScene" : "TitleScene", this.returnTraining || this.returnResult || {})) return;
       this.panel.querySelectorAll("button").forEach(button => { button.disabled = true; });
     }

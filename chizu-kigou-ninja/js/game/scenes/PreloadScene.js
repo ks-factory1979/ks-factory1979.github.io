@@ -69,8 +69,16 @@
         }
       }
 
-      for (const item of MapSymbolNinja.TrainingBackgrounds.availableAssets(MapSymbolNinja.economy?.getState())) {
-        this.load.image(item.textureKey, item.path);
+      // Chromium blocks local XHR for file URLs. The file build already uses
+      // Canvas, so queue seasonal art as native images only in this mode.
+      const previousImageType = this.load.imageLoadType;
+      try {
+        if (location.protocol === "file:") this.load.imageLoadType = "HTMLImageElement";
+        for (const item of MapSymbolNinja.TrainingBackgrounds.availableAssets(MapSymbolNinja.economy?.getState())) {
+          this.load.image(item.textureKey, item.path);
+        }
+      } finally {
+        this.load.imageLoadType = previousImageType;
       }
 
       // Shop textures share embedded optimized PNGs, including file:// startup.
