@@ -1,9 +1,10 @@
+import {resumeMode} from '../staffroom/RoomRoute.js';
 import { getRankRun } from '../game/RankEvaluation.js';
 import { transitionOnce, acknowledgeIntro } from '../game/Transitions.js';
-import { TitleView } from '../title/TitleView.js?v=1.3.3';
-import { installSeasonalNews } from '../title/SeasonalNews.js?v=1.3.3';
+import { TitleView } from '../title/TitleView.js?v=1.4.0';
+import { installSeasonalNews } from '../title/SeasonalNews.js?v=1.4.0';
 import { $ } from '../UI.js';
-import { beginPlay } from '../game/DevSettings.js?v=1.3.1';
+import { beginPlay } from '../game/DevSettings.js?v=1.4.0';
 import { ADVANCED_UNLOCK_POINTS } from '../game/Storage.js';
 import { ADVANCED_MODE_NAME, staffRoomEnabled } from '../game/BuildMode.js';
 
@@ -29,14 +30,22 @@ export class TitleScene extends Phaser.Scene {
     $('trial-preview-banner').hidden = !this.app.storage.trialPreview;
     $('staffroom-open').hidden = !staffRoomEnabled();
     title.classList.toggle('staffroom-enabled',staffRoomEnabled());
-    const disposeNews=installSeasonalNews(this);this.events.once('shutdown',disposeNews);
+    const here=new URL(location.href);
+    const direct=here.searchParams.get('staffroom')==='1', work=here.searchParams.get('work')==='1';
+    const disposeNews=direct||work?()=>{}:installSeasonalNews(this);this.events.once('shutdown',disposeNews);
     $('skip').onclick = () => this.startTutorial();
     $('title-best').textContent = `この たんまつの ベスト ${(Number(state.best) || 0).toLocaleString('ja-JP')}円`;
     const unlocked = this.app.storage.canAccessAdvanced(state);
     $('start-advanced').disabled = !unlocked;
     $('advanced-title-label').textContent = ADVANCED_MODE_NAME;
     $('advanced-title-detail').textContent = unlocked ? ((this.app.storage.trialPreview && state.advancedUnlocked !== true) ? '試遊で解放' : '上下べつべつ') + ' · ベスト ' + (Number(state.advancedBest) || 0).toLocaleString('ja-JP') + '円' : 'Aランク（' + ADVANCED_UNLOCK_POINTS + 'pt）で解放';
-    const here=new URL(location.href);if(here.searchParams.get('staffroom')==='1'){here.searchParams.delete('staffroom');history.replaceState(null,'',here);if(!$('seasonal-news').open)this.startStaffRoom();}
+    if(direct||work){
+      const sample=here.searchParams.get('sample')==='1';
+      for(const key of ['work','staffroom','sample'])here.searchParams.delete(key);
+      history.replaceState(null,'',here);
+      if(work)this.startGame({gameMode:resumeMode(this.app)});
+      else this.startStaffRoom({sample});
+    }
   }
   update(_time, delta) { this.view.update(delta); if (!document.hidden) this.app.audio.startTitle(); }
   startPrimary() { (this.app.storage.read().tutorialSeen || (this.app.debug && this.app.dev.tutorialSeen)) ? this.startGame() : this.openIntro(); }
@@ -45,6 +54,6 @@ export class TitleScene extends Phaser.Scene {
   skipIntro() { acknowledgeIntro(this.app); this.startGame(); }
   startTutorial() { transitionOnce(this, () => { this.app.audio.unlock(); this.scene.start('Tutorial'); }); }
   startAdvanced() { if (this.app.storage.canAccessAdvanced()) this.startGame({ gameMode: 'advanced' }); }
-  startStaffRoom() { if (staffRoomEnabled()) { void this.app.audio.unlock(); transitionOnce(this, () => this.scene.start('StaffRoom')); } }
+  startStaffRoom(options={}) { if (staffRoomEnabled()) { void this.app.audio.unlock(); transitionOnce(this, () => this.scene.start('StaffRoom',options)); } }
   startGame(options) { beginPlay(this.app, this, options); }
 }

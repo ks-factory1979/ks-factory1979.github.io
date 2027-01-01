@@ -1,3 +1,4 @@
+import { rememberMode } from '../staffroom/RoomRoute.js';
 import { transitionOnce } from './Transitions.js';
 import { ADVANCED_MODE_NAME } from './BuildMode.js';
 import { CONFIG, snapshotConfig } from '../config.js';
@@ -90,6 +91,7 @@ export function beginPlay(app, scene, { replay = false, gameMode = (replay ? app
   return transitionOnce(scene, () => {
   try {
     const session = app.debug ? app.dev.createSession({ replay, gameMode }) : createPublicSession(app, gameMode);
+    rememberMode(session.gameMode);
     app.audio.unlock(); scene.scene.start('Game', { session });
     return true;
   } catch (error) { app.devUI?.showError(error.message); return false; }

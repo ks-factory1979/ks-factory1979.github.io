@@ -1,8 +1,9 @@
+import { roomUrl } from '../staffroom/RoomRoute.js';
 import { THEMES } from '../staffroom/ThemeRoomCatalog.js?v=1.3.0';
-import { creditRun } from '../staffroom/StaffRoomState.js?v=1.3.3';
+import { creditRun } from '../staffroom/StaffRoomState.js?v=1.4.0';
 import { getRankRun } from '../game/RankEvaluation.js';
 import { $ } from '../UI.js';
-import { beginPlay } from '../game/DevSettings.js?v=1.3.1';
+import { beginPlay } from '../game/DevSettings.js?v=1.4.0';
 import { ADVANCED_MODE_NAME } from '../game/BuildMode.js';
 import { transitionOnce } from '../game/Transitions.js';
 import { ResultPrint, receiptData } from '../game/ResultPrint.js';
@@ -26,14 +27,37 @@ export class ResultScene extends Phaser.Scene {
       'result-comment': data.comment, 'result-rank': this.rank.valid ? this.rank.rank.id : '—' })) $(id).textContent = value;
     this.renderRank();
     const payment=$('result-wallet-credit');payment.textContent='';payment.hidden=false;
-    if(finalized&&this.app.staffRoom&&this.rank.ranked&&rankSession.attempted){
+    this.pending=false;this.notices=[];this.retry=null;
+    let live=true;
+    const roomButton=$('result-room');
+    roomButton.hidden=!this.app.staffRoom;
+    roomButton.onclick=()=>{
+      if(!this.ready())return;
+      if(this.retry)return this.retry();
+      transitionOnce(this,()=>this.scene.start('StaffRoom',{}));
+    };
+    this.events.once('shutdown',()=>{
+      live=false;roomButton.onclick=null;this.letter?.remove();this.letter=null;this.retry=null;
+      $('result-screen').classList.remove('wr-lit');
+    });
+    const pay=async()=>{
+      this.pending=true;this.retry=null;this.actions();
       payment.textContent='おかねを ほぞんしています…';
-      this.app.staffRoom.change(room=>creditRun(room,rankSession)).then(result=>{
-        if(!this.scene.isActive())return;
-        if(result.ok&&result.unlocked?.length){$('rank-notice').textContent+='　🔓 新しい部屋が解放！';$('live-message').textContent+=' '+result.unlocked.map(id=>THEMES[id].name).join('、')+'が解放されました。';}
-        payment.textContent=result.ok?'バイト代 '+finalized.money+'円 ＋ 手当200円 → '+result.amount+'円（しょじきん '+result.room.wallet+'円）'+(result.warning?' ※このページのみ':''):'おかねを ほぞんできませんでした。';
-      });
-    }else payment.textContent='おしごとを さいごまで がんばると おかねが もらえるよ。';
+      const result=await this.app.staffRoom.change(room=>creditRun(room,rankSession));
+      if(!live)return;
+      this.pending=false;
+      if(result.ok){
+        this.notices=[...(result.unlocked??[])];
+        payment.textContent='バイト代 '+finalized.money+'円 ＋ 手当200円 → '+result.amount+'円（しょじきん '+result.room.wallet+'円）';
+      }else{
+        payment.textContent=result.warning?'ほぞんできなかったよ。もういちど ためしてね。':result.message;
+        if(result.warning)this.retry=pay;
+      }
+      this.actions();
+    };
+    this.announcedReady=false;
+    if(finalized&&this.app.staffRoom&&this.rank.ranked&&rankSession.attempted)void pay();
+    else payment.textContent='おしごとを さいごまで がんばると おかねが もらえるよ。';
 
     $('dev-analysis-open').hidden = !this.app.debug;
     $('dev-record-note').hidden = !this.app.debug;
@@ -41,7 +65,6 @@ export class ResultScene extends Phaser.Scene {
       $('dev-analysis-open').onclick = () => this.app.devUI.showAnalysis();
       this.app.devUI.onResult(report);
     }
-    this.announcedReady = false;
     this.print = new ResultPrint(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     this.renderPrint();
     // A separate full-screen button consumes the complete click/keyboard gesture.
@@ -63,11 +86,39 @@ export class ResultScene extends Phaser.Scene {
     $('rank-notice').style.visibility = state.stamp ? 'visible' : 'hidden';
     screen.style.setProperty('--rank-spark', this.rank.change === 'up' ? Math.sin(p * Math.PI).toFixed(3) : '0');
     $('print-skip').hidden = state.ready;
-    $('again').disabled = $('back-title').disabled = !state.ready;
+    if(!state.ready&&this.print.elapsed===0)this.actions();
     if (state.ready && !this.announcedReady) {
-      this.announcedReady = true;
+      this.announcedReady = true;this.actions();
       $('live-message').textContent += ' めいさいが できたよ。';
     }
+  }
+  ready(){return this.announcedReady&&!this.pending&&!this.letter}
+  actions(){
+    if(this.ready()&&this.notices.length)this.deliverNotice(this.notices.shift());
+    $('result-room').textContent=this.retry?'ほぞんを やりなおす':'スタッフルームへ';
+    $('again').disabled=$('back-title').disabled=$('result-room').disabled=!this.ready();
+  }
+  deliverNotice(id){
+    const letter=this.letter=document.createElement('dialog');
+    letter.className='wr-letter';
+    const name=THEMES[id].name;
+    letter.innerHTML='<div class="wr-slip"><strong>カタカナ工場　★　工場長より</strong><h2>とくべつな おしらせ</h2>'+
+      '<p>いつも おしごと ありがとう！<br>あたらしい おへやが ひらいたよ！</p>'+
+      '<img alt="" src="./rooms/assets/preview-'+id+'.png"><h2>✦ '+name+' ✦</h2>'+
+      '<button class="gold">みにいく</button><button>あとで</button></div>';
+    const close=()=>{
+      $('result-screen').classList.remove('wr-lit');letter.remove();this.letter=null;this.actions();
+    };
+    $('result-screen').classList.add('wr-lit');
+    $('live-message').textContent=name+'が ひらいたよ！';
+    letter.oncancel=ev=>{ev.preventDefault();close()};
+    letter.onclick=ev=>{
+      if(!ev.target.closest('button')){letter.classList.add('skipped');return}
+      if(ev.target.matches('.gold')){
+        this.app.audio.stop();location.assign(roomUrl(id));
+      }else close();
+    };
+    document.body.append(letter);letter.showModal();this.app.audio.playSfx('combo_milestone');
   }
   renderRank() {
     const r = this.rank, screen = $('result-screen');
@@ -89,6 +140,6 @@ export class ResultScene extends Phaser.Scene {
     $('rank-meter').setAttribute('aria-valuetext', r.next ? `${percent}パーセント、あと${r.remaining}ポイント` : 'SSS でんせつ、さいこうランク');
     $('rank-meter-fill').style.width = `${r.progress * 100}%`;
   }
-  startGame(options) { if (this.print.state().ready) beginPlay(this.app, this, { gameMode: this.gameMode, ...options }); }
-  returnTitle() { if (this.print.state().ready) transitionOnce(this, () => this.scene.start('Title')); }
+  startGame(options) { if (this.ready()) beginPlay(this.app, this, { gameMode: this.gameMode, ...options }); }
+  returnTitle() { if (this.ready()) transitionOnce(this, () => this.scene.start('Title')); }
 }

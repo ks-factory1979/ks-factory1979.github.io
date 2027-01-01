@@ -1,5 +1,5 @@
-import { TITLE_ASSETS, TITLE_VERSION, TITLE_CONVEYOR, selectTitleProducts, cropStyle } from './titleConfig.js?v=1.3.3';
-import { TitleConveyor } from './TitleConveyor.js?v=1.3.3';
+import { TITLE_ASSETS, TITLE_VERSION, TITLE_CONVEYOR, selectTitleProducts, cropStyle } from './titleConfig.js?v=1.4.0';
+import { TitleConveyor } from './TitleConveyor.js?v=1.4.0';
 
 export class TitleView {
   constructor(app, root = document.getElementById('title-screen')) {

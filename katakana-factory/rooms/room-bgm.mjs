@@ -19,7 +19,11 @@ export function makeRoomBgm({room,button,doc=document,win=window,fetcher=fetch,g
      if(!buffer){const r=await fetcher(track.file);if(!r.ok)throw Error('BGM download');const decoded=await context.decodeAudioData(await r.arrayBuffer());if(ticket!==generation||!wanted)return;buffer=decoded}
      if(ticket!==generation||!wanted)return;
      stop();source=context.createBufferSource();source.buffer=buffer;source.loop=true;source.loopStart=0;source.loopEnd=buffer.duration;
-     gain=context.createGain();gain.gain.value=getGain();source.connect(gain);gain.connect(context.destination);source.start();
+     gain=context.createGain();gain.gain.value=getGain();
+     if(gain.gain.linearRampToValueAtTime){
+       gain.gain.setValueAtTime(0,context.currentTime);
+       gain.gain.linearRampToValueAtTime(getGain(),context.currentTime+.12);
+     }source.connect(gain);gain.connect(context.destination);source.start();
      if(doc.hidden)await context.suspend();
      if(ticket===generation){loading=false;paint()}
    }catch{if(ticket===generation){stop();wanted=false;loading=false;error=true;paint()}}
@@ -29,5 +33,9 @@ export function makeRoomBgm({room,button,doc=document,win=window,fetcher=fetch,g
  doc.addEventListener('visibilitychange',()=>{if(!context||!wanted)return;if(doc.hidden)context.suspend().catch(()=>{});else if(source)context.resume().catch(()=>{})});
  win.addEventListener('pagehide',()=>{if(context&&wanted)context.suspend().catch(()=>{})});
  win.addEventListener('pageshow',()=>{if(context&&wanted&&source&&!doc.hidden)context.resume().catch(()=>{})});
- paint();return {get track(){return track},get active(){return wanted&&!loading},disable};
+ paint();return {get track(){return track},get active(){return wanted&&!loading},disable,updateGain(){
+   if(!gain)return;
+   if(gain.gain.setTargetAtTime)gain.gain.setTargetAtTime(getGain(),context.currentTime,.035);
+   else gain.gain.value=getGain();
+ }};
 }

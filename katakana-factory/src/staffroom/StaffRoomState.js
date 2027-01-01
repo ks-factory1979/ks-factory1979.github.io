@@ -1,5 +1,4 @@
-// Owner-only free furnishing prototype. Keep it in a separate storage key;
-// do not consume or credit the factory game's real scores/records.
+// Public economy and layout persistence. One shared, versioned document.
 export const STAFFROOM_STORAGE_KEY = 'katakana-factory-staffroom-public-v1';
 import { emptyThemes, normalizeThemes, unlockedSince } from './ThemeRoomCatalog.js?v=1.3.0';
 import { MAX_ROOM_LEVEL, roomSize } from './RoomDimensions.js';
@@ -44,11 +43,11 @@ export function defaultRoom(){return {schemaVersion:2,level:1,placements:{},rota
 export const EXPANSION_PRICE={1:1600,2:3000};
 export function ownedAvailable(room,id){return (room.inventory?.[id]??0)-Object.values(room.placements).filter(i=>i===id).length;}
 export function forSale(id,date=new Date()){return !SEASONAL_CATALOG.some(v=>v.id===id)||seasonalActive(date)?.id===id;}
-export function purchaseAndPlace(room,id,slotId,date=new Date()){
+export function purchaseAndPlace(room,id,slotId,date=new Date(),turn=0){
  const item=furniture(id);if(!item)return fail(room,'かぐが みつからないよ。');
  const stored=ownedAvailable(room,id)>0;
  if(!stored&&(!forSale(id,date)||room.wallet<item.price))return fail(room,forSale(id,date)?'おかねが たりないよ。':'はんばいきかんが おわったよ。');
- const result=addFurniture(room,id,slotId);if(!result.ok)return result;
+ const result=addFurniture(room,id,slotId,turn);if(!result.ok)return result;
  if(stored)return result;
  return ok({...result.room,wallet:room.wallet-item.price,inventory:{...room.inventory,[id]:(room.inventory[id]??0)+1}},item.label+'を かって おいたよ！');
 }
@@ -70,11 +69,15 @@ export function normalizeRoom(value){
     // coordinates and move only their storage key to the separate rug layer.
     const targetId=item?.kind==='rug'&&oldSlot?.kind==='floor'?'r'+oldSlot.row+'-'+oldSlot.col:slotId;
     const slot=slotInfo(targetId);
-    if(slotOpen(slot,value.level)&&item?.kind===slot.kind){
-      placements[targetId]=itemId;
-      if(slot.kind!=='wall')rotations[targetId]=rotationAt(value,slotId);
-    }
+    if(!slotOpen(slot,value.level)||!item||item.kind!==slot.kind||Object.hasOwn(placements,targetId))throw Error('配置を読み込めません。');
+    placements[targetId]=itemId;
+    if(slot.kind!=='wall')rotations[targetId]=rotationAt(value,slotId);
   }
+  for(const key of ['inventory','receipts','rotations']){
+    if(key in value&&(!value[key]||typeof value[key]!=='object'||Array.isArray(value[key])))throw Error('保存形式が違います。');
+  }
+  if(value.schemaVersion===2&&Object.values(value.rotations??{}).some(turn=>!Number.isInteger(turn)||turn<0||turn>3))throw Error('家具の向きが違います。');
+  if(value.schemaVersion===2&&(!Number.isSafeInteger(value.wallet)||!value.inventory||!value.receipts))throw Error('保存が不完全です。');
   const wallet=value.wallet??0, inventory={...(value.inventory??{})},receipts={...(value.receipts??{})};
   if(!Number.isSafeInteger(wallet)||wallet<0||Object.entries(inventory).some(([id,n])=>!furniture(id)||!Number.isSafeInteger(n)||n<0)||Object.entries(receipts).some(([id,n])=>!id||!Number.isSafeInteger(n)||n<200||n>1700))throw Error('保存データの形式がちがいます。');
   for(const id of new Set(Object.values(placements))){const n=Object.values(placements).filter(i=>i===id).length;if((inventory[id]??0)<n) inventory[id]=n;}
@@ -86,7 +89,7 @@ export function normalizeRoom(value){
   const spent=Object.entries(inventory).reduce((n,[id,count])=>n+furniture(id).price*count,0)+(value.level>=2?EXPANSION_PRICE[1]:0)+(value.level>=3?EXPANSION_PRICE[2]:0);
   const lifetimeEarned=value.schemaVersion===1?Math.max(receiptTotal,wallet+spent):value.lifetimeEarned;
   if(!Number.isSafeInteger(lifetimeEarned)||lifetimeEarned<0||lifetimeEarned<receiptTotal)throw Error('保存データの形式がちがいます。');
-  const themeRooms=value.schemaVersion===1?emptyThemes():normalizeThemes(value.themeRooms);
+  const themeRooms=value.schemaVersion===1&&value.themeRooms===undefined?emptyThemes():normalizeThemes(value.themeRooms);
   return {schemaVersion:2, level:value.level, placements, rotations, wallet, inventory, receipts,lifetimeEarned,themeRooms};
 }
 // Existing schema-1 rooms have no rotation map. Invalid/missing values
@@ -114,12 +117,13 @@ export function repairRoom(room){
   if(roomConflicts(next).length)return fail(room,'かぐを せいりできませんでした。');
   return ok(next,plan.moved?plan.moved+'こ の かぐを うごかして、かさなりを なおしたよ！':'かぐは かさなって いないよ。');
 }
-export function addFurniture(room,itemId,slotId){
+export function addFurniture(room,itemId,slotId,turn=0){
+  if(!Number.isInteger(turn)||turn<0||turn>3)return fail(room,"むきを えらびなおしてね。");
   const item=furniture(itemId),slot=slotInfo(slotId);
   if(!item||!slotOpen(slot,room.level))return fail(room,'ひろげた おへやの マスを えらんでね。');
   if(item.kind!==slot.kind)return fail(room,item.kind==='wall'?'かべの マスに おいてね。':'ゆかの マスに おいてね。');
   if(room.placements[slotId])return fail(room,'ここには かぐが あるよ。べつの マスを えらんでね。');
-  const next={...room,placements:{...room.placements,[slotId]:itemId},rotations:item.kind!=='wall'?{...room.rotations,[slotId]:0}:{...room.rotations}};
+  const next={...room,placements:{...room.placements,[slotId]:itemId},rotations:item.kind!=='wall'?{...room.rotations,[slotId]:turn}:{...room.rotations}};
   if(item.kind==='floor'&&changedConflicts(next,[slotId]))return fail(room,overlapMessage);
   if(item.kind==='wall'&&!legalWall(next,slot,itemId))return fail(room,wallBlockedMessage);
   return ok(next,item.label+'を おいたよ！');
@@ -162,33 +166,37 @@ export function expandRoom(room){
   return ok({...room,level:room.level+1},'おへやが ひろくなったよ！');
 }
 
-// Single-document commits, read latest on every action. Corrupt/unknown
-// versions do not overwrite the prior data. A denied/quota-limited browser
-// uses a volatile copy and the screen clearly states it will not persist.
+// A failed read/write never awards money or installs a proposed layout in memory.
 export class StaffRoomStorage {
-  constructor(backend=()=>localStorage){this.backend=backend;this.memory=defaultRoom();this.volatile=false;this.warning='';}
+  constructor(backend=()=>localStorage){this.backend=backend;this.memory=defaultRoom();this.warning='';}
   read(){
-    if(this.volatile)return structuredClone(this.memory);
     try{
       const raw=this.backend().getItem(STAFFROOM_STORAGE_KEY);
-      this.memory=raw?normalizeRoom(JSON.parse(raw)):defaultRoom();
-    }catch{this.volatile=true;this.warning='保存を よみこめません。この ページだけで あそべます。';}
+      this.memory=raw==null?defaultRoom():normalizeRoom(JSON.parse(raw));
+      this.warning='';
+    }catch{this.warning='きろくを よめないよ。ほぞんは おやすみ中。';}
     return structuredClone(this.memory);
   }
-  change(operation){
-    const doChange=()=>{
-    const result=operation(this.read());
-    if(!result.ok)return {...result,warning:this.warning};
-    const next=normalizeRoom(result.room);
-    this.memory=next;
-    if(!this.volatile){
-      try{this.backend().setItem(STAFFROOM_STORAGE_KEY,JSON.stringify(next));}
-      catch{this.volatile=true;this.warning='この たんまつには 保存できません。この ページだけの おへやです。';}
-    }
-    return {...result,room:structuredClone(next),warning:this.warning};
+  async change(operation){
+    const failed=()=>({ok:false,room:structuredClone(this.memory),message:this.warning,warning:this.warning});
+    const writeFailure=()=>{
+      this.warning='ほぞんできなかったよ。もう一度 ためしてね。';
+      return failed();
     };
-    const lock=globalThis.navigator?.locks;
-    return lock?.request?lock.request(STAFFROOM_STORAGE_KEY,doChange).catch(()=>({ok:false,room:this.read(),message:'保存を かくにんできません。'})):Promise.resolve(doChange());
+    const commit=()=>{
+      const current=this.read();
+      if(this.warning)return failed();
+      const result=operation(current);
+      if(!result.ok)return result;
+      const next=normalizeRoom(result.room);
+      try{this.backend().setItem(STAFFROOM_STORAGE_KEY,JSON.stringify(next))}catch{return writeFailure()}
+      this.memory=next;
+      return {...result,room:structuredClone(next),warning:''};
+    };
+    try{
+      const locks=globalThis.navigator?.locks;
+      return locks?.request?await locks.request(STAFFROOM_STORAGE_KEY,commit):commit();
+    }catch{return writeFailure()}
   }
 }
 
