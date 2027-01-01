@@ -1,8 +1,12 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>地図記号忍者｜忍びの間</title><link rel="stylesheet" href="style.css?v=080"></head><body>
-<main id="app"><header><div class="brand"><span class="mon">忍</span><div><div class="eyebrow">地図記号忍者　隠れ家</div><h1>忍びの間 <span>一階</span></h1></div></div><div class="meta"><button id="bgm-toggle" class="bgm-toggle" aria-pressed="true" aria-label="BGMのオン・オフ">♪ BGM ON</button><span class="money" id="wallet">小判 …</span><a class="room-link" data-room-link="second" href="second/">二階</a><a class="room-link" data-room-link="garden" href="garden/">庭</a><a class="back-home" href="../">修行へ</a></div></header>
-<section id="room-area" aria-label="忍びの間の家具配置"><div id="game" aria-label="部屋。家具を選び、置きたい位置をタップ"></div><div id="message" role="status" aria-live="polite">読み込み中…</div><div class="badge" id="save-note">自動保存</div></section>
-<section class="controls" aria-label="家具の操作"><div class="selected"><span id="selection-name">飾りたい家具を選ぼう</span><small id="selection-help">タップで選ぶ・置く。ドラッグでも移動できるよ</small></div><div class="actions"><button id="rotate" disabled>↻ むきを変える</button><button id="store" disabled>しまう</button><button id="cancel" disabled>やめる</button><button id="undo" disabled>もどす</button><button id="sample">おまかせ配置</button><button id="clear">全部しまう</button></div></section>
-<nav class="shop" aria-label="家具の一覧"><div class="shop-heading"><strong>忍具屋・家具</strong><div class="tabs"><button id="floor-tab" aria-pressed="true">床</button><button id="wall-tab" aria-pressed="false">壁</button></div><span class="notice">飾る・しまうのは無料</span></div><div id="cards" class="cards"></div></nav>
-<footer>二階は累計200枚、庭は累計500枚で解放。<span id="earned">累計獲得：0枚</span>
-</footer>
-</main><dialog id="purchase-dialog" aria-labelledby="purchase-title"><h2 id="purchase-title">家具を買う</h2><p id="purchase-detail"></p><p id="purchase-status" role="status"></p><div class="purchase-actions"><button id="purchase-confirm">買う</button><button id="purchase-cancel">やめる</button></div></dialog><script src="../js/vendor/phaser.min.js?v=0.6.0"></script><script src="../js/game/SwordPreferences.js?v=0.6.0"></script><script src="../js/game/SwordCatalog.js?v=0.6.0"></script><script src="../js/game/ItemCatalog.js?v=0.6.0-4"></script><script src="../js/game/HideoutCatalog.js?v=0.7.0"></script><script src="../js/game/HideoutRooms.js?v=0.8.0"></script><script src="../js/game/TrainingBackgroundCatalog.js?v=0.8.1"></script><script src="../js/game/EconomyManager.js?v=0.8.1"></script><script type="module" src="game.mjs?v=080"></script></body></html>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>地図記号忍者｜忍びの間</title><link rel="stylesheet" href="./style.css?v=0.9.0"><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"></head>
+<body><div id="viewer"><main id="stage"></main></div>
+<script src="../js/vendor/phaser.min.js?v=0.6.0"></script>
+<script src="../js/game/SwordPreferences.js?v=0.6.0"></script>
+<script src="../js/game/SwordCatalog.js?v=0.6.0"></script>
+<script src="../js/game/ItemCatalog.js?v=0.6.0-4"></script>
+<script src="../js/game/HideoutCatalog.js?v=0.7.0"></script>
+<script src="../js/game/HideoutRooms.js?v=0.8.0"></script>
+<script src="../js/game/TrainingBackgroundCatalog.js?v=0.8.1"></script>
+<script src="../js/game/EconomyManager.js?v=0.9.0"></script>
+<script type="module" src="game.mjs?v=0.9.0"></script>
+</body></html>

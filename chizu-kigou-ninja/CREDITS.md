@@ -29,4 +29,7 @@ v0.5.0 の爆発音と巻物の音は、[音源の出典](AUDIO_CREDITS.md) に�
 ## ゲームエンジンと演出
 
 Phaser 4.2.1と、炎・雷・氷の参考コードを使用・参照しています。[著作者表記と許諾本文](THIRD_PARTY_NOTICES.md)に各出典とMIT・ISC・BSD等の本文を保持しています。参考サイトの画像・動画は同梱していません。
-フォントファイルは同梱せず、端末のシステムフォントを指定しています。
+本編は端末のシステムフォントを指定しています。
+
+## Phase3-C 隠れ家
+Phase3-Bの支給デザイン、夜景とボタンのWebP、線画アイコン、書体を使用。ぽん吉と小判は本編、部屋と家具は各室の既存素材です。隠れ家では Noto Sans JP と Yuji Syuku の支給サブセットを使い、未収録文字は端末の書体で補います。両書体の SIL Open Font License 1.1 と著作権表示は [Noto Sans JP](hideout/ui/noto-sans-jp-LICENSE.txt)、[Yuji Syuku](hideout/ui/yuji-syuku-LICENSE.txt) に収録しています。

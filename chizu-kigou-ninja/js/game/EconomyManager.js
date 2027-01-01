@@ -387,6 +387,16 @@
       });
       const success = ["awarded", "already-awarded"].includes(result.status);
       if (success) this.claims.delete(id);
+      if (!this.development && result.status === "awarded" && result.persisted) {
+        const rooms = app.HideoutRooms, receipts = result.state.rewardReceipts;
+        const before = receipts.slice(0, -1);
+        try {
+          for (const name of Object.keys(rooms.rooms)) {
+            if (!rooms.unlocked(name, before) && rooms.unlocked(name, receipts))
+              window.sessionStorage.setItem("hideout-celebrate-" + name, id);
+          }
+        } catch (_) { /* Optional presentation only. The receipt is already saved. */ }
+      }
       const reward = EconomyManager.calculateReward(claim.score);
       return { runId: id, claimId: id, status: result.status, amount: success ? claim.amount : 0,
         pendingReward: success ? 0 : claim.amount, completion: reward.completion, scoreBonus: reward.scoreBonus,
