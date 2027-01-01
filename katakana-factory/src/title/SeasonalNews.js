@@ -1,5 +1,5 @@
 import {seasonalActive,seasonalMonthEnd,seasonalSeen,markSeasonalSeen} from '../staffroom/SeasonalCatalog.js?v=1.4.0';
-import {furniture} from '../staffroom/StaffRoomState.js?v=1.4.0';
+import {furniture} from '../staffroom/StaffRoomState.js?v=1.5.0';
 import {staffRoomEnabled} from '../game/BuildMode.js';
 // The notice is registered only once the actual item has been implemented.
 // An absent/broken catalog entry never interrupts game startup.

@@ -2,7 +2,7 @@ import { CONFIG } from './config.js';
 import { loadProducts } from './data/ProductLoader.js';
 import { Storage } from './game/Storage.js';
 import { staffRoomEnabled } from './game/BuildMode.js';
-import { StaffRoomStorage } from './staffroom/StaffRoomState.js?v=1.4.0';
+import { StaffRoomStorage } from './staffroom/StaffRoomState.js?v=1.5.0';
 import { StaffRoomScene } from './scenes/StaffRoomScene.js?v=1.5.0';
 import { AudioManager } from './game/AudioManager.js?v=1.2.8';
 import { UI, $ } from './UI.js';
@@ -11,7 +11,7 @@ import { FactoryAssetsScene } from './scenes/FactoryAssetsScene.js';
 import { TitleScene } from './scenes/TitleScene.js?v=1.5.0';
 import { GameScene } from './scenes/GameScene.js?v=1.3.1';
 import { TutorialScene } from './scenes/TutorialScene.js?v=1.3.1';
-import { ResultScene } from './scenes/ResultScene.js?v=1.4.0';
+import { ResultScene } from './scenes/ResultScene.js?v=1.5.0';
 import { installDebug } from './game/DebugTools.js?v=1.3.1';
 import { DevSettings } from './game/DevSettings.js?v=1.4.0';
 

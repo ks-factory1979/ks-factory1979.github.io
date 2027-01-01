@@ -1,4 +1,4 @@
-import { STAFFROOM_STORAGE_KEY, EXPANSION_PRICE, roomSize, roomConflicts, forSale } from './StaffRoomState.js?v=1.4.0';
+import { STAFFROOM_STORAGE_KEY, EXPANSION_PRICE, roomSize, roomConflicts, forSale } from './StaffRoomState.js?v=1.5.0';
 import { THEMES, unlockedTheme } from './ThemeRoomCatalog.js?v=1.3.0';
 import { seasonalMonthEnd } from './SeasonalCatalog.js?v=1.3.3';
 import { roomName } from './RoomEditor.js?v=1.5.0';

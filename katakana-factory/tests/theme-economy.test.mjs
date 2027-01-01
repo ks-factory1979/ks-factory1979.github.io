@@ -44,7 +44,7 @@ test('once-only real credit advances earned total and triggers unlock at thresho
  let s=funded(100,2300);const r=creditRun(s,session);assert(r.ok);assert.equal(r.room.lifetimeEarned,2530);assert.equal(r.room.wallet,330);assert.deepEqual(r.unlocked,['cafe']);assert.equal(creditRun(r.room,session).room.lifetimeEarned,2530);
 });
 test('two stores share one same-origin save, old first-room mutations keep new room data; corrupted future schema untouched',async()=>{
- const db=new Map([[STAFFROOM_STORAGE_KEY,JSON.stringify(funded(8000))],['katakana-factory-theme-trial-v1-cafe','untouched']]);const backend=()=>({getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v)});
+ const db=new Map([[STAFFROOM_STORAGE_KEY,JSON.stringify({...funded(8000),level:1})],['katakana-factory-theme-trial-v1-cafe','untouched']]);const backend=()=>({getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v)});
  const a=new StaffRoomStorage(backend),b=new StaffRoomStorage(backend);
  await a.change(s=>placeThemeFurniture(s,'cafe',p('cafe-counter')));await b.change(s=>purchaseAndPlace(s,'poster','w0'));assert.equal(a.read().wallet,5400);assert.equal(a.read().themeRooms.cafe.inventory['cafe-counter'],1);
  await a.change(s=>buyExpansion(s));assert.equal(b.read().level,2);assert.equal(b.read().placements.w0,'poster');assert.equal(db.get('katakana-factory-theme-trial-v1-cafe'),'untouched');

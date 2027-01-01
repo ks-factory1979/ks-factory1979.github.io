@@ -39,7 +39,7 @@ export const ROOM_SLOTS = Object.freeze([
 const bySlot = new Map(ROOM_SLOTS.map(slot=>[slot.id,slot]));
 export function slotInfo(id){return bySlot.get(id);}
 export function slotOpen(slot,level){return Boolean(slot&&slot.col<roomSize(level)&&slot.row<roomSize(level)&&!(slot.kind==='wall'&&slot.side==='right'&&slot.tier==='upper'&&slot.col>=roomSize(level)-1));}
-export function defaultRoom(){return {schemaVersion:2,level:1,placements:{},rotations:{},wallet:0,inventory:{},receipts:{},lifetimeEarned:0,themeRooms:emptyThemes()};}
+export function defaultRoom(){return {schemaVersion:2,level:MAX_ROOM_LEVEL,placements:{},rotations:{},wallet:0,inventory:{},receipts:{},lifetimeEarned:0,themeRooms:emptyThemes()};}
 export const EXPANSION_PRICE={1:1600,2:3000};
 export function ownedAvailable(room,id){return (room.inventory?.[id]??0)-Object.values(room.placements).filter(i=>i===id).length;}
 export function forSale(id,date=new Date()){return !SEASONAL_CATALOG.some(v=>v.id===id)||seasonalActive(date)?.id===id;}

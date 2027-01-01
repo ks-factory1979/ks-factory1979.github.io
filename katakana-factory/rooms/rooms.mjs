@@ -1,6 +1,6 @@
 import {N,makeModel} from './model.mjs?v=006';
 import {makeRoomBgm} from './room-bgm.mjs?v=140';
-import {StaffRoomStorage} from '../src/staffroom/StaffRoomState.js?v=1.4.0';
+import {StaffRoomStorage} from '../src/staffroom/StaffRoomState.js?v=1.5.0';
 import {THEMES} from '../src/staffroom/ThemeRoomCatalog.js?v=1.3.0';
 import {SOUND_KEY,SOUND_DEFAULTS,SFX} from '../src/game/audioAssets.js?v=1.2.7';
 import {RoomPanel} from '../src/staffroom/RoomPanel.js?v=1.5.0';

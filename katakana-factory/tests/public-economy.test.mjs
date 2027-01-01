@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import { STAFFROOM_STORAGE_KEY, StaffRoomStorage, defaultRoom, FURNITURE, purchaseAndPlace, removeFurniture, ownedAvailable, buyExpansion, creditRun, normalizeRoom, roomConflicts } from '../src/staffroom/StaffRoomState.js';
+import { STAFFROOM_STORAGE_KEY, StaffRoomStorage, defaultRoom, roomSize, FURNITURE, purchaseAndPlace, removeFurniture, ownedAvailable, buyExpansion, creditRun, normalizeRoom, roomConflicts } from '../src/staffroom/StaffRoomState.js';
 import { OWNER_TRIAL_PREVIEW, staffRoomEnabled } from '../src/game/BuildMode.js';
 import { Storage } from '../src/game/Storage.js';
 import { GameSession } from '../src/game/GameSession.js';
@@ -21,7 +21,7 @@ test('genuine finish only, one receipt per run, no other credits',()=>{
  for(const patch of [{realElapsed:599},{clockManipulated:true},{mode:'tutorial'},{recordEligible:false},{seed:1}])assert.equal(creditRun(room,Object.assign(completed(),patch)).ok,false);
 });
 test('purchase only when eligible, storage/reuse free, failed geometry no charge and paid expansion',()=>{
- let room={...defaultRoom(),wallet:6000};
+ let room={...defaultRoom(),level:1,wallet:6000}; // legacy paid expansion prices
  const wrong=purchaseAndPlace(room,'poster','f0-0');assert.equal(wrong.ok,false);assert.equal(wrong.room.wallet,6000);
  room=purchaseAndPlace(room,'poster','w0').room;assert.equal(room.wallet,5800);assert.equal(room.inventory.poster,1);
  room=removeFurniture(room,'w0').room;assert.equal(ownedAvailable(room,'poster'),1);
@@ -38,4 +38,20 @@ test('wallet, placement, inventory and receipts persist atomically in public key
  await storage.change(room=>purchaseAndPlace(room,'poster','w0'));
  const after=new StaffRoomStorage(backend).read();assert.equal(after.wallet,0);assert.equal(after.placements.w0,'poster');assert.equal(after.inventory.poster,1);
  assert.equal(data.get('katakana-factory-staffroom-owner-trial-v1'),'untouched');assert.ok(data.has(STAFFROOM_STORAGE_KEY));
+});
+
+test('new staff room starts at 6 by 6 without paying or unlocking any other room',async()=>{
+ let raw=null;
+ const store=new StaffRoomStorage(()=>({getItem:()=>raw,setItem:(_,s)=>{raw=s}}));
+ const room=store.read();
+ assert.equal(room.level,3);assert.equal(roomSize(room.level),6);
+ assert.equal(room.wallet,0);assert.equal(room.lifetimeEarned,0);
+ assert.equal(raw,null);assert.equal(buyExpansion(room).ok,false);
+ const result=await store.change(s=>creditRun(s,completed()));
+ assert.equal(result.room.level,3);assert.equal(result.room.wallet,200);
+ assert.equal(result.room.lifetimeEarned,200);assert.deepEqual(result.unlocked,[]);
+ await store.change(s=>creditRun(s,completed()));
+ const placed=await store.change(s=>purchaseAndPlace(s,'chair','f5-5'));
+ assert(placed.ok);assert.equal(store.read().placements['f5-5'],'chair');
+ assert.equal(store.read().wallet,50);assert.equal(store.read().lifetimeEarned,400);
 });

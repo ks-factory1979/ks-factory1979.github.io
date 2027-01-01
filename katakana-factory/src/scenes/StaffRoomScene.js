@@ -1,7 +1,7 @@
 import { transitionOnce } from '../game/Transitions.js';
 import { staffRoomEnabled } from '../game/BuildMode.js';
 import { beginPlay } from '../game/DevSettings.js?v=1.4.0';
-import { ROOM_SLOTS, slotOpen, slotInfo, furniture } from '../staffroom/StaffRoomState.js?v=1.4.0';
+import { ROOM_SLOTS, slotOpen, slotInfo, furniture } from '../staffroom/StaffRoomState.js?v=1.5.0';
 import { StaffRoomView, isoFurnitureIcon } from '../staffroom/StaffRoomView.js?v=1.5.0';
 import { slotBox, nearestSlot } from '../staffroom/IsoRoomGeometry.js?v=1.3.3';
 import { RoomEditor } from '../staffroom/RoomEditor.js?v=1.5.0';

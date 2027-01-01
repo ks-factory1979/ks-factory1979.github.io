@@ -1,6 +1,6 @@
 import { roomUrl } from '../staffroom/RoomRoute.js';
 import { THEMES } from '../staffroom/ThemeRoomCatalog.js?v=1.3.0';
-import { creditRun } from '../staffroom/StaffRoomState.js?v=1.4.0';
+import { creditRun } from '../staffroom/StaffRoomState.js?v=1.5.0';
 import { getRankRun } from '../game/RankEvaluation.js';
 import { $ } from '../UI.js';
 import { beginPlay } from '../game/DevSettings.js?v=1.4.0';

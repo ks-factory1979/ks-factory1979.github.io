@@ -1,6 +1,6 @@
 import { FURNITURE, ROOM_SLOTS, slotOpen, slotInfo, furniture, rotationAt, ownedAvailable,
   addFurniture, moveFurniture, removeFurniture, rotateFurniture, purchaseAndPlace, exampleRoom,
-  repairRoom, buyExpansion } from './StaffRoomState.js?v=1.4.0';
+  repairRoom, buyExpansion } from './StaffRoomState.js?v=1.5.0';
 import { THEMES, unlockedTheme, themeAvailable, placeThemeFurniture, removeThemeFurniture,
   clearThemeLayout, restoreThemeLayout } from './ThemeRoomCatalog.js?v=1.3.0';
 
