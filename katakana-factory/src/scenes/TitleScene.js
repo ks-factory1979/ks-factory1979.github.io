@@ -1,7 +1,7 @@
 import {resumeMode} from '../staffroom/RoomRoute.js';
 import { getRankRun } from '../game/RankEvaluation.js';
 import { transitionOnce, acknowledgeIntro } from '../game/Transitions.js';
-import { TitleView } from '../title/TitleView.js?v=1.4.0';
+import { TitleView } from '../title/TitleView.js?v=1.5.0';
 import { installSeasonalNews } from '../title/SeasonalNews.js?v=1.4.0';
 import { $ } from '../UI.js';
 import { beginPlay } from '../game/DevSettings.js?v=1.4.0';

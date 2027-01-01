@@ -46,7 +46,7 @@ export class RoomEditor {
   constructor(storage,id,model){
     this.storage=storage;this.id=id;this.model=model;this.home=id==='home';
     this.items=this.home?FURNITURE:Object.entries(THEMES[id].items).map(([id,t])=>({id,label:t.name,price:t.price,kind:'floor',category:t.w*t.h>=2?'large':'small'}));
-    this.history=[];this.state=storage.read();this.reset();
+    this.viewing=false;this.history=[];this.state=storage.read();this.reset();
   }
   get locked(){return !this.home&&!unlockedTheme(this.state,this.id)}
   stock(type){return available(this.state,this.id,type)}
@@ -62,9 +62,13 @@ export class RoomEditor {
     if(!this.home)return this.room;
     return Object.entries(this.room.placements).map(([slot,type])=>({key:slot,type,slot,rot:rotationAt(this.room,slot)}));
   }
+  setViewing(value){
+    if(this.busy||this.selection||this.rug||this.disposed)return false;
+    this.viewing=!!value;return true;
+  }
   choose(type,existing){
     this.reset();
-    if(this.sample||this.locked)return false;
+    if(this.viewing||this.sample||this.locked)return false;
     const free=this.stock(type)>0;
     if(!existing&&(!free&&this.item(type).price>this.state.wallet))return false;
     this.selection=existing?{...existing,kind:'move'}:{key:crypto.randomUUID(),type,kind:'new',rot:0,free};
@@ -91,12 +95,12 @@ export class RoomEditor {
     return (kind==='move'?moveFurniture(this.state,key,p.slot):addFurniture(this.state,type,p.slot,rot)).ok;
   }
   async commit(action,target=this.target){
-    if(this.busy||this.sample||this.locked||this.disposed)return;
+    if(this.viewing||this.busy||this.sample||this.locked||this.disposed)return;
     const p=this.selection,expected=this.state,entry=this.history.at(-1);
     this.busy=true;
     try{
       const result=await this.storage.change(current=>{
-        if(this.disposed||this.sample||p!==this.selection||expected!==this.state)return stale(current);
+        if(this.viewing||this.disposed||this.sample||p!==this.selection||expected!==this.state)return stale(current);
         return editRoom(current,this.id,expected,action,p,target,entry);
       });
       if(this.disposed||expected!==this.state)return;

@@ -1,9 +1,11 @@
 import { STAFFROOM_STORAGE_KEY, EXPANSION_PRICE, roomSize, roomConflicts, forSale } from './StaffRoomState.js?v=1.4.0';
 import { THEMES, unlockedTheme } from './ThemeRoomCatalog.js?v=1.3.0';
 import { seasonalMonthEnd } from './SeasonalCatalog.js?v=1.3.3';
-import { roomName } from './RoomEditor.js';
+import { roomName } from './RoomEditor.js?v=1.5.0';
 import { roomUrl } from './RoomRoute.js';
-import { RoomEffects } from './RoomEffects.js';
+import { RoomEffects } from './RoomEffects.js?v=1.5.0';
+
+import { RoomViewMode } from './RoomViewMode.js';
 
 const yen=n=>n.toLocaleString('ja-JP')+'円';
 const button=(key,label,style='',disabled=false)=>'<button type="button" data-act="'+key+'" class="'+style+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
@@ -16,7 +18,9 @@ export class RoomPanel{
     const e=editor;
     root.className='workroom';root.dataset.theme=e.id;
     root.innerHTML='<header class="wr-head"><h1>'+roomName(e.id)+'</h1><b class="wr-wallet"><span></span></b>'+
-      button('rooms','へやをえらぶ','mint')+button('sound','♪ 音')+button('work','おしごとへ','gold')+button('title','タイトルへ')+'</header>'+
+      button('rooms','へやをえらぶ','mint')+button('sound','♪ 音')+button('work','おしごとへ','gold')+button('title','タイトルへ')+
+      button('hide','ひょうじを かくす')+button('edit','もようがえ','gold')+'</header>'+
+      button('restore','ひょうじ')+'<div class="wr-tip" hidden>かぐを タップしてみよう！</div>'+
       '<div class="wr-field"></div><div class="wr-fx" aria-hidden="true"></div>'+
       '<footer class="wr-foot"><div class="wr-info"><span role="status"></span><small></small></div><nav></nav></footer>'+
       '<section class="wr-shop" hidden></section><dialog class="wr-dialog"></dialog>';
@@ -30,6 +34,8 @@ export class RoomPanel{
     this.fx=new RoomEffects(this,find('.wr-fx'));
     this.controller=new AbortController();
     const on=(el,key,fn,options)=>el.addEventListener(key,fn,{...options,signal:this.controller.signal});
+    this.life=new RoomViewMode(this,on);
+    this.tip=find('.wr-tip');
     on(root,'click',ev=>{
       if(this.multiTouch||ev.pointerType==='touch'&&this.ignoreTouchUntil>performance.now())return;
       const btn=ev.target.closest('button[data-act]');
@@ -53,23 +59,41 @@ export class RoomPanel{
     this.pointers(on);
     const sync=()=>{
       this.abortPointer();this.fx.end();this.dialog.close();this.drawer.hidden=true;this.nav.inert=false;
-      e.refresh();e.showSample(e.locked);this.render('へやの きろくを よみなおしたよ。');
+      this.life.reset();e.refresh();e.showSample(e.locked);this.render('へやの きろくを よみなおしたよ。');
     };
     on(window,'storage',ev=>{if(!ev.key||ev.key===STAFFROOM_STORAGE_KEY)sync()});
     on(window,'pagehide',()=>{this.abortPointer();this.fx.end();e.reset()});
     on(window,'pageshow',ev=>{if(ev.persisted)sync()});
     on(window,'blur',()=>this.abortPointer());
     on(document,'visibilitychange',()=>{if(document.hidden){this.abortPointer();this.fx.end()}});
-    this.resize=new ResizeObserver(()=>{view.resize?.(this.field);this.draw()});
+    this.resize=new ResizeObserver(()=>{view.resize?.(this.field);this.life.align();this.draw()});
     this.resize.observe(this.field);
-    e.showSample(sample);view.resize?.(this.field);this.render();
+    e.showSample(sample);view.resize?.(this.field);this.life.align();this.render();
     if(featured&&!e.sample)this.shop(false,'all',featured);
   }
   destroy(){
-    this.e.disposed=true;this.controller.abort();this.resize.disconnect();this.pager?.disconnect();this.fx.end();this.dialog.close();this.root.remove();
+    clearTimeout(this.tipTimer);this.life.destroy();this.e.disposed=true;this.controller.abort();this.resize.disconnect();this.pager?.disconnect();this.fx.end();this.dialog.close();this.root.remove();
   }
   draw(frame){this.view.paint(this.e,frame)}
+  display(clean){
+    this.root.toggleAttribute('data-clean',clean);
+    this.tip.hidden=true;
+    this.view.resize?.(this.field);this.life.align();
+  }
+  setViewing(value){
+    if(this.down||this.fx.blocked||!this.drawer.hidden||!this.e.setViewing(value))return;
+    this.fx.end();this.life.reset();
+    this.root.toggleAttribute('data-view',value);
+    this.root.querySelector('[data-act=edit]').textContent=this.e.sample?'完成例へ':'もようがえ';
+    this.display(false);
+    this.render();
+    if(value&&!this.hinted&&this.e.objects().length){
+      this.hinted=true;this.tip.hidden=false;
+      this.tipTimer=setTimeout(()=>{this.tip.hidden=true},3200);
+    }
+  }
   cancel(){
+    if(this.e.viewing){this.abortPointer();this.display(false);return}
     this.abortPointer();this.fx.end();this.e.reset();this.drawer.hidden=true;this.nav.inert=false;this.dialog.close();
     this.render();this.audio.playSfx('empty_tap');
   }
@@ -97,6 +121,11 @@ export class RoomPanel{
       }
     }else if(e.rug)controls=cancel;
     else if(!e.objects().length)text='かぐショップで かぐを えらぼう！';
+    if(!p&&!e.rug)controls+=button('view','ながめる','mint');
+    if(e.viewing){
+      controls='';
+      this.root.querySelector('[data-act=edit]').textContent=e.sample?'完成例へ':'もようがえ';
+    }
     if(this.controls!==controls){this.nav.innerHTML=controls;this.controls=controls}
     this.info.textContent=message||e.storage.warning||text;this.draw();
   }
@@ -129,9 +158,14 @@ export class RoomPanel{
   }
   sound(){
     const a=this.audio,s=a.settings;
-    this.modal('音のせってい','<div class="wr-sound">'+button('mute',s.muted?'音を だす':'音を けす','mint')+
+    this.modal('音と うごき','<div class="wr-sound">'+button('mute',s.muted?'音を だす':'音を けす','mint')+
       ['master','bgm','sfx'].map((key,i)=>'<label>'+['ぜんたい','BGM','こうか音'][i]+'<input type="range" value="'+Math.round(s[key]*100)+'" data-vol="'+key+'"></label>').join('')+
       '</div>'+button('close','とじる'));
+    const group=this.dialog.querySelector('.wr-sound');
+    group.insertAdjacentHTML('beforeend','<label>うごき<select><option value="full">ふつう</option><option value="quiet">ひかえめ</option><option value="off">なし</option></select></label>');
+    const select=group.querySelector('select');
+    select.value=this.life.mode;
+    select.onchange=()=>this.life.setMotion(select.value);
     if(a.bgmButton)this.dialog.querySelector('.wr-sound').prepend(a.bgmButton);
     for(const input of this.dialog.querySelectorAll('input')){
       input.oninput=()=>a.setVolume(input.dataset.vol,+input.value/100);
@@ -176,6 +210,7 @@ export class RoomPanel{
   }
   act(key){
     const e=this.e,p=e.selection;
+    if(e.viewing&&!['sound','mute','close','rooms','edit','hide','restore','retry'].includes(key)&&!key.startsWith('go-')&&!key.startsWith('see-'))return;
     if(key.startsWith('cat-'))return this.shop(false,key.slice(4));
     if(key.startsWith('item-')){
       const type=key.slice(5);
@@ -191,9 +226,12 @@ export class RoomPanel{
       const sample=key.startsWith('see-'),id=key.split('-')[1];
       this.dialog.close();
       if(id!==e.id)return this.navigate(roomUrl(id,sample));
-      e.showSample(sample);this.render();return;
+      this.life.reset();e.showSample(sample);this.render();return;
     }
     switch(key){
+      case 'view':return this.setViewing(true);
+      case 'edit':return this.setViewing(false);
+      case 'hide':case 'restore':return this.display(key==='hide');
       case 'work':case 'title':return this.navigate(key);
       case 'home':return this.navigate(roomUrl('home'));
       case 'retry':this.root.querySelector('.wr-retry')?.remove();return this.view.retryArt();
@@ -205,7 +243,7 @@ export class RoomPanel{
       case 'prev':case 'next':{
         const row=this.drawer.querySelector('.wr-row');row.scrollBy({left:(key==='next'?1:-1)*row.clientWidth*.86,behavior:'smooth'});return;
       }
-      case 'sample':case 'back':e.showSample(key==='sample');return this.render();
+      case 'sample':case 'back':this.life.reset();e.showSample(key==='sample');return this.render();
       case 'close':return this.dialog.close();
       case 'cancel':return this.cancel();
       case 'clear':return this.modal('かぐを ぜんぶ しまう？','<p>このへやの かぐだけ しまうよ。<br>かった かぐは なくならないよ！</p>'+button('close','やめる')+button('yes-clear','ぜんぶ しまう','danger'));
@@ -226,11 +264,11 @@ export class RoomPanel{
     }
   }
   navigate(to){
-    this.abortPointer();this.fx.end();this.e.reset();this.dialog.close();this.leave(to);
+    this.life.reset();this.abortPointer();this.fx.end();this.e.reset();this.dialog.close();this.leave(to);
   }
   async apply(action,target=this.e.target){
     const e=this.e,p=e.selection;
-    if(e.busy||this.fx.blocked||e.sample)return;
+    if(e.viewing||e.busy||this.fx.blocked||e.sample)return;
     this.fx.end();
     const result=await e.commit(action,target);
     if(!result)return;
@@ -254,7 +292,7 @@ export class RoomPanel{
   abortPointer(){
     const d=this.down;if(!d)return;
     this.down=null;if(this.field.hasPointerCapture(d.id))this.field.releasePointerCapture(d.id);
-    this.e.target=d.target;this.render();
+    if(!d.look){this.e.target=d.target;this.render()}
   }
   pointers(on){
     const field=this.field,e=this.e,view=this.view;
@@ -271,7 +309,12 @@ export class RoomPanel{
     },{capture:true});
     on(window,'blur',()=>{touches.clear();this.multiTouch=false});
     on(field,'pointerdown',ev=>{
-      if(this.multiTouch||!ev.isPrimary||ev.button!==0||e.sample||e.busy||this.fx.blocked||this.down)return;
+      if(this.multiTouch||!ev.isPrimary||ev.button!==0||e.busy||this.fx.blocked||this.down)return;
+      if(e.viewing){
+        this.down={look:true,id:ev.pointerId,x:ev.clientX,y:ev.clientY};
+        field.setPointerCapture(ev.pointerId);return;
+      }
+      if(e.sample)return;
       if(!this.drawer.hidden)return this.cancel();
       this.fx.end();
       const pt=view.point(ev),hit=e.selection?.kind==='new'?null:view.hit(pt,e);
@@ -287,8 +330,9 @@ export class RoomPanel{
     });
     const update=ev=>{
       const d=this.down,p=e.selection;
-      if(!d||d.id!==ev.pointerId||!p)return;
+      if(!d||d.id!==ev.pointerId)return;
       if(Math.hypot(ev.clientX-d.x,ev.clientY-d.y)>6)d.drag=true;
+      if(d.look||!p)return;
       if(!d.drag&&ev.type==='pointermove')return;
       if(d.hit&&!d.drag)return;
       const pt=view.point(ev),rect=field.getBoundingClientRect();
@@ -303,6 +347,14 @@ export class RoomPanel{
     on(field,'pointerup',ev=>{
       const d=this.down;if(!d||d.id!==ev.pointerId)return;
       update(ev);this.down=null;
+      if(d.look){
+        if(!d.drag&&e.viewing){
+          const hit=view.hit(view.point(ev),e);
+          if(hit){this.tip.hidden=true;this.life.tap(hit)}
+          else if(this.root.hasAttribute('data-clean'))this.display(false);
+        }
+        return;
+      }
       if(!e.selection||d.hit&&!d.drag)return;
       if(e.selection.kind==='new'){
         if(d.drag&&!e.target)e.target=d.target;

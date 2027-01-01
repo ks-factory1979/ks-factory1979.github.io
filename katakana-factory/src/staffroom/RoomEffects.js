@@ -21,7 +21,7 @@ export class RoomEffects{
     const sound={place:'good',move:'good',rotate:'empty_tap',store:'order_change',clear:'order_change',pick:'empty_tap',expand:'combo_milestone'};
     if(buy)audio.playSfx('order_change');else if(sound[action])audio.playSfx(sound[action]);
     if(!object&&!build)return;
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    if(panel.life?.mode==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     const pos=build?{x:50,y:43}:view.percent(object);
     this.blocked=!!(buy||build);
     if(this.blocked){

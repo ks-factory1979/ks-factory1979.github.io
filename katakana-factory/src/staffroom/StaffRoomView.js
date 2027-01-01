@@ -17,6 +17,11 @@ export class StaffRoomView {
     this.ctx=this.tex.getContext(); this.ctx.imageSmoothingEnabled=false;
     if(this.tex.setFilter)this.tex.setFilter(Phaser.Textures.FilterMode.NEAREST);
     this.image=scene.add.image(0,0,this.key).setOrigin(0,0).setDisplaySize(1280,720).setDepth(-10);
+    this.foreKey=this.key+'-furniture';
+    this.foreTex=scene.textures.createCanvas(this.foreKey,this.tex.width,this.tex.height);
+    this.foreTex.getContext().imageSmoothingEnabled=false;
+    this.foreTex.setFilter(Phaser.Textures.FilterMode.NEAREST);
+    this.foreImage=scene.add.image(0,0,this.foreKey).setOrigin(0,0).setDepth(-8);
     this.assets=new Map();this.dead=false;this.pending=false;
     this.failedArt=new Set();
     this.loadArt=key=>{
@@ -25,7 +30,7 @@ export class StaffRoomView {
       im.onload=()=>{if(this.dead)return;this.failedArt.delete(key);this.assets.set(key,im);if(!this.pending){this.pending=true;requestAnimationFrame(()=>{this.pending=false;if(!this.dead&&this.lastRoom)this.render(this.lastRoom,this.lastSelection,this.lastTargets);});}};im.src=artPath(key);
     };
     for(const key of ALL_ROOM_ART)this.loadArt(key);
-    scene.events.once('shutdown',()=>{this.dead=true;this.image.destroy();if(scene.textures.exists(this.key))scene.textures.remove(this.key);});
+    scene.events.once('shutdown',()=>{this.dead=true;this.image.destroy();this.foreImage.destroy();scene.textures.remove(this.foreKey);if(scene.textures.exists(this.key))scene.textures.remove(this.key);});
   }
   point(u,v,z=0){return project(this.level,u,v,z).map(x=>Math.round(x/SCALE));}
   poly(points,fill,outline=null){
@@ -193,6 +198,11 @@ export class StaffRoomView {
     const p=(x,z)=>side==='left'?this.point(0,x,z):this.point(x,0,z);
     const A=p(start,z+h),B=p(end,z+h),D=p(start,z),ctx=this.ctx;
     ctx.save();ctx.transform((B[0]-A[0])/img.width,(B[1]-A[1])/img.width,(D[0]-A[0])/img.height,(D[1]-A[1])/img.height,A[0],A[1]);
+    if(key==='window'){
+      const m=ctx.getTransform();
+      this.fixtures.window=[m.a,m.b,m.c,m.d,m.e,m.f];
+    }
+    if(key==='pendant')this.fixtures.lamps.push(ctx.getTransform().transformPoint({x:92,y:330}));
     ctx.imageSmoothingEnabled=false;ctx.drawImage(img,0,0);ctx.restore();return true;
   }
   // Keep shadows on the same floor plane as the rug. All contact points
@@ -219,6 +229,46 @@ export class StaffRoomView {
     for(const [fx,fy] of feet){
       ctx.beginPath();ctx.ellipse(fx,fy+W*.012,Math.max(2,W*.047),Math.max(1.5,W*.020),0,0,Math.PI*2);ctx.fill();
     }
+  }
+  // Test one source pixel only on tap. Empty corners of a chair or
+  // lamp must not intercept a tap on an object visible behind it.
+  covers(p,pt){
+    const slot=ROOM_SLOTS.find(s=>s.id===p.slot);
+    const wall=slot.kind==='wall';
+    if(!this.assets.has(wall?p.type:facing(p.type,p.rot).key))return false;
+    if(!this.probe){
+      const surface=document.createElement('canvas');
+      surface.width=surface.height=1;
+      this.probe=surface.getContext('2d',{willReadFrequently:true});
+      this.probe.imageSmoothingEnabled=false;
+    }
+    const original=this.ctx,c=this.probe;
+    c.clearRect(0,0,1,1);c.save();c.translate(-Math.floor(pt.x),-Math.floor(pt.y));
+    this.ctx=c;
+    try{
+      if(wall){
+        const a=wallItemRect(slot,this.level,p.type);
+        if(a)this.wallImage(a.side,p.type,a.s,a.w,a.z,a.h);
+      }else this.sprite(p.type,slot.col,slot.row,p.rot);
+      return c.getImageData(0,0,1,1).data[3]>45;
+    }finally{
+      this.ctx=original;c.restore();
+    }
+  }
+  // Project the same point through each face as in sprite(), including the foot offset.
+  effectPoint(p,u,v){
+    const slot=ROOM_SLOTS.find(s=>s.id===p.slot);
+    if(furnitureInfo(p.type).kind!=='floor'){
+      const {x,y}=slotBox(slot,this.level,p.type,false,p.rot);
+      return {x,y,scale:tileHalf(this.level)/58};
+    }
+    const b=alignedFurnitureLayout(p.type,p.rot,tileHalf(this.level));
+    if(!b)return null;
+    const a=furnitureVisualAnchor(this.level,slot.col,slot.row,p.type,p.rot);
+    const [x,y]=this.point(a.u+b.du,a.v+b.dv);
+    const dx=(u-.5)*b.w,dy=(v-1)*b.h+b.baseline;
+    const shear=b.aligned?(dx-b.pivot)*(dx<b.pivot?b.sl:b.sr):0;
+    return {x:x+dx,y:y+dy+shear,scale:tileHalf(this.level)/58};
   }
   sprite(id,u,v,turn=0){
     const pose=facing(id,turn),img=this.assets.get(pose.key),b=alignedFurnitureLayout(id,turn,tileHalf(this.level));
@@ -249,7 +299,7 @@ export class StaffRoomView {
     ctx.restore();
   }
   render(room,selection,targets={}){
-    this.lastRoom=room;this.lastSelection=selection;this.lastTargets=targets;this.level=room.level;const n=roomSize(room.level),ctx=this.ctx;
+    this.lastRoom=room;this.lastSelection=selection;this.lastTargets=targets;this.level=room.level;const n=roomSize(room.level);let ctx=this.ctx;
     const W=this.tex.width,H=this.tex.height;ctx.clearRect(0,0,W,H);
     this.rect(0,0,1280,720,C.bg);
     // Ambient backdrop with muted dotted texture and stepped inner frame.
@@ -284,9 +334,12 @@ export class StaffRoomView {
     }
     // Large sunset window, copper pipe from the concept, and hanging brass
     // pendants. Individually textured and mapped into the room's two walls.
+    this.fixtures={lamps:[]};
     for(const f of wallFixtures(room.level))this.wallImage(f.side,f.key,f.s,f.w,f.z,f.h);
     // Warm sun spilling onto the left end of the wooden floor.
     this.quad(.13,.20,Math.min(n-.26,2.10),Math.min(n-.35,2.80),.002,'#ffd99216');
+    this.tex.refresh();
+    ctx=this.ctx=this.foreTex.getContext();ctx.clearRect(0,0,W,H);
     const {ghost,fx}=targets;
     const paint=(slot,draw)=>{
       ctx.save();
@@ -371,7 +424,7 @@ export class StaffRoomView {
       const x=b.x,y=Math.max(114,b.y-b.h/2-10);
       this.poly([[x-13,y-14],[x+13,y-14],[x,y]],'#ffed79','#673922');
     }
-    this.tex.refresh();
+    this.foreTex.refresh();this.ctx=this.tex.getContext();
   }
 }
 
