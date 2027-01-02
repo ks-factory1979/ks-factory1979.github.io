@@ -199,3 +199,29 @@ body:has(.workroom) #game{pointer-events:none}
 
 .wr-retry{position:absolute;top:calc(var(--head) + 6px);left:50%;transform:translateX(-50%);color:#fff1cc;background:var(--deep);padding:6px 12px 9px;border:2px solid var(--edge);border-radius:8px;white-space:nowrap}
 .wr-retry button{margin-left:10px}
+
+/* The Phaser host and its input surface share exactly the same insets. */
+.wr-page:has(.workroom[data-view]),.workroom[data-view]{--foot:calc(9px + env(safe-area-inset-bottom))}
+.wr-page:has(.workroom[data-clean]),.workroom[data-clean]{--head:calc(9px + env(safe-area-inset-top))}
+.workroom:not([data-view]) :is([data-act=hide],[data-act=edit]),
+.workroom:not([data-clean]) [data-act=restore],
+.workroom[data-view] :is(.wr-wallet,.wr-foot,[data-act=work],[data-act=title]),
+.workroom[data-clean] .wr-head{display:none}
+.workroom[data-view] .wr-field{cursor:pointer}
+.workroom [data-act=restore]{position:absolute;z-index:2;top:calc(12px + env(safe-area-inset-top));right:var(--side);font-size:14px;height:36px;opacity:.85;padding:0 10px}
+.wr-tip{position:absolute;bottom:calc(var(--foot) + 10px);left:50%;transform:translateX(-50%);pointer-events:none;color:var(--cream);background:var(--deep);border:3px solid #efbe65;border-radius:9px;padding:8px 12px;box-shadow:0 3px var(--edge);white-space:nowrap}
+.wr-sound select{width:180px;border:2px solid var(--edge);border-radius:6px;font:inherit;background:#fff6dd;color:var(--edge);padding:3px 8px}
+@media(max-width:850px){
+ .wr-foot nav:has(:nth-child(6)){gap:4px}
+ .wr-foot nav:has(:nth-child(6)) button{padding-inline:5px}
+ .wr-foot nav:has(:nth-child(6)) button:before{display:none}
+}
+@media(max-height:400px){
+ .wr-sound{grid-template-columns:1fr 1fr;gap:7px 14px}
+ .wr-sound label{grid-column:auto}
+ .wr-sound input,.wr-sound select{width:145px}
+}
+
+@media(orientation:landscape) and (max-width:900px){
+ .workroom[data-view] .wr-head button{padding-inline:6px}
+}

@@ -1,10 +1,10 @@
 import {N,makeModel} from './model.mjs?v=006';
 import {makeRoomBgm} from './room-bgm.mjs?v=140';
-import {StaffRoomStorage} from '../src/staffroom/StaffRoomState.js?v=1.4.0';
+import {StaffRoomStorage} from '../src/staffroom/StaffRoomState.js?v=1.5.0';
 import {THEMES} from '../src/staffroom/ThemeRoomCatalog.js?v=1.3.0';
 import {SOUND_KEY,SOUND_DEFAULTS,SFX} from '../src/game/audioAssets.js?v=1.2.7';
-import {RoomPanel} from '../src/staffroom/RoomPanel.js';
-import {RoomEditor} from '../src/staffroom/RoomEditor.js';
+import {RoomPanel} from '../src/staffroom/RoomPanel.js?v=1.5.0';
+import {RoomEditor} from '../src/staffroom/RoomEditor.js?v=1.5.0';
 
 const $=id=>document.getElementById(id),query=new URLSearchParams(location.search);
 const room=Object.hasOwn(THEMES,query.get('room'))?query.get('room'):'cafe';
@@ -58,6 +58,19 @@ async function boot(){
       this.highlight=this.add.graphics().setDepth(8);this.marker=this.add.graphics().setDepth(1010);
       const rect=()=>this.game.canvas.getBoundingClientRect();
       const view={
+        scene:this,resize:()=>this.scale.refresh(),
+        anchor:(p,u,v)=>{
+          const s=this.parts.get(p.key)?.s;
+          if(!s)return null;
+          const a=plan(p),im=this.textures.get(p.type+'-r'+p.rot).getSourceImage();
+          let x=u*im.width,y=v*im.height;
+          if(a.rigid){
+            const face=a.faceWarp;
+            y=a.k*y+a.shift+(face?(x-face.pivot)*(x<face.pivot?face.left:face.right):a.b*x);
+            x=(face?a.xFactor||1:1)*x+3;
+          }
+          return {x:s.x+(x-s.displayOriginX)*s.scaleX,y:s.y+(y-s.displayOriginY)*s.scaleY};
+        },
         icon:id=>asset+id+'-r0.webp?v=006',
         point(ev){const b=rect();return {x:(ev.clientX-b.left)*900/b.width,y:(ev.clientY-b.top)*507/b.height}},
         center(p){const [x,y]=center(p);return {x,y}},

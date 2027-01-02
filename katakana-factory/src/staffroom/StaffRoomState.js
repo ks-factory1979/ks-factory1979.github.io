@@ -39,7 +39,7 @@ export const ROOM_SLOTS = Object.freeze([
 const bySlot = new Map(ROOM_SLOTS.map(slot=>[slot.id,slot]));
 export function slotInfo(id){return bySlot.get(id);}
 export function slotOpen(slot,level){return Boolean(slot&&slot.col<roomSize(level)&&slot.row<roomSize(level)&&!(slot.kind==='wall'&&slot.side==='right'&&slot.tier==='upper'&&slot.col>=roomSize(level)-1));}
-export function defaultRoom(){return {schemaVersion:2,level:1,placements:{},rotations:{},wallet:0,inventory:{},receipts:{},lifetimeEarned:0,themeRooms:emptyThemes()};}
+export function defaultRoom(){return {schemaVersion:2,level:MAX_ROOM_LEVEL,placements:{},rotations:{},wallet:0,inventory:{},receipts:{},lifetimeEarned:0,themeRooms:emptyThemes()};}
 export const EXPANSION_PRICE={1:1600,2:3000};
 export function ownedAvailable(room,id){return (room.inventory?.[id]??0)-Object.values(room.placements).filter(i=>i===id).length;}
 export function forSale(id,date=new Date()){return !SEASONAL_CATALOG.some(v=>v.id===id)||seasonalActive(date)?.id===id;}
@@ -166,13 +166,21 @@ export function expandRoom(room){
   return ok({...room,level:room.level+1},'おへやが ひろくなったよ！');
 }
 
+// Validate the original slots and calculate legacy earnings at the paid
+// level first. The free upgrade is persisted only by a successful game save.
+function playableRoom(value){
+  const room=normalizeRoom(value);
+  room.level=MAX_ROOM_LEVEL;
+  return room;
+}
+
 // A failed read/write never awards money or installs a proposed layout in memory.
 export class StaffRoomStorage {
   constructor(backend=()=>localStorage){this.backend=backend;this.memory=defaultRoom();this.warning='';}
   read(){
     try{
       const raw=this.backend().getItem(STAFFROOM_STORAGE_KEY);
-      this.memory=raw==null?defaultRoom():normalizeRoom(JSON.parse(raw));
+      this.memory=raw==null?defaultRoom():playableRoom(JSON.parse(raw));
       this.warning='';
     }catch{this.warning='きろくを よめないよ。ほぞんは おやすみ中。';}
     return structuredClone(this.memory);
@@ -188,7 +196,7 @@ export class StaffRoomStorage {
       if(this.warning)return failed();
       const result=operation(current);
       if(!result.ok)return result;
-      const next=normalizeRoom(result.room);
+      const next=playableRoom(result.room);
       try{this.backend().setItem(STAFFROOM_STORAGE_KEY,JSON.stringify(next))}catch{return writeFailure()}
       this.memory=next;
       return {...result,room:structuredClone(next),warning:''};

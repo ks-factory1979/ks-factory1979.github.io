@@ -1,11 +1,11 @@
 import { transitionOnce } from '../game/Transitions.js';
 import { staffRoomEnabled } from '../game/BuildMode.js';
 import { beginPlay } from '../game/DevSettings.js?v=1.4.0';
-import { ROOM_SLOTS, slotOpen, slotInfo, furniture } from '../staffroom/StaffRoomState.js?v=1.4.0';
-import { StaffRoomView, isoFurnitureIcon } from '../staffroom/StaffRoomView.js?v=1.4.0';
+import { ROOM_SLOTS, slotOpen, slotInfo, furniture } from '../staffroom/StaffRoomState.js?v=1.5.0';
+import { StaffRoomView, isoFurnitureIcon } from '../staffroom/StaffRoomView.js?v=1.5.0';
 import { slotBox, nearestSlot } from '../staffroom/IsoRoomGeometry.js?v=1.3.3';
-import { RoomEditor } from '../staffroom/RoomEditor.js';
-import { RoomPanel } from '../staffroom/RoomPanel.js';
+import { RoomEditor } from '../staffroom/RoomEditor.js?v=1.5.0';
+import { RoomPanel } from '../staffroom/RoomPanel.js?v=1.5.0';
 import { resumeMode } from '../staffroom/RoomRoute.js';
 
 function homeAdapter(scene,e){
@@ -18,6 +18,9 @@ function homeAdapter(scene,e){
   };
   let scale=1,top=0;
   return {
+    scene,fixtures:()=>painter.fixtures?.window?painter.fixtures:null,
+    anchor:(p,u,v)=>painter.effectPoint(p,u,v),
+    align:image=>image.setPosition(640*(1-scale),top).setDisplaySize(1280*scale,720*scale),
     icon:isoFurnitureIcon,center,onGhost:hit,
     monitorArt(callback){painter.onFailure=callback},
     retryArt(){for(const key of painter.failedArt)painter.loadArt(key)},
@@ -25,7 +28,8 @@ function homeAdapter(scene,e){
       const r=field.getBoundingClientRect(),c=canvas.getBoundingClientRect();
       scale=Math.min(1.24,r.height/c.height*720/550);
       top=(r.top+r.height/2-c.top)*720/c.height-365*scale;
-      painter.image.setPosition(640*(1-scale),top).setDisplaySize(1280*scale,720*scale);
+      if(e.viewing)top=Math.max(-88*scale,Math.min(720-631*scale,top));
+      this.align(painter.image);this.align(painter.foreImage);
     },
     point(ev){
       const c=canvas.getBoundingClientRect();
@@ -36,6 +40,11 @@ function homeAdapter(scene,e){
       return {x:(c.left+c.width*(.5+(b.x-640)*scale/1280))*100/innerWidth,y:(c.top+c.height*(top+b.y*scale)/720)*100/innerHeight};
     },
     hit(pt){
+      if(e.viewing){
+        const depth=p=>({wall:-2,rug:-1}[slotInfo(p.slot).kind]??box(p).depth);
+        return e.objects().sort((a,b)=>depth(b)-depth(a)||slotInfo(b.slot).row-slotInfo(a.slot).row)
+          .find(p=>painter.covers(p,pt));
+      }
       const priority=p=>furniture(p.type).kind==='rug'?-10:box(p).depth??0;
       return e.objects().filter(p=>!e.rug||p.type==='rug').sort((a,b)=>priority(b)-priority(a)).find(p=>hit(pt,p));
     },

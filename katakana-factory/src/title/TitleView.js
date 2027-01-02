@@ -1,4 +1,4 @@
-import { TITLE_ASSETS, TITLE_VERSION, TITLE_CONVEYOR, selectTitleProducts, cropStyle } from './titleConfig.js?v=1.4.0';
+import { TITLE_ASSETS, TITLE_VERSION, TITLE_CONVEYOR, selectTitleProducts, cropStyle } from './titleConfig.js?v=1.5.0';
 import { TitleConveyor } from './TitleConveyor.js?v=1.4.0';
 
 export class TitleView {
