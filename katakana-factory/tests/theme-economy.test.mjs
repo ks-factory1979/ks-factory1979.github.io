@@ -47,7 +47,9 @@ test('two stores share one same-origin save, old first-room mutations keep new r
  const db=new Map([[STAFFROOM_STORAGE_KEY,JSON.stringify({...funded(8000),level:1})],['katakana-factory-theme-trial-v1-cafe','untouched']]);const backend=()=>({getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v)});
  const a=new StaffRoomStorage(backend),b=new StaffRoomStorage(backend);
  await a.change(s=>placeThemeFurniture(s,'cafe',p('cafe-counter')));await b.change(s=>purchaseAndPlace(s,'poster','w0'));assert.equal(a.read().wallet,5400);assert.equal(a.read().themeRooms.cafe.inventory['cafe-counter'],1);
- await a.change(s=>buyExpansion(s));assert.equal(b.read().level,2);assert.equal(b.read().placements.w0,'poster');assert.equal(db.get('katakana-factory-theme-trial-v1-cafe'),'untouched');
+ const expanded=b.read();assert.equal(expanded.level,3);
+ const purchase=await a.change(s=>buyExpansion(s));assert.equal(purchase.ok,false);
+ assert.deepEqual(b.read(),expanded);assert.equal(b.read().wallet,5400);assert.equal(b.read().placements.w0,'poster');assert.equal(db.get('katakana-factory-theme-trial-v1-cafe'),'untouched');
  const invalid={...b.read(),schemaVersion:99};db.set(STAFFROOM_STORAGE_KEY,JSON.stringify(invalid));const c=new StaffRoomStorage(backend);c.read();assert(c.warning);await c.change(s=>({ok:true,room:s}));assert.equal(JSON.parse(db.get(STAFFROOM_STORAGE_KEY)).schemaVersion,99);
 });
 test('persistent geometry and visual manifest agree for every legal tile and orientation; all 18 prices positive',()=>{
@@ -57,4 +59,31 @@ test('persistent geometry and visual manifest agree for every legal tile and ori
  for(let u=0;u<8;u++)for(let v=0;v<8;v++)for(let rot=0;rot<4;rot++){const x=p(type,'k',rot,u,v),a=validThemeLayout(id,[x]);assert.equal(a,m.validate(x,[]));if(a)count++;}}
  assert(validThemeLayout(id,m.example()));}
  assert.equal(count,3844);assert.equal(Object.values(THEMES).flatMap(t=>Object.values(t.items)).length,18);
+});
+
+test('all old levels upgrade for free after original schema validation, without a write on read',async()=>{
+ for(const schemaVersion of [1,2])for(const level of [1,2,3]){
+  const original={...funded(210,19000),schemaVersion,level,
+   placements:{w0:'poster','r1-1':'rug','f1-1':'chair'},rotations:{'f1-1':2,'r1-1':1},
+   inventory:{poster:1,rug:1,chair:2,'season-2027-01-kadomatsu':1},receipts:{a:200}};
+  if(schemaVersion===1){delete original.lifetimeEarned;delete original.themeRooms}
+  else original.themeRooms.cafe={inventory:{'cafe-counter':1},placements:[p('cafe-counter')]};
+  const expected={...normalizeRoom(original),level:3};
+  if(schemaVersion===1)assert.equal(expected.lifetimeEarned,210+200+600+700+650+[0,1600,4600][level-1]);
+  let raw=JSON.stringify(original),writes=0;
+  const store=new StaffRoomStorage(()=>({getItem:()=>raw,setItem:(_,s)=>{writes++;raw=s}}));
+  assert.deepEqual(store.read(),expected);assert.equal(writes,0);
+  assert.equal((await store.change(buyExpansion)).ok,false);assert.equal(writes,0);
+  assert((await store.change(s=>purchaseAndPlace(s,'chair','f5-5'))).ok);
+  expected.placements['f5-5']='chair';expected.rotations['f5-5']=0;
+  assert.equal(writes,1);assert.deepEqual(JSON.parse(raw),expected);
+  assert.deepEqual(store.read(),expected);
+ }
+});
+test('free upgrade does not count unpurchased levels as income or validate out-of-range old slots',()=>{
+ let raw=JSON.stringify({schemaVersion:1,level:1,placements:{},wallet:2499});
+ const store=new StaffRoomStorage(()=>({getItem:()=>raw,setItem:()=>assert.fail()}));
+ const room=store.read();assert.equal(room.lifetimeEarned,2499);assert(!unlockedTheme(room,'cafe'));
+ raw=JSON.stringify({...room,level:1,placements:{'f5-5':'chair'}});
+ store.read();assert(store.warning);
 });
