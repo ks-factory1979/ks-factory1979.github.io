@@ -40,7 +40,7 @@ const setup=$('setup'),ruleDialog=$('ruleDialog'),resultDialog=$('resultDialog')
 const fmt=n=>n.toLocaleString('ja-JP');
 const badge=p=>p.reach?'<span class="reach-badge">リーチ中</span>':'';
 const dealer=i=>game.dealer===i?'<span class="dealer">親</span>':'';
-function mini(n,latest=false,reach=false){return '<span class="mini-tile'+(n===game.dora?' special':'')+(latest?' latest':'')+(reach?' reach-tile':'')+'">'+n+'</span>'}
+function mini(n,latest=false,reach=false){return '<span class="mini-tile'+(n===game.dora?' special':'')+(latest?' latest':'')+(reach?' reach-tile':'')+'"'+(reach?' aria-label="リーチ宣言牌 '+n+'"':'')+'>'+n+'</span>'}
 function river(p,i){return p.river.map((n,j)=>mini(n,game.pending?.from===i&&j===p.river.length-1,j===p.reachRiver)).join('')}
 function openHTML(e){return '<span class="open-set"><em>公開式</em>'+equationText(e)+'</span>'}
 function factorHint(n){return EQUATIONS.filter(e=>e.c===n&&e.a>1).map(e=>e.a+'×'+e.b).join(' / ')}
@@ -48,7 +48,7 @@ function tile(n,i,active,p,canArrange){
  const selectedClass=reorderMode?(reorderFrom===i?' moving':''):(selected===i?' selected':''),isDrawn=p.drawn===i;
  const disabled=reorderMode?!canArrange:(!active||p.reach);
  const type=n===game.dora?'ドラ段':n<=9?'基本':'答え';
- return '<button type="button" class="tile '+(n>9?'answer':'')+(n===game.dora?' special':'')+(isDrawn?' drawn':'')+selectedClass+(p.reach&&!isDrawn?' locked':'')+'" data-index="'+i+'" '+(disabled?'disabled ':'')+'aria-label="'+n+'、'+type+(isDrawn?'、引いた牌':'')+'" aria-pressed="'+(reorderMode?reorderFrom===i:selected===i)+'"><span class="type">'+type+'</span><b>'+n+'</b>'+(hints&&n>9?'<small class="factor">'+factorHint(n)+'</small>':'')+'</button>';
+ return '<button type="button" class="tile '+(n>9?'answer':'')+(n===game.dora?' special':'')+(isDrawn?' drawn':'')+selectedClass+(p.reach&&!isDrawn?' locked':'')+'" data-index="'+i+'" '+(disabled?'disabled ':'')+'aria-label="'+n+'、'+type+(isDrawn?'、引いた牌':'')+'" aria-pressed="'+(reorderMode?reorderFrom===i:selected===i)+'"><span class="type">'+type+'</span><b>'+n+'</b>'+(hints&&factorHint(n)?'<small class="factor">'+factorHint(n)+'</small>':'')+'</button>';
 }
 function render(){
  if(!game)return;

@@ -1,0 +1,409 @@
+/* Shared visual table overlay. Original rules, IDs and interactions remain. */
+body.mahjong-view:not(.kj-online-page),body.mahjong-view.kj-online-page:has(#playing:not([hidden])){background:#142720;color:#fff9ea;overflow:hidden}
+.mahjong-view .shell{width:min(100%,1240px);max-width:none;height:100dvh;min-height:0;margin:auto;padding:4px 8px 7px;display:grid;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:4px}
+.mahjong-view .mast{grid-column:1;grid-row:1;position:relative;margin:0;padding:0 2px;min-height:32px;gap:6px;color:#fff9e8;align-items:center}
+.mahjong-view .brand{gap:6px;min-width:0}
+.mahjong-view .brand h1{font-size:clamp(15px,2.6vw,24px);letter-spacing:-.04em;text-shadow:none;color:#fff8de}
+.mahjong-view .brand p{font-size:clamp(10px,1.5vw,13px);margin:0;color:#c7d8c2;white-space:nowrap}
+.mahjong-view .brand .v{display:none}
+.mahjong-view .crest{width:29px;height:29px;font-size:.9rem;border-radius:7px;box-shadow:none}
+.mahjong-view .table-menu{position:relative;margin-left:auto;flex:none;z-index:30;color:#f8eed8}
+.mahjong-view .table-menu>summary{display:flex;align-items:center;justify-content:center;list-style:none;cursor:pointer;padding:8px 11px;border:1px solid #b9a366;border-radius:7px;background:#253a30;font-size:12px;font-weight:800;min-height:36px}
+.mahjong-view .table-menu>summary::-webkit-details-marker{display:none}
+.mahjong-view .table-menu-panel{position:absolute;right:0;top:calc(100% + 7px);width:min(330px,calc(100vw - 20px));max-height:calc(100dvh - 58px);overflow:auto;padding:12px;background:#fff9e9;color:#173b35;border:2px solid #bc9b52;border-radius:12px;box-shadow:0 8px 25px #0008;display:flex;flex-direction:column;gap:9px}
+.mahjong-view .table-menu-panel .head-actions{display:grid;grid-template-columns:1fr;gap:6px;margin:0}
+.mahjong-view .table-menu-panel :is(button,a){min-height:40px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.mahjong-view .table-menu-panel .sound-settings{margin:0}
+.mahjong-view .table-menu-panel footer{font-size:11px;margin:0;padding:0}
+.mahjong-view .shell>.tabletop{grid-row:2;grid-column:1;}
+.mahjong-view .tabletop{--river-size:clamp(21px,3.2vw,32px);--back-w:clamp(13px,2.2vw,25px);--back-h:clamp(20px,3.1vw,34px);--own-height:clamp(61px,10vh,94px);display:grid;grid-template-columns:minmax(0,26fr) minmax(0,48fr) minmax(0,26fr);grid-template-rows:minmax(66px,24fr) minmax(0,47fr) minmax(0,29fr);gap:4px;padding:6px;box-sizing:border-box;border:clamp(4px,1vw,10px) solid #765330;border-radius:15px;min-width:0;min-height:0;max-height:100%;background:radial-gradient(ellipse,#285d37 0%,#1a5434 55%,#123d29 100%);background-image:repeating-linear-gradient(45deg,#ffffff02 0 1px,transparent 1px 4px),radial-gradient(ellipse,#326a40 0%,#195235 65%,#123d29 100%);box-shadow:inset 0 0 0 2px #cba65b,inset 0 0 20px #08291d;}
+.mahjong-view .tabletop .opponents{display:contents}
+.mahjong-view .tabletop .opponent{grid-column:2;grid-row:1;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:3px;padding:3px 5px;border-radius:7px;border:1px solid transparent;background:transparent;box-shadow:none;min-width:0;min-height:0;overflow:visible}
+.mahjong-view .tabletop .opponent.active{border-color:#f6d887;background:#ffe69a16;box-shadow:0 0 8px #e8ce6b66}
+.mahjong-view .tabletop .opponent-head{display:flex;justify-content:center;gap:7px;align-items:center;flex-wrap:wrap;font-size:clamp(11px,1.9vw,16px);line-height:1.13;min-width:0;color:#fff8e7}
+.mahjong-view .tabletop .opponent-head>span{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px;max-width:100%;overflow-wrap:anywhere}
+.mahjong-view .tabletop .opponent-head b,.mahjong-view .tabletop .player-head b{color:#ffe4a1;white-space:nowrap}
+.mahjong-view .tabletop :is(.cpu-symbol,.dealer,.reach-badge){min-width:0;flex-shrink:0;margin:0;font-size:10px;padding:2px 4px;line-height:1.15}
+.mahjong-view .tabletop .cpu-symbol{width:15px;height:15px;padding:0}
+.mahjong-view .tabletop .backs{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:2px;min-height:0;margin:0;width:auto}
+.mahjong-view .tabletop .back{display:block;flex:none;width:var(--back-w);height:var(--back-h);border:1px solid #a8782f;border-radius:3px;background:linear-gradient(#fff7dc 0 20%,#e9c45a 21%,#ce9637 80%,#b87d24 100%);box-shadow:inset 2px 0 2px #fff3b6a0,0 2px 0 #7b4c20,0 4px 4px #0c3027a0}
+.mahjong-view .tabletop .river-area{display:flex;flex:1 1 auto;flex-direction:column;justify-content:flex-start;align-items:center;width:100%;min-height:0;min-width:0;margin:0;gap:1px}
+.mahjong-view .tabletop .zone-label{display:none}
+.mahjong-view .tabletop .river{display:flex;flex:1 1 auto;flex-wrap:wrap;align-content:start;align-items:center;justify-content:center;width:100%;max-height:100%;min-height:0;min-width:0;gap:3px;padding:2px 3px 4px;background:transparent;border:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.mahjong-view .tabletop .mini-tile{width:var(--river-size);min-width:var(--river-size);height:calc(var(--river-size)*1.17);font-size:clamp(11px,1.8vw,17px);border-radius:3px;flex:0 0 auto;line-height:1;font-weight:900}
+.mahjong-view .tabletop .reach-tile{margin-inline:3px}
+.mahjong-view .tabletop .opens{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;max-height:none;min-height:0;overflow:auto;margin:0;flex:0 1 auto}
+.mahjong-view .tabletop .opens:empty{display:none}
+.mahjong-view .tabletop .open-set{padding:3px 5px;font-size:clamp(10px,1.65vw,14px);line-height:1.1;white-space:nowrap;gap:2px}
+.mahjong-view .tabletop .open-set em{display:none}
+.mahjong-view .tabletop:has(.opponents>.opponent:only-child) .opponent{grid-column:1/-1;width:min(100%,500px);justify-self:center}
+.mahjong-view .tabletop:has(.opponents>.opponent:nth-child(2):last-child) .opponent:nth-child(1),.mahjong-view .tabletop:has(.opponents>.opponent:nth-child(3)) .opponent:nth-child(1){grid-column:3;grid-row:2}
+.mahjong-view .tabletop:has(.opponents>.opponent:nth-child(2):last-child) .opponent:nth-child(2){grid-column:1;grid-row:2}
+.mahjong-view .tabletop:has(.opponents>.opponent:nth-child(3)) .opponent:nth-child(3){grid-column:1;grid-row:2}
+.mahjong-view .tabletop:has(.opponents>.opponent:nth-child(2):last-child){grid-template-rows:0 minmax(0,68fr) minmax(0,32fr)}
+.mahjong-view .tabletop .center{grid-row:2;grid-column:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:0;max-height:none;margin:0;padding:6px 4px;background:#123c2a90;border:1px solid #c3ac58;border-radius:10px;box-shadow:inset 0 0 0 2px #102f25;color:#fff9df}
+.mahjong-view .tabletop .center .summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;width:100%;min-width:0;gap:3px 8px;padding:5px 3px;margin:0;background:#0f2924;border:1px solid #8b7b49;border-radius:7px;color:#ffe9ad}
+.mahjong-view .tabletop .summary>div{display:flex;flex-wrap:nowrap;align-items:baseline;gap:3px;white-space:nowrap}
+.mahjong-view .tabletop .summary .label,.mahjong-view .tabletop .summary .unit{color:#e2d2b0;font-size:clamp(10px,1.35vw,13px)}
+.mahjong-view .tabletop .summary b{font-size:clamp(12px,2vw,20px);line-height:1.1;color:#ffebaf}
+.mahjong-view .tabletop .status-row{justify-content:center;flex-wrap:wrap;font-size:clamp(10px,1.5vw,14px);gap:3px;line-height:1.25;max-width:100%}
+.mahjong-view .tabletop .phase-pill{padding:3px 7px}
+.mahjong-view .tabletop .center h2{font-size:clamp(12px,2vw,22px);margin:0;line-height:1.2;max-width:100%;overflow-wrap:anywhere;text-wrap:balance}
+.mahjong-view .tabletop .center #substatus{font-size:clamp(10px,1.5vw,14px);line-height:1.25;margin:0;max-width:100%;overflow-wrap:anywhere;text-wrap:balance}
+.mahjong-view .tabletop .action-slot:not([hidden]){position:fixed;z-index:20;bottom:clamp(155px,25dvh,240px);left:50%;transform:translateX(-50%);width:min(92vw,510px);max-height:35dvh;overflow:auto;margin:0;padding:9px;border:2px solid #e5c66e;border-radius:12px;background:#112e24;box-shadow:0 4px 20px #000a}
+.mahjong-view .tabletop .reaction-actions{gap:5px}
+.mahjong-view .tabletop .reaction-actions button{min-height:40px;min-width:0;font-size:14px;padding:5px 9px}
+.mahjong-view .tabletop .kj-yaku,.mahjong-view .tabletop .history{font-size:11px;padding:0;max-width:100%;margin:0;min-width:0;min-height:0;flex:none;line-height:1.2}
+.mahjong-view .tabletop .kj-yaku>summary{padding:5px;min-height:30px;font-size:12px}
+.mahjong-view .tabletop .kj-yaku>summary small{display:none}
+.mahjong-view .tabletop .history summary{padding:4px;min-height:24px}
+.mahjong-view .tabletop .kj-yaku[open],.mahjong-view .tabletop .history[open]{position:fixed;inset:7dvh auto auto 50%;transform:translateX(-50%);z-index:25;width:min(92vw,650px);max-height:78dvh;overflow:auto;background:#fff9e7;color:#183d2e;border:2px solid #caab5d;border-radius:12px;padding:8px;box-shadow:0 10px 35px #0008}
+.mahjong-view .tabletop .history[open] ol{max-height:62dvh;color:#173b35}
+.mahjong-view .tabletop .kj-yaku[open] .kj-reference-body{max-height:64dvh;overflow:auto}
+.mahjong-view .tabletop .player-area{grid-column:1/-1;grid-row:3;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto auto auto;gap:2px 5px;min-width:0;min-height:0;padding:4px;border:1px solid transparent;border-radius:8px;background:#102d2466;box-shadow:none}
+.mahjong-view .tabletop .player-area.active{border-color:#f7d584;background:#193b2acc;box-shadow:0 0 9px #f8c8554d}
+.mahjong-view .tabletop .player-head{grid-column:1/-1;grid-row:1;font-size:clamp(11px,1.6vw,15px);line-height:1.1;min-width:0}
+.mahjong-view .tabletop .player-label{font-size:clamp(12px,1.8vw,16px)}
+.mahjong-view .tabletop .player-area .river-area{grid-column:1;grid-row:2}
+.mahjong-view .tabletop .player-area:not(:has(#myOpens:not(:empty))) .river-area{grid-column:1/-1}
+.mahjong-view .tabletop #myOpens{grid-column:2;grid-row:2;max-height:100%;align-content:start}
+.mahjong-view .tabletop #reachNotice{grid-column:1/-1;grid-row:3;font-size:12px;line-height:1.15;padding:3px 5px;margin:0}
+.mahjong-view .tabletop .hand-zone{grid-column:1/-1;grid-row:4;margin:0;min-width:0;padding:1px 3px;background:transparent;border:0}
+.mahjong-view .tabletop .hand-header{display:flex;align-items:center;justify-content:space-between;margin:0;gap:4px;font-size:clamp(10px,1.5vw,14px)}
+.mahjong-view .tabletop .hand-tools{gap:3px}
+.mahjong-view .tabletop .hand-tool{min-height:28px;font-size:11px;padding:2px 6px}
+.mahjong-view .tabletop .hand-prompt{margin:0;min-height:0;font-size:11px;line-height:1.2}
+.mahjong-view .tabletop .hand{display:flex;align-items:flex-end;justify-content:center;flex-wrap:nowrap;gap:3px;padding:6px 1px 3px;min-width:0;min-height:0;overflow:visible}
+.mahjong-view .tabletop .tile{flex:1 1 0;min-width:0;max-width:72px;width:auto;height:var(--own-height);min-height:0;gap:1px;border-radius:5px;padding:3px 1px 12px;border-width:1px;border-bottom:5px solid #bd9555;box-shadow:inset 0 2px #fff,0 2px 0 #6d482d,0 4px 6px #05271bba}
+.mahjong-view .tabletop .tile b{font-size:clamp(20px,4.5vw,34px);line-height:1;letter-spacing:-.05em;transform:none}
+.mahjong-view .tabletop .tile .type{font-size:clamp(7px,1.3vw,11px);white-space:nowrap;line-height:1}
+.mahjong-view .tabletop .tile .factor{font-size:clamp(7px,1.2vw,11px);white-space:normal;text-align:center;max-width:100%;left:1px;right:1px;bottom:3px;line-height:1.05}
+.mahjong-view .tabletop .tile.drawn{margin-left:5px;outline-offset:1px}
+.mahjong-view .tabletop .tile.selected,.mahjong-view .tabletop .hand.reorder-mode .tile.moving{transform:translateY(-5px)}
+.mahjong-view .tabletop #helpLine{grid-column:1/-1;grid-row:5;min-height:0;margin:0;padding:0;font-size:12px;line-height:1.15;text-align:center}
+.mahjong-view .tabletop #helpLine:empty{display:none}
+.mahjong-view .tabletop #controls{grid-column:1/-1;grid-row:6;display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;margin:1px 0 0;min-width:0;min-height:0}
+.mahjong-view .tabletop #controls button{font-size:clamp(11px,1.7vw,15px);min-height:40px;min-width:0;padding:5px 9px;white-space:nowrap}
+.mahjong-view .tabletop #controls .primary{min-width:94px}
+.mahjong-view .tabletop .controls:empty{display:none}
+.mahjong-view .reach-burst{z-index:40}
+.mahjong-view .tabletop #controls button[hidden],.mahjong-view [hidden]{display:none!important}
+.mahjong-view.kj-online-page:not(:has(#playing:not([hidden]))) .shell{height:auto;min-height:100dvh;display:block;color:#173b35}
+.mahjong-view.kj-online-page:has(#playing:not([hidden])) .shell{grid-template-rows:auto auto minmax(0,1fr)}
+.mahjong-view.kj-online-page:has(#playing:not([hidden])) .netbar{grid-column:1;grid-row:2;margin:0;max-height:36px;padding:3px 6px;font-size:11px;overflow:auto}
+.mahjong-view.kj-online-page #playing:not([hidden]){display:grid;grid-column:1;grid-row:3;grid-template-rows:auto minmax(0,1fr);min-height:0;gap:2px}
+.mahjong-view.kj-online-page .playing-mode{margin:0;padding:3px 6px;font-size:11px}
+.mahjong-view.kj-online-page .playing-mode span{font-size:10px}
+.mahjong-view.kj-online-page #playing .tabletop{border-radius:15px}
+@media(orientation:portrait){
+ .mahjong-view .shell{padding:3px 4px max(5px,env(safe-area-inset-bottom))}
+ .mahjong-view .tabletop{--back-w:clamp(12px,3vw,18px);--back-h:clamp(19px,4vw,27px);--river-size:clamp(17px,4vw,24px);--own-height:clamp(58px,9.5vh,78px);grid-template-columns:minmax(0,27fr) minmax(0,46fr) minmax(0,27fr);grid-template-rows:minmax(74px,22fr) minmax(0,48fr) minmax(205px,30fr);gap:3px;padding:4px}
+ .mahjong-view .tabletop .opponent{padding:2px;gap:3px}
+ .mahjong-view .tabletop .opponent:nth-child(2){grid-column:1/-1;justify-self:center;width:64%}
+ .mahjong-view .tabletop:has(.opponents>.opponent:only-child) .opponent{width:100%}
+ .mahjong-view .tabletop .opponent:is(:nth-child(1),:nth-child(3)):not(:only-child){display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:3px}
+ .mahjong-view .tabletop .opponent:is(:nth-child(1),:nth-child(3)):not(:only-child) .opponent-head{grid-row:1;grid-column:1/-1;justify-content:center;gap:3px;text-align:center}
+ .mahjong-view .tabletop .opponent:is(:nth-child(1),:nth-child(3)):not(:only-child) .backs{grid-column:1;grid-row:2;flex-direction:column;gap:2px;justify-content:center;align-self:start}
+ .mahjong-view .tabletop .opponent:is(:nth-child(1),:nth-child(3)):not(:only-child) .back{width:var(--back-h);height:var(--back-w);background:linear-gradient(90deg,#fff7dc 0 20%,#e9c45a 21%,#ce9637 80%,#b87d24)}
+ .mahjong-view .tabletop .opponent:is(:nth-child(1),:nth-child(3)):not(:only-child) .river-area{grid-column:2;grid-row:2;height:100%;min-width:0;min-height:0}
+ .mahjong-view .tabletop .opponent:is(:nth-child(1),:nth-child(3)):not(:only-child) .opens{grid-column:1/-1;grid-row:3}
+ .mahjong-view .tabletop .opponent:nth-child(1):not(:only-child){grid-template-columns:minmax(0,1fr) auto}
+ .mahjong-view .tabletop .opponent:nth-child(1):not(:only-child) .backs{grid-column:2}
+ .mahjong-view .tabletop .opponent:nth-child(1):not(:only-child) .river-area{grid-column:1}
+ .mahjong-view .tabletop:has(.opponents>.opponent:nth-child(2):last-child) .opponent:nth-child(2){width:auto;justify-self:stretch;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:auto minmax(0,1fr);align-items:start}
+ .mahjong-view .tabletop:has(.opponents>.opponent:nth-child(2):last-child) .opponent:nth-child(2) .opponent-head{grid-column:1/-1}
+ .mahjong-view .tabletop:has(.opponents>.opponent:nth-child(2):last-child) .opponent:nth-child(2) .backs{grid-column:1;grid-row:2;flex-direction:column}
+ .mahjong-view .tabletop:has(.opponents>.opponent:nth-child(2):last-child) .opponent:nth-child(2) .back{width:var(--back-h);height:var(--back-w)}
+ .mahjong-view .tabletop:has(.opponents>.opponent:nth-child(2):last-child) .opponent:nth-child(2) .river-area{grid-column:2;grid-row:2;height:100%}
+ .mahjong-view .tabletop:has(.opponents>.opponent:nth-child(2):last-child) .opponent:nth-child(2) .opens{grid-column:1/-1;grid-row:3}
+ .mahjong-view .tabletop .player-area{grid-template-rows:auto minmax(18px,1fr) auto auto auto auto}
+ .mahjong-view .tabletop .tile{padding-bottom:12px}
+ .mahjong-view .tabletop .tile .factor{font-size:clamp(6px,1.5vw,9px)}
+ .mahjong-view .tabletop .hand{gap:2px}
+ .mahjong-view .tabletop .summary>div{gap:2px}
+ .mahjong-view .tabletop #controls button{font-size:12px;padding:6px}
+}
+@media(orientation:landscape){
+ .mahjong-view .tabletop .opponent:nth-child(2):not(:last-child){grid-column:1/-1;justify-self:center;width:min(75%,680px)}
+ .mahjong-view .tabletop .opponent:is(:nth-child(1),:nth-child(3)):not(:only-child){justify-content:center}
+ .mahjong-view .tabletop .opponent:is(:nth-child(1),:nth-child(3)):not(:only-child) .river-area{flex:0 1 auto;max-height:70%}
+}
+@media(orientation:landscape) and (max-height:530px){
+ .mahjong-view .shell{padding:2px 5px 4px;gap:2px}
+ .mahjong-view .tabletop{--river-size:16px;--back-w:13px;--back-h:19px;--own-height:53px;grid-template-rows:minmax(48px,24fr) minmax(0,44fr) minmax(104px,32fr);padding:3px;gap:2px;border-width:4px}
+ .mahjong-view .tabletop .opponent{padding:1px 3px;gap:1px}
+ .mahjong-view .tabletop .opponent-head{font-size:11px}
+ .mahjong-view .tabletop .opponent .backs{gap:2px}
+ .mahjong-view .tabletop .mini-tile{font-size:11px}
+ .mahjong-view .tabletop .center{gap:2px;padding:2px}
+ .mahjong-view .tabletop .center h2{font-size:12px}
+ .mahjong-view .tabletop .center #substatus{font-size:10px}
+ .mahjong-view .tabletop .center .summary{padding:3px;gap:3px 5px}
+ .mahjong-view .tabletop .summary b{font-size:13px}
+ .mahjong-view .tabletop .kj-yaku>summary,.mahjong-view .tabletop .history summary{min-height:18px;font-size:10px;padding:2px 4px}
+ .mahjong-view .tabletop .player-area{grid-template-columns:minmax(0,3fr) minmax(0,1fr);grid-template-rows:auto minmax(18px,1fr) auto auto;gap:1px 4px;padding:2px}
+ .mahjong-view .tabletop .player-head{grid-column:1/-1;grid-row:1;line-height:1;font-size:11px}
+ .mahjong-view .tabletop .player-area .river-area{grid-row:2;grid-column:1;}
+ .mahjong-view .tabletop .player-area:not(:has(#myOpens:not(:empty))) .river-area{grid-column:1/-1}
+ .mahjong-view .tabletop #myOpens{grid-row:2;grid-column:2}
+ .mahjong-view .tabletop .hand-zone{grid-column:1;grid-row:3/5;padding:0 1px}
+ .mahjong-view .tabletop .hand-header{font-size:10px;line-height:1}
+ .mahjong-view .tabletop .hand-tool{min-height:22px;font-size:10px;padding:2px 5px}
+ .mahjong-view .tabletop .hand-prompt{font-size:10px}
+ .mahjong-view .tabletop .hand{padding:3px 1px 3px}
+ .mahjong-view .tabletop .tile b{font-size:22px}
+ .mahjong-view .tabletop .tile .type,.mahjong-view .tabletop .tile .factor{font-size:8px}
+ .mahjong-view .tabletop #controls{grid-column:2;grid-row:3;gap:4px;align-content:center}
+ .mahjong-view .tabletop #controls button{min-height:32px;font-size:12px;padding:3px 6px}
+ .mahjong-view .tabletop #helpLine{grid-column:2;grid-row:4;min-height:0;font-size:10px}
+ .mahjong-view .tabletop #reachNotice:not([hidden]){grid-column:2;grid-row:2;font-size:10px}
+ .mahjong-view .tabletop .action-slot:not([hidden]){bottom:100px}
+}
+/* A table, not a dashboard: opposing racks sit at table edges and rivers face inward. */
+@media(orientation:landscape) and (min-height:531px){
+ .mahjong-view .tabletop .opponent:is(:nth-child(1),:nth-child(3)):not(:only-child),
+ .mahjong-view .tabletop:has(.opponents>.opponent:nth-child(2):last-child) .opponent:nth-child(2){
+  display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;align-items:center;gap:6px
+ }
+ .mahjong-view .tabletop .opponent:is(:nth-child(1),:nth-child(3)):not(:only-child) .opponent-head,
+ .mahjong-view .tabletop:has(.opponents>.opponent:nth-child(2):last-child) .opponent:nth-child(2) .opponent-head{grid-column:1/-1;grid-row:1}
+ .mahjong-view .tabletop .opponent:is(:nth-child(1),:nth-child(3)):not(:only-child) .backs,
+ .mahjong-view .tabletop:has(.opponents>.opponent:nth-child(2):last-child) .opponent:nth-child(2) .backs{grid-column:1;grid-row:2;flex-direction:column;justify-content:center;gap:2px}
+ .mahjong-view .tabletop .opponent:is(:nth-child(1),:nth-child(3)):not(:only-child) .back,
+ .mahjong-view .tabletop:has(.opponents>.opponent:nth-child(2):last-child) .opponent:nth-child(2) .back{width:var(--back-h);height:var(--back-w);background:linear-gradient(90deg,#fff7dc 0 20%,#e9c45a 21%,#ce9637 80%,#b87d24)}
+ .mahjong-view .tabletop .opponent:is(:nth-child(1),:nth-child(3)):not(:only-child) .river-area,
+ .mahjong-view .tabletop:has(.opponents>.opponent:nth-child(2):last-child) .opponent:nth-child(2) .river-area{grid-column:2;grid-row:2;height:100%;max-height:none}
+ .mahjong-view .tabletop .opponent:is(:nth-child(1),:nth-child(3)):not(:only-child) .opens,
+ .mahjong-view .tabletop:has(.opponents>.opponent:nth-child(2):last-child) .opponent:nth-child(2) .opens{grid-column:1/-1;grid-row:3}
+ .mahjong-view .tabletop .opponent:nth-child(1):not(:only-child){grid-template-columns:minmax(0,1fr) auto}
+ .mahjong-view .tabletop .opponent:nth-child(1):not(:only-child) .backs{grid-column:2}
+ .mahjong-view .tabletop .opponent:nth-child(1):not(:only-child) .river-area{grid-column:1}
+}
+.mahjong-view .tabletop .center{align-self:center;width:min(100%,420px);justify-self:center;min-height:0;max-height:100%;padding:8px}
+.mahjong-view .tabletop .center .kj-yaku{width:auto}
+.mahjong-view .tabletop .center .summary{font-size:11px;gap:4px 8px}
+.mahjong-view .tabletop .river:empty{overflow:hidden}
+.mahjong-view .tabletop .player-area .river{align-content:center;overflow:auto}
+.mahjong-view .tabletop .player-area .river:empty{overflow:hidden}
+@media(orientation:portrait){.mahjong-view .tabletop .center{padding:4px;gap:4px}.mahjong-view .tabletop .hand-zone .hand-prompt{display:none}}
+@media(orientation:landscape) and (max-height:530px){.mahjong-view .tabletop .center{padding:3px;gap:1px}.mahjong-view .tabletop .center .summary{gap:2px 5px}.mahjong-view .tabletop .hand-zone .hand-prompt{display:none}}
+@media(orientation:portrait){
+ .mahjong-view .tabletop .opponent:nth-child(2):not(:last-child) .back,.mahjong-view .tabletop .opponent:only-child .back{width:clamp(14px,5vw,22px);height:clamp(20px,6vw,29px)}
+}
+@media(orientation:landscape) and (min-height:531px){
+ .mahjong-view .tabletop{grid-template-rows:minmax(66px,22fr) minmax(0,1fr) minmax(190px,32fr)}
+ .mahjong-view .tabletop:has(.opponents>.opponent:nth-child(2):last-child){grid-template-rows:0 minmax(0,1fr) minmax(190px,32fr)}
+ .mahjong-view .tabletop .opponent .backs{flex-shrink:0}
+}
+@media(orientation:landscape) and (max-height:530px){
+ .mahjong-view .tabletop{grid-template-rows:minmax(48px,22fr) minmax(0,1fr) minmax(143px,40fr)}
+ .mahjong-view .tabletop:has(.opponents>.opponent:nth-child(2):last-child){grid-template-rows:0 minmax(0,1fr) minmax(143px,40fr)}
+ .mahjong-view .tabletop .player-area{grid-template-columns:minmax(0,1fr) minmax(185px,29%);grid-template-rows:auto minmax(16px,1fr) auto auto}
+ .mahjong-view .tabletop #controls{display:grid;grid-template-columns:1fr 1fr;gap:4px;align-content:center}
+ .mahjong-view .tabletop #controls :is(#discard,#draw,#tsumo){grid-column:1/-1}
+ .mahjong-view .tabletop #controls button{width:100%;min-height:30px;font-size:11px;padding:3px 2px;white-space:nowrap}
+}
+/* Keep the rack steady during someone else's turn. */
+.mahjong-view .tabletop #controls{min-height:40px}
+@media(orientation:landscape) and (max-height:530px){.mahjong-view .tabletop #controls{min-height:64px}}
+/* A riichi discard stays turned sideways even when it is the latest discard. */
+.mahjong-view .tabletop .mini-tile.reach-tile{
+ transform:rotate(90deg);margin-inline:4px;background:#ffe9ad!important;
+}
+.mahjong-view .tabletop .mini-tile.reach-tile.latest{
+ transform:rotate(90deg) translateX(-1px);
+}
+.mahjong-view .tabletop .summary div:has(#deck){background:#23523e;border-radius:4px;padding:2px 5px;gap:3px}
+.mahjong-view .tabletop #deck{font-size:clamp(14px,2.25vw,23px);font-weight:1000;color:#fff7cc;font-variant-numeric:tabular-nums}
+@media(orientation:landscape) and (max-height:530px){.mahjong-view .tabletop #deck{font-size:14px}}
+/* Readable at a glance: key numbers get their own labelled display cells. */
+.mahjong-view .tabletop .center .summary{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:4px;
+ background:transparent;border:0;padding:0;
+}
+.mahjong-view .tabletop .center .summary>div{
+ display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;align-items:center;
+ justify-content:center;text-align:center;gap:2px 2px;padding:5px 4px;
+ border:1px solid #b5a16c;border-radius:6px;background:#0c2c23;
+ min-width:0;white-space:normal;line-height:1.05;
+}
+.mahjong-view .tabletop .center .summary>div .label{grid-column:1/-1;font-size:12px;line-height:1.1;color:#e7d9af;white-space:nowrap}
+.mahjong-view .tabletop .center .summary>div b{font-size:clamp(13px,2vw,22px);line-height:1.12;white-space:normal;overflow-wrap:anywhere;grid-row:2;grid-column:1/-1}
+.mahjong-view .tabletop .center .summary>div:has(#deck){background:#3a5131;border-color:#e4cd80}
+.mahjong-view .tabletop .center .summary>div:has(#deck) #deck{font-size:clamp(16px,2.6vw,26px);grid-column:1}
+.mahjong-view .tabletop .center .summary>div:has(#deck) .unit{grid-row:2;grid-column:2;align-self:end;padding-bottom:2px}
+.mahjong-view .tabletop .center .status-row{gap:4px;line-height:1.2;font-size:12px}
+.mahjong-view .tabletop .center .status-row #turnIndicator{white-space:normal;text-wrap:balance}
+.mahjong-view .tabletop .center h2,.mahjong-view .tabletop .center #substatus{text-wrap:balance;overflow-wrap:normal;line-break:strict}
+.mahjong-view .tabletop .player-head>div{display:flex;align-items:center;flex-wrap:wrap;gap:3px 5px;min-width:0}
+.mahjong-view .tabletop .player-head #handCount{white-space:nowrap;margin:0;line-height:1.1}
+.mahjong-view .tabletop .opponent-head b,.mahjong-view .tabletop .player-head b{flex:none}
+.mahjong-view .tabletop .player-area .river-area{min-height:26px}
+.mahjong-view .tabletop .mini-tile.reach-tile,.mahjong-view .tabletop .mini-tile.reach-tile.latest{
+ rotate:90deg;transform:none!important;animation:none!important;margin-inline:4px;
+}
+/* Seat badges and the full-screen announcement remain visible; the redundant
+   strip is retained as a live region for assistive tech, not a second banner. */
+.mahjong-view .tabletop #reachNotice:not([hidden]){
+ position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;margin:0;border:0;white-space:nowrap;
+}
+@media(orientation:portrait){
+ .mahjong-view .tabletop .center .summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ .mahjong-view .tabletop .center .summary>div .label{font-size:10px}
+ .mahjong-view .tabletop .center .summary>div b{font-size:14px}
+ .mahjong-view .tabletop .center .summary>div:has(#deck) #deck{font-size:19px}
+ .mahjong-view .tabletop .center #turnIndicator{flex-basis:100%}
+ .mahjong-view .tabletop .opponent:nth-child(1):not(:only-child) .opponent-head,.mahjong-view .tabletop .opponent:nth-child(3) .opponent-head{flex-direction:column;gap:2px}
+ .mahjong-view .tabletop .player-head #handCount{font-size:10px}
+}
+@media(orientation:landscape) and (max-height:530px){
+ .mahjong-view .tabletop .center .summary{grid-template-columns:repeat(auto-fit,minmax(49px,1fr));gap:2px}
+ .mahjong-view .tabletop .center .summary>div{padding:2px 3px;gap:1px}
+ .mahjong-view .tabletop .center .summary>div .label{font-size:10px}
+ .mahjong-view .tabletop .center .summary>div b{font-size:12px}
+ .mahjong-view .tabletop .center .summary>div:has(#deck) #deck{font-size:15px}
+ .mahjong-view .tabletop .center .status-row{font-size:10px;gap:3px}
+ .mahjong-view .tabletop .player-area .river-area{min-height:18px}
+}
+/* Correct proportional tracks: reserve the center before sizing the racks. */
+.mahjong-view .tabletop .center .summary{flex:none}
+@media(orientation:landscape) and (min-height:531px){
+ .mahjong-view .tabletop{--back-w:clamp(12px,2.6dvh,24px);grid-template-rows:minmax(66px,22fr) minmax(142px,46fr) minmax(190px,32fr)}
+ .mahjong-view .tabletop:has(.opponents>.opponent:nth-child(2):last-child){grid-template-rows:0 minmax(142px,68fr) minmax(190px,32fr)}
+}
+@media(orientation:landscape) and (max-height:530px){
+ .mahjong-view .tabletop{grid-template-rows:minmax(44px,20fr) minmax(100px,40fr) minmax(143px,40fr)}
+ .mahjong-view .tabletop:has(.opponents>.opponent:nth-child(2):last-child){grid-template-rows:0 minmax(100px,60fr) minmax(143px,40fr)}
+ .mahjong-view .tabletop .center .summary>div{padding:2px;line-height:1}
+ .mahjong-view .tabletop .center .summary>div b{line-height:1}
+}
+@media(orientation:landscape) and (max-height:360px){
+ .mahjong-view .tabletop{grid-template-rows:minmax(38px,18fr) minmax(78px,42fr) minmax(127px,40fr);--back-h:17px;--own-height:45px}
+ .mahjong-view .tabletop:has(.opponents>.opponent:nth-child(2):last-child){grid-template-rows:0 minmax(78px,60fr) minmax(127px,40fr)}
+ .mahjong-view .tabletop .center{gap:1px;padding:2px}
+ .mahjong-view .tabletop .center #substatus{font-size:9px}
+ .mahjong-view .tabletop #controls{min-height:55px;gap:2px}
+ .mahjong-view .tabletop #controls button{min-height:26px}
+}
+/* Give the complete sideways discard room in the hand-side river. */
+.mahjong-view .tabletop .player-area .river-area{min-height:calc(var(--river-size)*1.17 + 6px)}
+.mahjong-view .tabletop .player-area .river{align-content:start;min-height:calc(var(--river-size)*1.17 + 6px);padding-top:2px;padding-bottom:3px}
+@media(orientation:landscape) and (min-height:531px){
+ .mahjong-view .tabletop{--river-size:clamp(21px,2.8vw,28px);grid-template-rows:minmax(66px,20fr) minmax(135px,46fr) minmax(220px,34fr)}
+ .mahjong-view .tabletop:has(.opponents>.opponent:nth-child(2):last-child){grid-template-rows:0 minmax(135px,66fr) minmax(220px,34fr)}
+ .mahjong-view .tabletop .hand-prompt{font-size:11px}
+}
+@media(orientation:portrait){.mahjong-view .tabletop{grid-template-rows:minmax(74px,22fr) minmax(0,48fr) minmax(210px,30fr)}}
+@media(orientation:landscape) and (max-height:530px){
+ .mahjong-view .tabletop .player-area .river-area,.mahjong-view .tabletop .player-area .river{min-height:25px}
+}
+/* Extra learning hints and family scoring help, without changing game scoring. */
+.mahjong-view .family-bonus-list .bonus-example{display:block;padding:4px 6px;background:#eff3e7;border-radius:5px;color:#36563e;line-height:1.45;font-size:12px}
+.mahjong-view .family-bonus-list .kj-han{white-space:normal;text-align:center;flex:0 0 auto;max-width:45%}
+.mahjong-view #resultDialog .result-bonus-explain{display:block;font-size:12px;line-height:1.45;color:#46685c;margin-top:3px;font-weight:500}
+.mahjong-view #resultDialog .result-list li{gap:8px;align-items:flex-start}
+.mahjong-view #resultDialog .result-list li>span{min-width:0}
+.mahjong-view #resultDialog .result-list li>b{white-space:nowrap}
+.mahjong-view .result-bonus-details{border:1px solid #c3a65e;border-radius:9px;margin:9px 0;padding:8px;background:#fff9eb}
+.mahjong-view .result-bonus-details summary{font-weight:900;color:#204c38;cursor:pointer;padding:8px;font-size:14px}
+.mahjong-view .result-bonus-details .kj-role p{font-size:13px;line-height:1.4;margin:5px 0}
+.mahjong-view .result-bonus-details .kj-role>b{color:#183d31}
+.mahjong-view .tabletop .center .kj-reference-body{text-align:left}
+@media(orientation:landscape) and (max-height:530px){.mahjong-view .tabletop .center .kj-yaku>summary{min-height:22px;font-size:10px;padding:2px 5px}}
+/* The open reference is a full-size overlay, not constrained by the center card. */
+.mahjong-view .tabletop .center .kj-yaku[open]{width:min(92vw,620px);max-width:none;max-height:86dvh;inset:5dvh auto auto 50%;padding:8px}
+.mahjong-view .tabletop .center .kj-yaku[open] .kj-reference-body{max-height:calc(86dvh - 56px)}
+.mahjong-view .tabletop .center .kj-yaku[open]>summary{min-height:40px;font-size:15px;padding:8px 10px}
+.mahjong-view .tabletop .center .kj-yaku[open] .kj-close-reference{min-height:42px;font-size:14px;padding:8px 10px}
+@media(orientation:portrait) and (max-width:420px){
+ .mahjong-view .tabletop #controls{gap:4px;flex-wrap:nowrap}
+ .mahjong-view .tabletop #controls button{min-width:0;flex:0 1 auto;white-space:nowrap;font-size:clamp(10px,2.9vw,12px);padding-inline:5px}
+ .mahjong-view .tabletop #controls .primary{min-width:0}
+ .mahjong-view .tabletop #controls #hint{min-width:40px}
+}
+/* Keep the next-round action in view even while reading a long result list. */
+.mahjong-view #resultDialog{max-height:calc(100dvh - 20px);overflow:hidden}
+.mahjong-view #resultDialog .dialog-body{
+ display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;
+ max-height:calc(100dvh - 26px);min-height:0;overflow:hidden;gap:8px;padding:16px
+}
+.mahjong-view #resultDialog .dialog-body:has(.result-medallion){grid-template-rows:auto auto auto minmax(0,1fr) auto}
+.mahjong-view #resultDialog #resultContent{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.mahjong-view #resultDialog #nextRound{min-height:40px;flex:none}
+.mahjong-view .tabletop .center .kj-yaku[open]{display:flex;flex-direction:column;height:min(86dvh,680px);overflow:hidden}
+.mahjong-view .tabletop .center .kj-yaku[open]>summary{flex:0 0 auto}
+.mahjong-view .tabletop .center .kj-yaku[open] .kj-reference-body{flex:1 1 0;min-height:0;max-height:none;overflow:auto}
+@media(max-height:450px){
+ .mahjong-view #resultDialog .dialog-body{padding:9px 14px;gap:5px}
+ .mahjong-view #resultDialog .dialog-body h2{font-size:1.45rem}
+ .mahjong-view #resultDialog .result-medallion{width:34px;height:34px;margin:0 auto}
+}
+/* Native details has an internal ::details-content box in current Chrome.
+   Don't depend on flex sizing through that box: an explicit body max-height
+   makes the list the single scroll container on both desktop and mobile. */
+.mahjong-view .tabletop .center .kj-yaku[open]{
+ display:block;height:auto;max-height:min(86dvh,680px);overflow:hidden;padding:8px;
+}
+.mahjong-view .tabletop .center .kj-yaku[open]>summary{
+ height:44px;min-height:44px;max-height:44px;box-sizing:border-box;
+}
+.mahjong-view .tabletop .center .kj-yaku[open]::details-content{
+ display:block;overflow:visible;
+}
+.mahjong-view .tabletop .center .kj-yaku[open] .kj-reference-body{
+ display:block;box-sizing:border-box;height:auto;min-height:0;
+ max-height:min(calc(86dvh - 62px),618px);overflow-y:auto;overflow-x:hidden;
+ overscroll-behavior-y:contain;touch-action:pan-y;scrollbar-width:auto;scrollbar-gutter:stable;
+ -webkit-overflow-scrolling:touch;
+}
+.mahjong-view .tabletop .center .kj-yaku[open] .kj-reference-body:focus-visible{
+ outline:2px solid #be8d37;outline-offset:-3px;
+}
+.mahjong-view #resultDialog #resultContent{
+ overflow-y:auto;overflow-x:hidden;touch-action:pan-y;overscroll-behavior-y:contain;scrollbar-gutter:stable;
+}
+/* Gachi .center creates an isolated stacking context; lift an open guide
+   above the hand racks without covering the independent riichi banner. */
+.mahjong-view .tabletop .center:has(.kj-yaku[open],.history[open]){z-index:35}
+.mahjong-view .tabletop .center .kj-yaku[open]>summary::after{
+ content:"閉じる";font-size:12px;line-height:1.2;border:1px solid #ba9d58;border-radius:6px;padding:5px 7px;color:#694623;background:#fff8e3;
+}
+/* Online rooms keep their existing lobby and connection screens. */
+.mahjong-view.kj-online-page #playing:not([hidden]) .kj-yaku{display:block}
+.mahjong-view.kj-online-page #playing:not([hidden]) .kj-yaku[open]{display:block}
+.mahjong-view.kj-online-page .playing-mode{display:none}
+.mahjong-view.kj-online-page #playing:not([hidden]){grid-template-rows:minmax(0,1fr)}
+.mahjong-view.kj-online-page .netbar{color:#184331;background:#e7efdf}
+.mahjong-view.kj-online-page .table-menu-panel .backlink{width:100%;justify-content:center}
+.mahjong-view.kj-online-page .table-menu-panel :is(#pausePlaying,#exitPlaying){width:100%}
+.kj-online-page #endCard .result-bonus-explain{display:block;color:#46685c;font-size:12px;line-height:1.45;margin-top:3px}
+.kj-online-page #endCard .result-list li>b{white-space:nowrap}
+.kj-online-page #endCard .result-bonus-details{text-align:left;border:1px solid #c3a65e;border-radius:9px;margin:9px 0;padding:8px;background:#fff9eb}
+.kj-online-page #endCard .result-bonus-details summary{font-weight:900;color:#204c38;padding:8px;cursor:pointer}
+.kj-online-page #endCard .result-bonus-details .kj-role p{font-size:13px;margin:4px 0}
+.kj-online-page #endCard .bonus-example{display:block;padding:4px;color:#36563e;font-size:12px}
+@media(orientation:landscape) and (max-height:420px){
+ .mahjong-view.kj-online-page .tabletop{grid-template-rows:minmax(36px,18fr) minmax(78px,42fr) minmax(122px,40fr);--own-height:45px}
+ .mahjong-view.kj-online-page .tabletop:has(.opponents>.opponent:nth-child(2):last-child){grid-template-rows:0 minmax(78px,60fr) minmax(122px,40fr)}
+}
+/* Short landscape: prioritize the large number and equation over the redundant
+   card-kind label; the actual card and score rules are unchanged. */
+@media(orientation:landscape) and (max-height:420px){
+ .mahjong-view .tabletop .tile{
+  padding:1px 1px 2px;gap:2px;justify-content:center;min-height:0;
+ }
+ .mahjong-view .tabletop .tile .type{display:none}
+ .mahjong-view .tabletop .tile b{font-size:20px;line-height:1;flex:none}
+ .mahjong-view .tabletop .tile .factor{position:static;font-size:8px;line-height:1;flex:none;max-width:100%;overflow-wrap:normal}
+}
+/* Keep all three face labels in normal flow; absolute hints could intersect
+   large digits on medium-height Chromebook screens. */
+.mahjong-view .tabletop .tile{justify-content:center;gap:2px;padding:2px 1px 3px}
+.mahjong-view .tabletop .tile .type{flex:0 0 auto;font-size:clamp(7px,calc(var(--own-height)*.11),11px);line-height:1}
+.mahjong-view .tabletop .tile b{flex:0 0 auto;font-size:min(clamp(19px,4.8vw,34px),calc(var(--own-height)*.40));line-height:1}
+.mahjong-view .tabletop .tile .factor{position:static;flex:0 0 auto;max-width:100%;font-size:clamp(7px,calc(var(--own-height)*.105),11px);line-height:1;text-align:center}
+@media(orientation:landscape) and (max-height:420px){
+ .mahjong-view .tabletop .tile{padding:1px 1px 2px}
+ .mahjong-view .tabletop .tile b{font-size:20px}
+ .mahjong-view .tabletop .tile .factor{font-size:8px}
+}

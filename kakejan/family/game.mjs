@@ -168,7 +168,7 @@ export class Game{
  startRound(){
   this.dealer=(this.initialDealer+this.round)%this.n;
   this.current=this.dealer;this.deck=makeDeck(this.random);
-  this.players.forEach(p=>{p.hand=sort(this.deck.splice(0,8));p.opens=[];p.river=[];p.reach=false;p.drawn=null;});
+  this.players.forEach(p=>{p.hand=sort(this.deck.splice(0,8));p.opens=[];p.river=[];p.reach=false;p.drawn=null;p.reachRiver=-1;});
   this.players[this.dealer].hand.push(this.deck.shift());this.players[this.dealer].drawn=8;
   this.events=[];this.pending=null;this.result=null;this.phase='discard';
   this.log('第'+(this.round+1)+'局：'+this.players[this.dealer].name+'が親');
@@ -208,7 +208,7 @@ export class Game{
   if(!Number.isInteger(index)||index<0||index>=p.hand.length||(p.reach&&index!==p.drawn))return false;
   if(declare&&!this.canReach(index))return false;
   let value=p.hand.splice(index,1)[0];if(this.current!==0)sort(p.hand);p.drawn=null;p.river.push(value);
-  if(declare){p.reach=true;this.log(p.name+'がリーチ！');}
+  if(declare){p.reach=true;p.reachRiver=p.river.length-1;this.log(p.name+'がリーチ！');}
   this.log(p.name+'が '+value+' を捨てた');
   this.pending={from:this.current,value,skippedRon:new Set(),skippedKake:new Set()};
   this.phase='react';return true;

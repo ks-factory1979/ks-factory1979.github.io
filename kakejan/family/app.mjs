@@ -1,9 +1,11 @@
+import {bonusListHTML,resultBonusRow,resultBonusDetails} from './bonus-reference.mjs?v=1';
 import {createDealerRoulette} from '../dealer-roulette.mjs?v=094';
 import {createReachNotice} from './reach-notice.mjs';
 import {sfx,mountSoundControls} from './sfx.mjs';
 import {TableEffects} from './effects.mjs';
-import {CPU_LEVELS,publicTiles,Game,DOUBLE,EQUATIONS,equationText,winningForm,waitingTiles,kakeOptions,cpuKake,cpuTurn,bestDiscard,removeTiles} from './game.mjs?v=094';
+import {CPU_LEVELS,publicTiles,Game,DOUBLE,EQUATIONS,equationText,winningForm,waitingTiles,kakeOptions,cpuKake,cpuTurn,bestDiscard,removeTiles} from './game.mjs?v=094-reach2';
 const $=id=>document.getElementById(id);
+$('familyBonusList').innerHTML=bonusListHTML();
 const reachNotice=createReachNotice();
 const dealerRoulette=createDealerRoulette();
 const effects=new TableEffects();
@@ -13,15 +15,15 @@ const setup=$('setup'),ruleDialog=$('ruleDialog'),resultDialog=$('resultDialog')
 const fmt=n=>n.toLocaleString('ja-JP');
 const badge=p=>p.reach?'<span class="reach-badge">リーチ中</span>':'';
 const dealer=i=>game.dealer===i?'<span class="dealer">親</span>':'';
-function mini(n,latest=false){return '<span class="mini-tile'+(DOUBLE.has(n)?' special':'')+(latest?' latest':'')+'">'+n+'</span>'}
-function river(p,i){return p.river.map((n,j)=>mini(n,game.pending?.from===i&&j===p.river.length-1)).join('')}
+function mini(n,latest=false,reach=false){return '<span class="mini-tile'+(DOUBLE.has(n)?' special':'')+(latest?' latest':'')+(reach?' reach-tile':'')+'"'+(reach?' aria-label="リーチ宣言牌 '+n+'"':'')+'>'+n+'</span>'}
+function river(p,i){return p.river.map((n,j)=>mini(n,game.pending?.from===i&&j===p.river.length-1,j===p.reachRiver)).join('')}
 function openHTML(e){return '<span class="open-set"><em>公開式</em>'+equationText(e)+'</span>'}
 function factorHint(n){return EQUATIONS.filter(e=>e.c===n&&e.a>1).map(e=>e.a+'×'+e.b).join(' / ')}
 function tile(n,i,active,p,canArrange){
  const selectedClass=reorderMode?(reorderFrom===i?' moving':''):(selected===i?' selected':''),isDrawn=p.drawn===i;
  const disabled=reorderMode?!canArrange:(!active||p.reach);
  const type=n<=9?'基本':DOUBLE.has(n)?'赤ドラ':'答え';
- return '<button type="button" class="tile '+(n>9?'answer':'')+(DOUBLE.has(n)?' special':'')+(isDrawn?' drawn':'')+selectedClass+(p.reach&&!isDrawn?' locked':'')+'" data-index="'+i+'" '+(disabled?'disabled ':'')+'aria-label="'+n+'、'+type+(isDrawn?'、引いた牌':'')+'" aria-pressed="'+(reorderMode?reorderFrom===i:selected===i)+'"><span class="type">'+type+'</span><b>'+n+'</b>'+(hints&&n>9?'<small class="factor">'+factorHint(n)+'</small>':'')+'</button>';
+ return '<button type="button" class="tile '+(n>9?'answer':'')+(DOUBLE.has(n)?' special':'')+(isDrawn?' drawn':'')+selectedClass+(p.reach&&!isDrawn?' locked':'')+'" data-index="'+i+'" '+(disabled?'disabled ':'')+'aria-label="'+n+'、'+type+(isDrawn?'、引いた牌':'')+'" aria-pressed="'+(reorderMode?reorderFrom===i:selected===i)+'"><span class="type">'+type+'</span><b>'+n+'</b>'+(hints&&factorHint(n)?'<small class="factor">'+factorHint(n)+'</small>':'')+'</button>';
 }
 function render(){
  if(!game)return;
@@ -162,7 +164,7 @@ function showResult(){
  }else{
   const {winner,method,form}=game.result;
   $('resultHeading').textContent=game.players[winner].name+' が '+method+'！';
-  $('resultContent').innerHTML='<p class="result-win">完成した九九の3組</p><div class="result-sets">'+form.sets.map(e=>'<span class="open-set">'+equationText(e)+'</span>').join('')+'</div><ul class="result-list">'+form.score.items.map(([n,v])=>'<li><span>'+n+'</span><b>+'+v+'</b></li>').join('')+'</ul><div class="result-total">＋ '+form.score.total+' 点</div>';
+  $('resultContent').innerHTML='<p class="result-win">完成した九九の3組</p><div class="result-sets">'+form.sets.map(e=>'<span class="open-set">'+equationText(e)+'</span>').join('')+'</div><ul class="result-list">'+form.score.items.map(([n,v])=>resultBonusRow(n,v)).join('')+'</ul><div class="result-total">＋ '+form.score.total+' 点</div>'+resultBonusDetails();
   next.textContent=game.round+1===game.n?'最終結果':'次の局';
  }
  if(!resultDialog.open)resultDialog.showModal();

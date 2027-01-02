@@ -6,10 +6,11 @@
   const byId=id=>document.getElementById(id);
   const reaction=byId("reaction"),phase=byId("phasePill"),status=byId("status"),playing=byId("playing");
   const summary=guide.querySelector("summary"),body=guide.querySelector(".kj-reference-body");
+  guide.addEventListener("toggle",()=>{if(guide.open){body.scrollTop=0;body.focus({preventScroll:true});}});
   const playerControls=["draw","discard","tsumo"].map(byId);
   const visible=el=>!!el&&!el.hidden;
   function snapshot(){
-    const inGame=!playing||(!playing.hidden&&playing.classList.contains("gachi"));
+    const inGame=!playing||!playing.hidden;
     const call=inGame&&visible(reaction);
     return {inGame,call,callKey:call?String(status.textContent)+"/"+String(phase.textContent):"",own:inGame&&playerControls.some(visible)};
   }
